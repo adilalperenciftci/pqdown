@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/adilalperenciftci/pqdown/internal/groups"
@@ -29,10 +30,10 @@ func TestGroupAClassicalPolicy(t *testing.T) {
 	if results[0].Status != Fail {
 		t.Fatalf("A1 = %s", results[0].Status)
 	}
-	if results[1].Status != Fail {
+	if results[1].Status != Warn {
 		t.Fatalf("A2 = %s", results[1].Status)
 	}
-	if results[2].Status != Fail {
+	if results[2].Status != Warn {
 		t.Fatalf("A3 = %s", results[2].Status)
 	}
 	if results[3].Status != Pass {
@@ -86,5 +87,17 @@ func TestPolicyFailsOnClassicalCompletion(t *testing.T) {
 	}
 	if r.Reproduce != "pqdown tls example.test:443 --tests B6 --require-pq" {
 		t.Fatalf("reproduce = %s", r.Reproduce)
+	}
+}
+
+func TestPolicyCoversResumptionAndTLS12(t *testing.T) {
+	prior := []Result{
+		{ID: "A1", Attempts: []Attempt{{Selected: groups.Name(groups.X25519MLKEM768), Verified: true}}},
+		{ID: "B4", Attempts: []Attempt{{Selected: groups.Name(groups.X25519MLKEM768), Verified: true}, {Selected: groups.Name(0), Verified: true, Resumed: true}}},
+		{ID: "B5", Attempts: []Attempt{{Selected: groups.Name(groups.X25519), Verified: true}}},
+	}
+	r := RunB6("example.test:443", prior, true)
+	if r.Status != Fail || !strings.Contains(r.Reason, "resumption path") || !strings.Contains(r.Reason, "TLS 1.2") {
+		t.Fatalf("B6 = %#v", r)
 	}
 }

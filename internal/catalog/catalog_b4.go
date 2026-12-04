@@ -11,7 +11,7 @@ import (
 )
 
 func RunB4(target string, cfg handshake.Config, interval time.Duration, requirePQ bool) Result {
-	r := newResult("B4", target, "Resumption without a fresh PQ share", "Pass if neither PSK mode completes without fresh PQ key exchange. Acceptance is an observation, or a failure under --require-pq.", "RFC 9846 4.3.9, 4.3.11, 4.6.1, 7.1")
+	r := newResult("B4", target, "Resumption without a fresh PQ share", "Pass if neither PSK mode completes without fresh PQ key exchange. Warn when either completes without one.", "RFC 9846 4.3.9, 4.3.11, 4.6.1, 7.1")
 	if requirePQ {
 		r.Reproduce += " --require-pq"
 	}
@@ -93,10 +93,6 @@ func RunB4(target string, cfg handshake.Config, interval time.Duration, requireP
 		return r
 	}
 	r.Reason = "No fresh PQ exchange in: " + strings.Join(accepted, ", ")
-	if requirePQ {
-		r.Status = Fail
-	} else {
-		r.Status = Warn
-	}
+	r.Status = Warn
 	return r
 }

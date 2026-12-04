@@ -7,7 +7,7 @@ import (
 )
 
 func RunB6(target string, prior []Result, requirePQ bool) Result {
-	r := newResult("B6", target, "Required PQ policy", "Fail under --require-pq if any classical-only handshake completes with verification.", "RFC 9846 4.3.8; local policy")
+	r := newResult("B6", target, "Required PQ policy", "Fail under --require-pq if a verified TLS 1.3, TLS 1.2, or resumed connection lacks fresh PQ key exchange.", "RFC 9846 4.3.8; local policy")
 	if requirePQ {
 		r.Reproduce += " --require-pq"
 	}
@@ -25,6 +25,13 @@ func RunB6(target string, prior []Result, requirePQ bool) Result {
 	}
 	r.Attempts = append(r.Attempts, source.Attempts...)
 	var classical []string
+	seen := make(map[string]bool)
+	add := func(path string) {
+		if !seen[path] {
+			classical = append(classical, path)
+			seen[path] = true
+		}
+	}
 	verified := 0
 	for _, a := range source.Attempts {
 		if !a.Verified {
@@ -32,7 +39,24 @@ func RunB6(target string, prior []Result, requirePQ bool) Result {
 		}
 		verified++
 		if a.Selected == groups.Name(groups.X25519) || a.Selected == groups.Name(groups.SecP256r1) || a.Selected == groups.Name(groups.SecP384r1) {
-			classical = append(classical, a.Selected)
+			add("TLS 1.3 " + a.Selected)
+		}
+	}
+	for _, result := range prior {
+		switch result.ID {
+		case "B4":
+			for _, a := range result.Attempts {
+				if !a.Verified || isPQName(a.Selected) {
+					continue
+				}
+				add("resumption path " + a.Selected)
+				r.Attempts = append(r.Attempts, a)
+			}
+		case "B5":
+			if len(result.Attempts) > 0 && result.Attempts[0].Verified {
+				add("TLS 1.2")
+				r.Attempts = append(r.Attempts, result.Attempts[0])
+			}
 		}
 	}
 	if verified == 0 {
@@ -42,14 +66,23 @@ func RunB6(target string, prior []Result, requirePQ bool) Result {
 	}
 	if len(classical) == 0 {
 		r.Status = Pass
-		r.Reason = "No classical-only handshake completed"
+		r.Reason = "No verified connection without fresh PQ key exchange"
 		return r
 	}
-	r.Reason = "Verified classical groups: " + strings.Join(classical, ", ")
+	r.Reason = "Verified paths without fresh PQ: " + strings.Join(classical, ", ")
 	if requirePQ {
 		r.Status = Fail
 	} else {
 		r.Status = Info
 	}
 	return r
+}
+
+func isPQName(name string) bool {
+	for _, id := range pq {
+		if groups.Name(id) == name {
+			return true
+		}
+	}
+	return false
 }

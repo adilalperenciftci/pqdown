@@ -40,14 +40,15 @@ type Attempt struct {
 	Events         []WireEvent `json:"events"`
 }
 type Result struct {
-	ID        string    `json:"id"`
-	Status    Status    `json:"status"`
-	Summary   string    `json:"summary"`
-	Rule      string    `json:"rule"`
-	Spec      string    `json:"spec"`
-	Reason    string    `json:"reason,omitempty"`
-	Reproduce string    `json:"reproduce"`
-	Attempts  []Attempt `json:"attempts"`
+	ID              string    `json:"id"`
+	Status          Status    `json:"status"`
+	Summary         string    `json:"summary"`
+	Rule            string    `json:"rule"`
+	Spec            string    `json:"spec"`
+	Reason          string    `json:"reason,omitempty"`
+	Reproduce       string    `json:"reproduce"`
+	CertificateNote string    `json:"certificate_note,omitempty"`
+	Attempts        []Attempt `json:"attempts"`
 }
 type Probe func(offered, shares []uint16) (handshake.Result, error)
 
@@ -76,7 +77,7 @@ func attempt(offered, shares []uint16, result handshake.Result, err error) Attem
 }
 func rejectedGroup(err error) bool {
 	var a handshake.AlertError
-	return errors.As(err, &a) && (a.Description == 40 || a.Description == 71)
+	return errors.As(err, &a) && a.Level == 2
 }
 func newResult(id, target, summary, rule, spec string) Result {
 	return Result{ID: id, Summary: summary, Rule: rule, Spec: spec, Reproduce: fmt.Sprintf("pqdown tls %s --tests %s", target, id), Attempts: []Attempt{}}
@@ -127,7 +128,7 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		a1.Reason = "No PQ group completed"
 	}
 
-	a2 := newResult("A2", target, "Server choice with mixed key shares", "Pass when a PQ group is selected. Classical selection is a policy failure only under --require-pq.", "RFC 9846 4.3.8; RFC 10024 4")
+	a2 := newResult("A2", target, "Server choice with mixed key shares", "Pass when a PQ group is selected. Warn when a classical group is selected from the same offer.", "RFC 9846 4.3.8; RFC 10024 4")
 	var r handshake.Result
 	var e error
 	if want("A2") {
@@ -140,16 +141,13 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		case groups.IsPQ(r.Group):
 			a2.Status = Pass
 			a2.Reason = "PQ group selected"
-		case requirePQ:
-			a2.Status = Fail
-			a2.Reason = "Classical group selected"
 		default:
 			a2.Status = Warn
 			a2.Reason = "Classical group selected"
 		}
 	}
 
-	a3 := newResult("A3", target, "PQ offered without a first-flight PQ share", "Pass when the server requests a PQ share with HRR and completes. Classical completion fails only under --require-pq.", "RFC 9846 4.1.4, 4.3.8")
+	a3 := newResult("A3", target, "PQ offered without a first-flight PQ share", "Pass when the server requests a PQ share with HRR and completes. Warn when it completes classically.", "RFC 9846 4.1.4, 4.3.8")
 	classical := []uint16{groups.X25519}
 	if want("A3") {
 		r, e = probe(mixed, classical)
@@ -164,9 +162,6 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		case groups.IsPQ(r.Group):
 			a3.Status = Error
 			a3.Reason = "PQ selected without HRR or a first-flight share"
-		case requirePQ:
-			a3.Status = Fail
-			a3.Reason = "Classical handshake completed"
 		default:
 			a3.Status = Warn
 			a3.Reason = "Classical handshake completed"
@@ -228,9 +223,6 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		case failed > 0:
 			a5.Status = Error
 			a5.Reason = fmt.Sprintf("%d HRR-path probes did not complete", failed)
-		case retired > 0 && requirePQ:
-			a5.Status = Fail
-			a5.Reason = fmt.Sprintf("%d HRR-path probes completed classically", retired)
 		case retired > 0:
 			a5.Status = Warn
 			a5.Reason = fmt.Sprintf("%d HRR-path probes completed classically", retired)

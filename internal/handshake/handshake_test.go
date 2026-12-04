@@ -85,6 +85,49 @@ func TestVerifiedHandshakeWithGoServer(t *testing.T) {
 	}
 }
 
+func TestCertificateChainSkipKeepsHandshakeAuthentication(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(9), DNSNames: []string{"localhost"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listener, err := net.Listen("tcp", "localhost:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	serverDone := make(chan error, 2)
+	go func() {
+		for i := 0; i < 2; i++ {
+			conn, e := listener.Accept()
+			if e != nil {
+				serverDone <- e
+				return
+			}
+			s := tls.Server(conn, &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}, MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519}})
+			serverDone <- s.Handshake()
+			conn.Close()
+		}
+	}()
+	base := Config{ServerName: "localhost", Groups: []uint16{groups.X25519}, Shares: []uint16{groups.X25519}, Timeout: 3 * time.Second}
+	if _, err := Dial(listener.Addr().String(), base); err == nil {
+		t.Fatal("untrusted certificate was accepted without opt-in")
+	}
+	base.SkipCertificateChainVerification = true
+	result, err := Dial(listener.Addr().String(), base)
+	if err != nil || !result.Verified {
+		t.Fatalf("handshake authentication failed: result=%+v error=%v", result, err)
+	}
+	<-serverDone
+	if err := <-serverDone; err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSessionResumptionWithClassicalShare(t *testing.T) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {

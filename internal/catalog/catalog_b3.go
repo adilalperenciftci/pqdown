@@ -11,7 +11,7 @@ import (
 )
 
 func RunB3(target string, cfg handshake.Config, probe Probe, requirePQ bool) Result {
-	r := newResult("B3", target, "Selected group consistency", "Pass if the client rejects a selected group absent from its offer and the normal mixed offer selects PQ. Classical selection is a policy failure only under --require-pq.", "RFC 9846 4.1.3, 4.3.7-4.3.8")
+	r := newResult("B3", target, "Selected group consistency", "Pass if the client rejects a selected group absent from its offer. Record the normal server selection separately.", "RFC 9846 4.1.3, 4.3.7-4.3.8")
 	if requirePQ {
 		r.Reproduce += " --require-pq"
 	}
@@ -62,16 +62,7 @@ func RunB3(target string, cfg handshake.Config, probe Probe, requirePQ bool) Res
 		r.Reason = errorReason(normalErr, "normal mixed handshake incomplete")
 		return r
 	}
-	if groups.IsPQ(normal.Group) {
-		r.Status = Pass
-		r.Reason = "unoffered group rejected; normal offer selected PQ"
-		return r
-	}
+	r.Status = Pass
 	r.Reason = "unoffered group rejected; normal offer selected " + groups.Name(normal.Group)
-	if requirePQ {
-		r.Status = Fail
-	} else {
-		r.Status = Warn
-	}
 	return r
 }

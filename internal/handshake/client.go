@@ -21,16 +21,17 @@ import (
 var hrrRandom = [32]byte{0xcf, 0x21, 0xad, 0x74, 0xe5, 0x9a, 0x61, 0x11, 0xbe, 0x1d, 0x8c, 0x02, 0x1e, 0x65, 0xb8, 0x91, 0xc2, 0xa2, 0x11, 0x16, 0x7a, 0xbb, 0x8c, 0x5e, 0x07, 0x9e, 0x09, 0xe2, 0xc8, 0xa8, 0x33, 0x9c}
 
 type Config struct {
-	ServerName    string
-	RootCAs       *x509.CertPool
-	Groups        []uint16
-	Shares        []uint16
-	Timeout       time.Duration
-	Session       *Session
-	PSKMode       byte
-	CaptureTicket bool
-	TicketWait    time.Duration
-	EditHello     func(*wire.ClientHello) error
+	ServerName                       string
+	RootCAs                          *x509.CertPool
+	Groups                           []uint16
+	Shares                           []uint16
+	Timeout                          time.Duration
+	Session                          *Session
+	PSKMode                          byte
+	CaptureTicket                    bool
+	TicketWait                       time.Duration
+	EditHello                        func(*wire.ClientHello) error
+	SkipCertificateChainVerification bool
 }
 
 type Event struct {
@@ -404,6 +405,7 @@ func buildHello(cfg Config, random [32]byte, sid []byte, shares map[uint16]*grou
 		}
 		h.Extensions = append(h.Extensions, wire.Extension{Type: 0, Data: sni})
 	}
+	h.Extensions = append(h.Extensions, clientALPN())
 	var gs []byte
 	for _, id := range cfg.Groups {
 		gs = wire.Put16(gs, id)
@@ -467,6 +469,10 @@ func buildHello(cfg Config, random [32]byte, sid []byte, shares map[uint16]*grou
 		}
 	}
 	return h, nil
+}
+
+func clientALPN() wire.Extension {
+	return wire.Extension{Type: 16, Data: []byte{0, 12, 2, 'h', '2', 8, 'h', 't', 't', 'p', '/', '1', '.', '1'}}
 }
 
 func validateServerHello(sh wire.ServerHello, sid []byte) error {
@@ -669,6 +675,9 @@ func verifyCertificate(body []byte, cfg Config) (*x509.Certificate, error) {
 	}
 	if len(chain) == 0 {
 		return nil, errors.New("empty certificate chain")
+	}
+	if cfg.SkipCertificateChainVerification {
+		return chain[0], nil
 	}
 	intermediate := x509.NewCertPool()
 	for _, cert := range chain[1:] {

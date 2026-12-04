@@ -20,20 +20,30 @@ root = Path(os.environ['CONTROL_SRC'])
 for file, old in [
     ('internal/catalog/catalog_b1.go', 'if result.Verified {'),
     ('internal/catalog/catalog_b2.go', 'if out.Verified {'),
+    ('internal/catalog/catalog_b5.go', 'if modernErr == nil && modern.Verified && !legacy.DowngradeSentinel {'),
 ]:
     path = root / file
     text = path.read_text()
     if text.count(old) != 1:
         raise SystemExit(f'unexpected control site in {file}')
-    path.write_text(text.replace(old, 'if true {', 1))
+    replacement = 'if true {'
+    if file.endswith('catalog_b5.go'):
+        replacement = 'if modernErr == nil && modern.Verified {'
+    path.write_text(text.replace(old, replacement, 1))
 PY
 cd "$tmp/src"
 CGO_ENABLED=0 "${GO_BIN:-go}" build -o "$tmp/pqdown-control" ./cmd/pqdown
 printf 'test\tstatus\texit\n'
-for id in B1 B2; do
+for id in B1 B2 B5; do
+    port=8450
+    certificate=go-container.pem
+    if [ "$id" = B5 ]; then
+        port=8462
+        certificate=go-tls12.pem
+    fi
     set +e
-    "$tmp/pqdown-control" tls localhost:8450 --server-name localhost \
-        --ca-file "$cert_dir/go-container.pem" --tests "$id" --json > "$tmp/$id.json"
+    "$tmp/pqdown-control" tls "localhost:$port" --server-name localhost \
+        --ca-file "$cert_dir/$certificate" --tests "$id" --json > "$tmp/$id.json"
     code=$?
     set -e
     status=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["results"][0]["status"])' "$tmp/$id.json")

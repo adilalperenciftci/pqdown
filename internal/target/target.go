@@ -1,6 +1,7 @@
 package target
 
 import (
+	"context"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -12,15 +13,16 @@ import (
 )
 
 type Adapter struct {
-	Address    string
-	ServerName string
-	RootCAs    *x509.CertPool
-	Timeout    time.Duration
-	Interval   time.Duration
-	last       time.Time
+	Address                          string
+	ServerName                       string
+	RootCAs                          *x509.CertPool
+	Timeout                          time.Duration
+	Interval                         time.Duration
+	SkipCertificateChainVerification bool
+	last                             time.Time
 }
 
-func New(address, serverName string, roots *x509.CertPool, timeout, interval time.Duration) (*Adapter, error) {
+func New(address, serverName string, roots *x509.CertPool, timeout, interval time.Duration, skipCertificateChainVerification bool) (*Adapter, error) {
 	host, portText, err := net.SplitHostPort(address)
 	if err != nil {
 		return nil, err
@@ -41,7 +43,14 @@ func New(address, serverName string, roots *x509.CertPool, timeout, interval tim
 	if interval < 0 {
 		return nil, errors.New("interval cannot be negative")
 	}
-	return &Adapter{Address: address, ServerName: serverName, RootCAs: roots, Timeout: timeout, Interval: interval}, nil
+	if net.ParseIP(host) == nil {
+		ctx, cancel := context.WithTimeout(context.Background(), timeout)
+		defer cancel()
+		if _, err := net.DefaultResolver.LookupIPAddr(ctx, host); err != nil {
+			return nil, fmt.Errorf("resolve target %s: %w", host, err)
+		}
+	}
+	return &Adapter{Address: address, ServerName: serverName, RootCAs: roots, Timeout: timeout, Interval: interval, SkipCertificateChainVerification: skipCertificateChainVerification}, nil
 }
 
 func (a *Adapter) Probe(offered, shares []uint16) (handshake.Result, error) {
@@ -51,5 +60,5 @@ func (a *Adapter) Probe(offered, shares []uint16) (handshake.Result, error) {
 		}
 	}
 	a.last = time.Now()
-	return handshake.Dial(a.Address, handshake.Config{ServerName: a.ServerName, RootCAs: a.RootCAs, Groups: offered, Shares: shares, Timeout: a.Timeout})
+	return handshake.Dial(a.Address, handshake.Config{ServerName: a.ServerName, RootCAs: a.RootCAs, Groups: offered, Shares: shares, Timeout: a.Timeout, SkipCertificateChainVerification: a.SkipCertificateChainVerification})
 }

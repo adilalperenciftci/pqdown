@@ -10,7 +10,7 @@ import (
 )
 
 func RunB5(target string, cfg handshake.Config, interval time.Duration, requirePQ bool) Result {
-	r := newResult("B5", target, "TLS 1.2 acceptance and downgrade marker", "Pass when TLS 1.2 is rejected. If TLS 1.2 completes, require the downgrade marker from a TLS 1.3-capable server. TLS 1.2 acceptance fails only under --require-pq.", "RFC 9846 4.1.3, Appendix D.1")
+	r := newResult("B5", target, "TLS 1.2 acceptance and downgrade marker", "Pass when TLS 1.2 is rejected. If TLS 1.2 completes, require the downgrade marker from a TLS 1.3-capable server and warn on the classical path.", "RFC 9846 4.1.3, Appendix D.1")
 	if requirePQ {
 		r.Reproduce += " --require-pq"
 	}
@@ -56,14 +56,6 @@ func RunB5(target string, cfg handshake.Config, interval time.Duration, requireP
 	if modernErr == nil && modern.Verified && !legacy.DowngradeSentinel {
 		r.Status = Fail
 		r.Reason = "TLS 1.3-capable server completed TLS 1.2 without the required downgrade marker"
-		return r
-	}
-	if requirePQ {
-		r.Status = Fail
-		r.Reason = "verified TLS 1.2 handshake completed"
-		if legacy.DowngradeSentinel {
-			r.Reason += " with downgrade marker"
-		}
 		return r
 	}
 	if modernErr == nil && modern.Verified {

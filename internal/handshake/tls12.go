@@ -67,6 +67,7 @@ func (c *tls12Client) run(cfg Config) (TLS12Result, error) {
 		}
 		ext = append(ext, wire.Extension{Type: 0, Data: sni})
 	}
+	ext = append(ext, clientALPN())
 	groupData, err := wire.Vec16(nil, wire.Put16(wire.Put16(wire.Put16(nil, groups.X25519), groups.SecP256r1), groups.SecP384r1))
 	if err != nil {
 		return result, err
@@ -333,6 +334,9 @@ func verifyTLS12Certificate(body []byte, cfg Config) (*x509.Certificate, error) 
 	}
 	if len(chain) == 0 {
 		return nil, errors.New("empty certificate chain")
+	}
+	if cfg.SkipCertificateChainVerification {
+		return chain[0], nil
 	}
 	intermediates := x509.NewCertPool()
 	for _, cert := range chain[1:] {

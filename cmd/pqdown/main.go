@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -22,13 +23,21 @@ func run(args []string) int {
 		fmt.Println(report.ToolVersion)
 		return 0
 	}
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		usage(os.Stdout)
+		return 0
+	}
 	if len(args) == 0 || args[0] != "tls" {
-		usage()
+		usage(os.Stderr)
 		return 2
 	}
 	fs := flag.NewFlagSet("tls", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
+	fs.Usage = func() { usage(os.Stdout) }
 	jsonOut := fs.Bool("json", false, "write JSON")
+	verbose := fs.Bool("verbose", false, "show bounded handshake evidence in the human report")
+	insecure := fs.Bool("insecure", false, "skip certificate chain verification")
+	version := fs.Bool("version", false, "print version")
 	requirePQ := fs.Bool("require-pq", false, "fail on a verified classical handshake")
 	tests := fs.String("tests", "", "comma-separated stable test IDs")
 	explain := fs.String("explain", "", "explain one stable test ID")
@@ -43,7 +52,14 @@ func run(args []string) int {
 		flagArgs = flagArgs[1:]
 	}
 	if err := fs.Parse(flagArgs); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
 		return 2
+	}
+	if *version {
+		fmt.Println(report.ToolVersion)
+		return 0
 	}
 	if *explain != "" {
 		if text, ok := catalog.Explain(*explain); ok {
@@ -54,7 +70,11 @@ func run(args []string) int {
 		return 2
 	}
 	if targetArg == "" || len(fs.Args()) != 0 {
-		usage()
+		usage(os.Stderr)
+		return 2
+	}
+	if *insecure && *caFile != "" {
+		fmt.Fprintln(os.Stderr, "--insecure and --ca-file cannot be combined")
 		return 2
 	}
 	var roots *x509.CertPool
@@ -73,7 +93,7 @@ func run(args []string) int {
 			return 2
 		}
 	}
-	adapter, err := target.New(targetArg, *serverName, roots, *timeout, *interval)
+	adapter, err := target.New(targetArg, *serverName, roots, *timeout, *interval, *insecure)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
@@ -115,6 +135,8 @@ func run(args []string) int {
 		aResults = catalog.RunASelected(adapter.Address, adapter.Probe, *requirePQ, aSelected)
 	}
 	results := make([]catalog.Result, 0, len(aResults)+7)
+	var policyOnly []catalog.Result
+	base := handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout, SkipCertificateChainVerification: *insecure}
 	for _, r := range aResults {
 		if len(selected) == 0 || want(r.ID) {
 			results = append(results, r)
@@ -122,40 +144,64 @@ func run(args []string) int {
 	}
 	if want("B1") {
 		time.Sleep(*interval)
-		results = append(results, catalog.RunB1(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}))
+		results = append(results, catalog.RunB1(adapter.Address, base))
 	}
 	if want("B2") {
 		time.Sleep(*interval)
-		results = append(results, catalog.RunB2(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}))
+		results = append(results, catalog.RunB2(adapter.Address, base))
 	}
 	if want("B3") {
 		time.Sleep(*interval)
-		results = append(results, catalog.RunB3(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, adapter.Probe, *requirePQ))
+		results = append(results, catalog.RunB3(adapter.Address, base, adapter.Probe, *requirePQ))
 	}
-	if want("B4") {
+	if want("B4") || want("B6") {
 		time.Sleep(*interval)
-		results = append(results, catalog.RunB4(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, *interval, *requirePQ))
+		result := catalog.RunB4(adapter.Address, base, *interval, *requirePQ)
+		if want("B4") {
+			results = append(results, result)
+		} else {
+			policyOnly = append(policyOnly, result)
+		}
 	}
-	if want("B5") {
+	if want("B5") || want("B6") {
 		time.Sleep(*interval)
-		results = append(results, catalog.RunB5(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, *interval, *requirePQ))
+		result := catalog.RunB5(adapter.Address, base, *interval, *requirePQ)
+		if want("B5") {
+			results = append(results, result)
+		} else {
+			policyOnly = append(policyOnly, result)
+		}
 	}
 	if want("B6") {
-		results = append(results, catalog.RunB6(adapter.Address, aResults, *requirePQ))
+		prior := append(policyInputs(aResults, results), policyOnly...)
+		results = append(results, catalog.RunB6(adapter.Address, prior, *requirePQ))
 	}
 	r := report.New(adapter.Address, results, time.Now())
+	if *insecure {
+		r.CertificateNote = "certificate not verified"
+	}
 	for i := range r.Results {
+		if *insecure {
+			r.Results[i].CertificateNote = "certificate not verified"
+			r.Results[i].Reproduce += " --insecure"
+		}
 		if *serverName != "" {
 			r.Results[i].Reproduce += " --server-name " + *serverName
 		}
 		if *caFile != "" {
 			r.Results[i].Reproduce += " --ca-file " + *caFile
 		}
+		if *timeout != 5*time.Second {
+			r.Results[i].Reproduce += " --timeout " + timeout.String()
+		}
+		if *interval != 200*time.Millisecond {
+			r.Results[i].Reproduce += " --interval " + interval.String()
+		}
 	}
 	if *jsonOut {
 		err = report.WriteJSON(os.Stdout, r)
 	} else {
-		err = report.WriteHuman(os.Stdout, r)
+		err = report.WriteHuman(os.Stdout, r, *verbose)
 	}
 	if err != nil && !errors.Is(err, os.ErrClosed) {
 		fmt.Fprintln(os.Stderr, err)
@@ -163,6 +209,32 @@ func run(args []string) int {
 	}
 	return report.ExitCode(results)
 }
-func usage() {
-	fmt.Fprintln(os.Stderr, "usage: pqdown tls host:port [--require-pq] [--json] [--tests IDs] [--explain ID]")
+
+func policyInputs(aResults, results []catalog.Result) []catalog.Result {
+	prior := append([]catalog.Result(nil), aResults...)
+	for _, result := range results {
+		if strings.HasPrefix(result.ID, "B") {
+			prior = append(prior, result)
+		}
+	}
+	return prior
+}
+func usage(w io.Writer) {
+	fmt.Fprintln(w, `usage: pqdown tls host:port [flags]
+       pqdown tls --explain ID
+       pqdown --version
+
+flags:
+  --ca-file FILE     additional PEM trust root
+  --server-name NAME certificate name and SNI override
+  --tests IDs        comma-separated test IDs
+  --explain ID       explain one test
+  --require-pq       fail policy check on a verified path without fresh PQ
+  --json             write full JSON evidence
+  --verbose          show bounded handshake evidence in the human report
+  --insecure         skip certificate chain verification
+  --timeout DURATION per-connection deadline (default 5s)
+  --interval DURATION minimum connection spacing (default 200ms)
+  --version          print version
+  --help             show this help`)
 }

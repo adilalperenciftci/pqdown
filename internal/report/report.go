@@ -12,13 +12,14 @@ import (
 const ToolVersion = "0.1.0"
 
 type Report struct {
-	SchemaVersion string            `json:"schema_version"`
-	ToolVersion   string            `json:"tool_version"`
-	SpecVersions  map[string]string `json:"spec_versions"`
-	Target        string            `json:"target"`
-	Time          time.Time         `json:"time"`
-	Results       []catalog.Result  `json:"results"`
-	Grade         string            `json:"grade"`
+	SchemaVersion   string            `json:"schema_version"`
+	ToolVersion     string            `json:"tool_version"`
+	SpecVersions    map[string]string `json:"spec_versions"`
+	Target          string            `json:"target"`
+	Time            time.Time         `json:"time"`
+	Results         []catalog.Result  `json:"results"`
+	Grade           string            `json:"grade"`
+	CertificateNote string            `json:"certificate_note,omitempty"`
 }
 
 func New(target string, results []catalog.Result, at time.Time) Report {
@@ -67,7 +68,7 @@ func WriteJSON(w io.Writer, r Report) error {
 	e.SetIndent("", "  ")
 	return e.Encode(r)
 }
-func WriteHuman(w io.Writer, r Report) error {
+func WriteHuman(w io.Writer, r Report, verbose bool) error {
 	if _, err := fmt.Fprintln(w, "Authorized systems only. Handshake probes can affect server logs."); err != nil {
 		return err
 	}
@@ -75,18 +76,31 @@ func WriteHuman(w io.Writer, r Report) error {
 		return err
 	}
 	for _, result := range r.Results {
-		if _, err := fmt.Fprintf(w, "%-3s %-14s %s\n", result.ID, result.Status, result.Summary); err != nil {
+		note := ""
+		if result.CertificateNote != "" {
+			note = " [" + result.CertificateNote + "]"
+		}
+		if _, err := fmt.Fprintf(w, "%-3s %-14s %s%s\n", result.ID, result.Status, result.Summary, note); err != nil {
 			return err
 		}
 	}
-	if _, err := fmt.Fprintf(w, "Grade: %s\n", r.Grade); err != nil {
+	gradeNote := ""
+	if r.CertificateNote != "" {
+		gradeNote = " (" + r.CertificateNote + ")"
+	}
+	if _, err := fmt.Fprintf(w, "Grade: %s%s\n", r.Grade, gradeNote); err != nil {
 		return err
 	}
 	for _, result := range r.Results {
-		if result.Status == catalog.Pass {
+		if result.Status != catalog.Pass || verbose {
+			if _, err := fmt.Fprintf(w, "%s: %s\n  Reproduce: %s\n", result.ID, result.Reason, result.Reproduce); err != nil {
+				return err
+			}
+		}
+		if !verbose {
 			continue
 		}
-		if _, err := fmt.Fprintf(w, "\n%s: %s\nRule: %s\nSpec: %s\nReproduce: %s\n", result.ID, result.Reason, result.Rule, result.Spec, result.Reproduce); err != nil {
+		if _, err := fmt.Fprintf(w, "  Rule: %s\n  Spec: %s\n", result.Rule, result.Spec); err != nil {
 			return err
 		}
 		for i, a := range result.Attempts {
@@ -100,11 +114,19 @@ func WriteHuman(w io.Writer, r Report) error {
 					}
 					continue
 				}
-				if _, err := fmt.Fprintf(w, "  %s type=%d bytes=%s\n", e.Direction, e.MessageType, e.Hex); err != nil {
+				if _, err := fmt.Fprintf(w, "  %s type=%d bytes=%s\n", e.Direction, e.MessageType, humanHex(e.Hex)); err != nil {
 					return err
 				}
 			}
 		}
 	}
 	return nil
+}
+
+func humanHex(value string) string {
+	bytes := len(value) / 2
+	if bytes > 64 {
+		return fmt.Sprintf("%s (len=%d bytes, shown=64 bytes)", value[:128], bytes)
+	}
+	return fmt.Sprintf("%s (len=%d bytes)", value, bytes)
 }
