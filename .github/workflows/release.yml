@@ -1,0 +1,40 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: tests
+        run: go test ./... -race && go vet ./...
+      - name: cross builds
+        shell: bash
+        run: |
+          mkdir -p dist
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              suffix=""
+              if [[ "$os" == windows ]]; then suffix=".exe"; fi
+              CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags='-s -w' -o "dist/pqdown_${os}_${arch}${suffix}" ./cmd/pqdown
+            done
+          done
+          (cd dist && sha256sum pqdown_* > SHA256SUMS)
+      - uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: dist/sbom.spdx.json
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
