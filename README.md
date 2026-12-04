@@ -6,7 +6,7 @@
 
 ## install
 
-Once the repository is published, install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest`. From this archive, run `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`. Tagged releases will include static binaries for Linux, macOS and Windows on amd64 and arm64, checksums, and an SBOM; verify the checksum before using a downloaded binary.
+Install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest` (Go 1.27 or newer), or clone the repository and run `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`. The binary is static and has no runtime dependencies.
 
 Run `pqdown tls host:port` for one endpoint. `pqdown tls --help` lists all flags. `--require-pq` applies a strict policy; `--json` retains full handshake evidence; `--verbose` shows bounded hex evidence in the human report. Use `--ca-file` for a private trust root. `--insecure` skips certificate chain verification while keeping handshake signature and Finished checks; it marks every result and the grade.
 
