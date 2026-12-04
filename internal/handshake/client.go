@@ -38,6 +38,11 @@ type Result struct {
 	UsedHRR     bool
 	Events      []Event
 }
+type AlertError struct{ Level, Description byte }
+
+func (e AlertError) Error() string {
+	return fmt.Sprintf("TLS alert level=%d description=%d", e.Level, e.Description)
+}
 
 type client struct {
 	conn        net.Conn
@@ -430,7 +435,10 @@ func (c *client) nextHandshake() (byte, []byte, []byte, error) {
 			continue
 		}
 		if rec.Type == 21 {
-			return 0, nil, nil, fmt.Errorf("TLS alert %x", rec.Payload)
+			if len(rec.Payload) != 2 {
+				return 0, nil, nil, errors.New("malformed TLS alert")
+			}
+			return 0, nil, nil, AlertError{rec.Payload[0], rec.Payload[1]}
 		}
 		var fragment []byte
 		if c.readCipher == nil {
@@ -447,7 +455,10 @@ func (c *client) nextHandshake() (byte, []byte, []byte, error) {
 				return 0, nil, nil, fmt.Errorf("record authentication: %w", e)
 			}
 			if innerType == 21 {
-				return 0, nil, nil, fmt.Errorf("encrypted TLS alert %x", plain)
+				if len(plain) != 2 {
+					return 0, nil, nil, errors.New("malformed encrypted TLS alert")
+				}
+				return 0, nil, nil, AlertError{plain[0], plain[1]}
 			}
 			if innerType != 22 {
 				return 0, nil, nil, fmt.Errorf("expected encrypted handshake; got %d", innerType)
