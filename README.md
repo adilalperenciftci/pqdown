@@ -1,41 +1,87 @@
 # pqdown
 
-`pqdown` completes TLS handshakes to check which post-quantum groups a server actually uses and whether edited handshake flights can lead to a verified classical connection. It reports the wire evidence and keeps protocol behavior separate from a local requirement for PQ.
+![Terminal demonstration of a failed and a passing PQ policy check](recording/demo.svg)
 
-## Build and run
+`pqdown` checks whether a TLS server completes verified post-quantum handshakes and which classical paths remain available.
 
-Install Go 1.27 or newer, clone this repository, then run `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`. The binary has no external runtime dependency. Use one target at a time:
+## install
 
-```sh
-./pqdown tls example.com:443
-./pqdown tls example.com:443 --require-pq --json
-./pqdown tls example.com:443 --tests A2,B1,B6
-```
+Once the repository is published, install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest`. From this archive, run `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`. Tagged releases will include static binaries for Linux, macOS and Windows on amd64 and arm64, checksums, and an SBOM; verify the checksum before using a downloaded binary.
 
-Only test systems you own or are authorized to assess. The default interval is 200 ms between connections, and each connection has a five-second deadline. The program has no address-range or target-list mode.
+Run `pqdown tls host:port` for one endpoint. `pqdown tls --help` lists all flags. `--require-pq` applies a strict policy; `--json` retains full handshake evidence; `--verbose` shows bounded hex evidence in the human report. Use `--ca-file` for a private trust root. `--insecure` skips certificate chain verification while keeping handshake signature and Finished checks; it marks every result and the grade.
 
-These outputs were captured from local container fixtures with their generated trust roots. `CERT_DIR` points to the directory holding those roots.
+## captured reports
+
+These complete reports came from local container fixtures. The commands were run from the directory containing each generated root certificate.
+
+PQ-enabled server:
 
 ```text
-$ ./pqdown --version
-0.1.0
-
-$ ./pqdown tls localhost:8452 --server-name localhost --ca-file "$CERT_DIR/go-only.pem" --tests B6 --require-pq
+$ pqdown tls localhost:8450 --server-name localhost --ca-file go-container.pem
 Authorized systems only. Handshake probes can affect server logs.
-Target: localhost:8452
-Time: 2026-12-04T06:49:54Z
+Target: localhost:8450
+Time: 2026-12-04T07:18:01Z
 Version: 0.1.0
-B6  pass           Required PQ policy
-Grade: pass
-
-$ ./pqdown tls localhost:8461 --server-name localhost --ca-file "$CERT_DIR/go-classic.pem" --tests B6 --require-pq --json | python3 -c 'import sys,json; r=json.load(sys.stdin); print(r["results"][0]["status"],r["grade"])'
-fail fail
+A1  pass           Supported key exchange groups
+A2  pass           Server choice with mixed key shares
+A3  pass           PQ offered without a first-flight PQ share
+A4  pass           Repeated preference order
+A5  pass           PQ first flight and HRR paths
+B1  pass           PQ offer stripped in transit
+B2  pass           HelloRetryRequest handling
+B3  pass           Selected group consistency
+B4  warn           Resumption without a fresh PQ share
+B5  pass           TLS 1.2 acceptance and downgrade marker
+B6  info           Required PQ policy
+Grade: mixed
+B4: No fresh PQ exchange in: psk_ke (full handshake, x25519), psk_dhe_ke (PSK resumption, x25519)
+  Reproduce: pqdown tls localhost:8450 --tests B4 --server-name localhost --ca-file go-container.pem
+B6: Verified paths without fresh PQ: TLS 1.3 x25519, resumption path x25519, resumption path x25519
+  Reproduce: pqdown tls localhost:8450 --tests B6 --server-name localhost --ca-file go-container.pem
 ```
 
-The last `pqdown` invocation exits 1; the example pipeline reports the filter's exit status. Use the tool directly in CI: exit 0 means no failed selected test, 1 means a failure, and 2 means invalid input or an undecidable connection. Grades are `pass`, `mixed`, `fail`, and `inconclusive`; the exact rules are in [grades.md](docs/grades.md).
+Classical-only server:
 
-## Scope
+```text
+$ pqdown tls localhost:8461 --server-name localhost --ca-file go-classic.pem
+Authorized systems only. Handshake probes can affect server logs.
+Target: localhost:8461
+Time: 2026-12-04T07:18:05Z
+Version: 0.1.0
+A1  warn           Supported key exchange groups
+A2  warn           Server choice with mixed key shares
+A3  warn           PQ offered without a first-flight PQ share
+A4  pass           Repeated preference order
+A5  not-applicable PQ first flight and HRR paths
+B1  pass           PQ offer stripped in transit
+B2  pass           HelloRetryRequest handling
+B3  pass           Selected group consistency
+B4  not-applicable Resumption without a fresh PQ share
+B5  pass           TLS 1.2 acceptance and downgrade marker
+B6  info           Required PQ policy
+Grade: mixed
+A1: No PQ group completed
+  Reproduce: pqdown tls localhost:8461 --tests A1 --server-name localhost --ca-file go-classic.pem
+A2: Classical group selected
+  Reproduce: pqdown tls localhost:8461 --tests A2 --server-name localhost --ca-file go-classic.pem
+A3: Classical handshake completed
+  Reproduce: pqdown tls localhost:8461 --tests A3 --server-name localhost --ca-file go-classic.pem
+A5: No PQ group accepted a direct first-flight share
+  Reproduce: pqdown tls localhost:8461 --tests A5 --server-name localhost --ca-file go-classic.pem
+B4: No PQ group completed to establish a ticket
+  Reproduce: pqdown tls localhost:8461 --tests B4 --server-name localhost --ca-file go-classic.pem
+B6: Verified paths without fresh PQ: TLS 1.3 x25519
+  Reproduce: pqdown tls localhost:8461 --tests B6 --server-name localhost --ca-file go-classic.pem
+```
 
-Version 0.1 covers TLS 1.3 group support and preference, HelloRetryRequest controls, a one-target ClientHello relay, resumption without fresh PQ key exchange, TLS 1.2 fallback, and a local `--require-pq` policy. It verifies certificate chains and Finished messages before calling a handshake complete. Application traffic decryption and the input-validation and parser-stress cases in [roadmap.md](docs/roadmap.md) are outside this release.
+Many scanners report whether a PQ group is supported. The A and B tests also show the server's choice from mixed offers, HRR behavior, transcript rejection after an edited ClientHello, resumption paths, and TLS 1.2 fallback. A classical choice from an offered classical share is permitted by TLS; B6 expresses the local PQ requirement.
 
-See [tests.md](docs/tests.md) for every ID and rule, [matrix.md](docs/matrix.md) for the container results, [ci.md](docs/ci.md) for the JSON schema and CI use, and [faq.md](docs/faq.md) for interpretation.
+## CI and limits
+
+```sh
+pqdown tls "$TARGET" --require-pq --json > pqdown.json
+```
+
+Exit 0 means no failed selected test, 1 means a failed test, and 2 means invalid input or an undecidable connection. The grade rules are in [grades.md](docs/grades.md), and the per-test rules are in [tests.md](docs/tests.md). The tool completes handshakes without sending application requests. Input-validation and parser-stress checks are listed in [roadmap.md](docs/roadmap.md).
+
+Test only systems you own or are authorized to assess. The command accepts one target and spaces connections by 200 ms by default.

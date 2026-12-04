@@ -1,7 +1,7 @@
-{"version": 2, "width": 80, "height": 24, "timestamp": 1796367613, "env": {"SHELL": "/bin/bash", "TERM": "dumb"}}
-[0.005036, "o", "$ pqdown tls localhost:8461 --tests B6 --require-pq\r\n"]
-[1.457607, "o", "B6: fail grade: fail\r\n"]
-[1.462907, "o", "exit: 1\r\n"]
-[2.464413, "o", "\r\n$ pqdown tls localhost:8452 --tests B6 --require-pq\r\n"]
-[3.918292, "o", "B6: pass grade: pass\r\n"]
-[3.923536, "o", "exit: 0\r\n"]
+{"version": 2, "width": 80, "height": 24, "timestamp": 1796369087, "env": {"SHELL": "/bin/bash", "TERM": "dumb"}}
+[0.005053, "o", "$ pqdown tls localhost:8461 --tests B6 --require-pq\r\n"]
+[2.865092, "o", "B6: fail grade: fail\r\n"]
+[2.870831, "o", "exit: 1\r\n"]
+[3.872414, "o", "\r\n$ pqdown tls localhost:8452 --tests B6 --require-pq\r\n"]
+[6.127893, "o", "B6: pass grade: pass\r\n"]
+[6.134218, "o", "exit: 0\r\n"]

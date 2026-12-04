@@ -1,6 +1,6 @@
 # Fixture matrix
 
-The table records three identical full runs of version 0.1.0 against self-hosted containers. `-` means the fixture selected only a subset of tests. A `fail` under `--require-pq` records a local policy failure; it does not by itself establish a defect in the server. The intentionally alternating Go fixture checks A4's consistency decision.
+The table records three identical full runs of version 0.1.0 against self-hosted containers. `-` means the fixture selected only A4. A `fail` under `--require-pq` records a local policy failure; it does not by itself establish a defect in the server. The intentionally alternating Go fixture checks A4's consistency decision.
 
 | Stack | Pinned version | Configurations |
 | --- | --- | --- |
@@ -14,24 +14,24 @@ All fixtures use self-signed localhost certificates trusted only by the test inv
 | fixture | A1 | A2 | A3 | A4 | A5 | B1 | B2 | B3 | B4 | B5 | B6 | grade | exit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | go-pq | pass | pass | pass | pass | pass | pass | pass | pass | warn | pass | info | mixed | 0 |
-| go-pq-strict | pass | pass | pass | pass | pass | pass | pass | pass | fail | pass | fail | fail | 1 |
-| go-classic | fail | fail | fail | pass | not-applicable | pass | pass | fail | not-applicable | pass | fail | fail | 1 |
+| go-pq-strict | pass | pass | pass | pass | pass | pass | pass | pass | warn | pass | fail | fail | 1 |
+| go-classic | fail | warn | warn | pass | not-applicable | pass | pass | pass | not-applicable | pass | fail | fail | 1 |
 | go-only | pass | pass | pass | pass | pass | not-applicable | not-applicable | pass | pass | pass | pass | pass | 0 |
 | go-alternate | - | - | - | fail | - | - | - | - | - | - | - | fail | 1 |
 | go-noresumption | pass | pass | pass | pass | pass | pass | pass | pass | not-applicable | pass | info | pass | 0 |
-| go-tls12 | pass | pass | pass | pass | pass | pass | pass | pass | fail | fail | fail | fail | 1 |
+| go-tls12 | pass | pass | pass | pass | pass | pass | pass | pass | warn | warn | fail | fail | 1 |
 | openssl-pq | pass | pass | warn | pass | warn | pass | pass | pass | warn | pass | info | mixed | 0 |
-| openssl-classic | fail | fail | fail | pass | not-applicable | pass | pass | fail | not-applicable | pass | fail | fail | 1 |
+| openssl-classic | fail | warn | warn | pass | not-applicable | pass | pass | pass | not-applicable | pass | fail | fail | 1 |
 | openssl-allowed | pass | pass | warn | pass | warn | pass | pass | pass | warn | pass | info | mixed | 0 |
-| openssl-tls12 | pass | pass | fail | pass | fail | pass | pass | pass | fail | fail | fail | fail | 1 |
+| openssl-tls12 | pass | pass | warn | pass | warn | pass | pass | pass | warn | warn | fail | fail | 1 |
 | boringssl-pq | pass | pass | pass | pass | pass | pass | pass | pass | not-applicable | pass | info | pass | 0 |
-| boringssl-classic | fail | fail | fail | pass | not-applicable | pass | pass | fail | not-applicable | pass | fail | fail | 1 |
+| boringssl-classic | fail | warn | warn | pass | not-applicable | pass | pass | pass | not-applicable | pass | fail | fail | 1 |
 | nginx-pq | pass | pass | warn | pass | warn | pass | pass | pass | warn | pass | info | mixed | 0 |
-| nginx-classic | fail | fail | fail | pass | not-applicable | pass | pass | fail | not-applicable | pass | fail | fail | 1 |
-| nginx-tls12 | pass | pass | fail | pass | fail | pass | pass | pass | fail | fail | fail | fail | 1 |
+| nginx-classic | fail | warn | warn | pass | not-applicable | pass | pass | pass | not-applicable | pass | fail | fail | 1 |
+| nginx-tls12 | pass | pass | warn | pass | warn | pass | pass | pass | warn | warn | fail | fail | 1 |
 
-The three summary tables had the same SHA-256 digest (`6106d42e1e466ad240ea9e6c79594aeb289b4ff965edc6c0a509ba1897626714`). The raw per-test tables and exact validation commands are in [VERIFY.md](../VERIFY.md).
+B3 passes on the classical-only fixtures under `--require-pq` because the client rejects the forged, unoffered group. A1 and B6 carry the lack-of-PQ and required-PQ decisions. A2, A3, A5, B4 and B5 report observed classical paths as warnings. B5 still fails if a TLS 1.3-capable server completes TLS 1.2 without the required downgrade marker.
 
-B1 and B2 had no naturally failing server fixture: both check whether the local client rejects altered handshake flights. `farm/negative-controls.sh` makes a temporary test build with the two decision branches forced to report an authenticated completion. The test build returned `fail` and exit 1 for each ID in three repetitions. This checks result wiring; it does not simulate a complete weak TLS client. The patched source and executable are removed when the script exits. Other IDs have both a passing and failing row in the table above. The `farm/golden-transcripts.py` check validates the normalized, fully verified A2 message flight for each of the four stacks in both PQ and classical configurations.
+B1 and B2 have no naturally failing server fixture: both check whether the local client rejects altered handshake flights. `farm/negative-controls.sh` makes a temporary test build that forces those two decision branches to report authenticated completion. It also forces B5's missing-marker decision against a TLS 1.2-capable fixture. The test build returned `fail` and exit 1 for each ID in three repetitions. These controls check result wiring; they do not simulate a complete weak client or a server that genuinely omits the marker. A2, A3, A5, B4 and B5 use warning fixtures for protocol-permitted classical paths; their strict-policy failure appears in B6. `farm/golden-transcripts.py` checks the normalized, fully verified A2 message flight for each stack in PQ and classical configurations.
 
-No upstream implementation defect was identified in these configurations. A3 and A5 warnings on OpenSSL and nginx describe a classical selection from an offered classical share. B4 warnings describe completed handshakes without fresh PQ key exchange. BoringSSL did not send a ticket within the bounded wait, so B4 was `not-applicable`. The Go-only fixture rejected the relay's classical offer, making B1 and B2 `not-applicable` there.
+The three farm tables have SHA-256 `674dc318f5baf877103bf3ec646bfda9ef83cc5ed04891fd3de4778d82d13746`. The full tables, real-host observations, and build checks are in [VERIFY.md](../VERIFY.md). The real-host observations are limited to the two owner-authorized names shown there. An initial misspelled name had no DNS answer; the corrected name completed all probes.
