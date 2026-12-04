@@ -62,25 +62,33 @@ func deriveSecret(s suite, secret []byte, label string, transcript []byte) ([]by
 	return expandLabel(s, secret, label, digest(s, transcript), s.hash().Size())
 }
 
-func handshakeSecrets(s suite, shared, transcript []byte) (client, server []byte, err error) {
-	early, e := extract(s, nil, nil)
+func handshakeSecrets(s suite, psk, shared, transcript []byte) (client, server, master []byte, err error) {
+	early, e := extract(s, nil, psk)
 	if e != nil {
-		return nil, nil, e
+		return nil, nil, nil, e
 	}
 	derived, e := deriveSecret(s, early, "derived", nil)
 	if e != nil {
-		return nil, nil, e
+		return nil, nil, nil, e
 	}
 	hs, e := extract(s, derived, shared)
 	if e != nil {
-		return nil, nil, e
+		return nil, nil, nil, e
 	}
 	client, e = deriveSecret(s, hs, "c hs traffic", transcript)
 	if e != nil {
-		return nil, nil, e
+		return nil, nil, nil, e
 	}
 	server, e = deriveSecret(s, hs, "s hs traffic", transcript)
-	return client, server, e
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	derived, e = deriveSecret(s, hs, "derived", nil)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	master, e = extract(s, derived, nil)
+	return client, server, master, e
 }
 
 func finishedMAC(s suite, traffic, transcript []byte) ([]byte, error) {

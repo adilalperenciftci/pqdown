@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"fmt"
 	"math/big"
 	"net"
 	"testing"
@@ -77,6 +78,115 @@ func TestVerifiedHandshakeWithGoServer(t *testing.T) {
 				t.Fatalf("unexpected result: %+v", result)
 			}
 			if err := <-serverErr; err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestSessionResumptionWithClassicalShare(t *testing.T) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tmpl := &x509.Certificate{SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: "localhost"}, DNSNames: []string{"localhost"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(cert)
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	cfg := &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}, MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519, tls.X25519MLKEM768}}
+	done := make(chan error, 2)
+	go func() {
+		for i := 0; i < 2; i++ {
+			conn, e := listener.Accept()
+			if e != nil {
+				done <- e
+				return
+			}
+			s := tls.Server(conn, cfg)
+			e = s.Handshake()
+			done <- e
+			time.Sleep(300 * time.Millisecond)
+			_ = conn.Close()
+		}
+	}()
+	first, err := Dial(listener.Addr().String(), Config{ServerName: "localhost", RootCAs: roots, Groups: []uint16{groups.X25519MLKEM768}, Shares: []uint16{groups.X25519MLKEM768}, CaptureTicket: true, TicketWait: time.Second, Timeout: 3 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Ticket == nil {
+		t.Fatal("no session ticket")
+	}
+	resumed, err := Dial(listener.Addr().String(), Config{ServerName: "localhost", RootCAs: roots, Groups: []uint16{groups.X25519}, Shares: []uint16{groups.X25519}, Session: first.Ticket, PSKMode: 1, Timeout: 3 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !resumed.Resumed || !resumed.Verified || resumed.Group != groups.X25519 {
+		t.Fatalf("unexpected resumed result: %+v", resumed)
+	}
+	for i := 0; i < 2; i++ {
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestTLS12VerifiedHandshake(t *testing.T) {
+	for _, maxVersion := range []uint16{tls.VersionTLS12, tls.VersionTLS13} {
+		t.Run(fmt.Sprintf("max-%x", maxVersion), func(t *testing.T) {
+			key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tmpl := &x509.Certificate{SerialNumber: big.NewInt(3), Subject: pkix.Name{CommonName: "localhost"}, DNSNames: []string{"localhost"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}
+			der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cert, err := x509.ParseCertificate(der)
+			if err != nil {
+				t.Fatal(err)
+			}
+			roots := x509.NewCertPool()
+			roots.AddCert(cert)
+			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer listener.Close()
+			done := make(chan error, 1)
+			go func() {
+				conn, e := listener.Accept()
+				if e != nil {
+					done <- e
+					return
+				}
+				defer conn.Close()
+				server := tls.Server(conn, &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}, MinVersion: tls.VersionTLS12, MaxVersion: maxVersion, CurvePreferences: []tls.CurveID{tls.X25519}, CipherSuites: []uint16{tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256}})
+				done <- server.Handshake()
+			}()
+			result, err := DialTLS12(listener.Addr().String(), Config{ServerName: "localhost", RootCAs: roots, Timeout: 3 * time.Second})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !result.Verified {
+				t.Fatal("TLS 1.2 handshake unverified")
+			}
+			if maxVersion == tls.VersionTLS13 && !result.DowngradeSentinel {
+				t.Fatal("missing downgrade sentinel")
+			}
+			if err := <-done; err != nil {
 				t.Fatal(err)
 			}
 		})

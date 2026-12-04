@@ -45,6 +45,13 @@ func (c *Cursor) U16() (uint16, error) {
 	}
 	return binary.BigEndian.Uint16(b), nil
 }
+func (c *Cursor) U32() (uint32, error) {
+	b, e := c.Bytes(4)
+	if e != nil {
+		return 0, e
+	}
+	return binary.BigEndian.Uint32(b), nil
+}
 func (c *Cursor) U24() (int, error) {
 	b, e := c.Bytes(3)
 	if e != nil {
@@ -75,7 +82,10 @@ func (c *Cursor) Vec24() ([]byte, error) {
 }
 
 func Put16(dst []byte, n uint16) []byte { return append(dst, byte(n>>8), byte(n)) }
-func Put24(dst []byte, n int) []byte    { return append(dst, byte(n>>16), byte(n>>8), byte(n)) }
+func Put32(dst []byte, n uint32) []byte {
+	return append(dst, byte(n>>24), byte(n>>16), byte(n>>8), byte(n))
+}
+func Put24(dst []byte, n int) []byte { return append(dst, byte(n>>16), byte(n>>8), byte(n)) }
 func Vec8(dst, b []byte) ([]byte, error) {
 	if len(b) > 255 {
 		return nil, errors.New("TLS vector exceeds uint8")

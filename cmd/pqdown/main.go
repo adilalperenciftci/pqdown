@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/adilalperenciftci/pqdown/internal/catalog"
+	"github.com/adilalperenciftci/pqdown/internal/handshake"
 	"github.com/adilalperenciftci/pqdown/internal/report"
 	"github.com/adilalperenciftci/pqdown/internal/target"
 )
@@ -87,7 +88,61 @@ func run(args []string) int {
 			}
 		}
 	}
-	results := catalog.RunASelected(adapter.Address, adapter.Probe, *requirePQ, selected)
+	want := func(id string) bool {
+		if len(selected) == 0 {
+			return true
+		}
+		for _, s := range selected {
+			if s == id {
+				return true
+			}
+		}
+		return false
+	}
+	var aSelected []string
+	if len(selected) > 0 {
+		for _, id := range selected {
+			if strings.HasPrefix(id, "A") {
+				aSelected = append(aSelected, id)
+			}
+		}
+		if want("B6") && !want("A1") {
+			aSelected = append(aSelected, "A1")
+		}
+	}
+	var aResults []catalog.Result
+	if len(selected) == 0 || len(aSelected) > 0 {
+		aResults = catalog.RunASelected(adapter.Address, adapter.Probe, *requirePQ, aSelected)
+	}
+	results := make([]catalog.Result, 0, len(aResults)+7)
+	for _, r := range aResults {
+		if len(selected) == 0 || want(r.ID) {
+			results = append(results, r)
+		}
+	}
+	if want("B1") {
+		time.Sleep(*interval)
+		results = append(results, catalog.RunB1(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}))
+	}
+	if want("B2") {
+		time.Sleep(*interval)
+		results = append(results, catalog.RunB2(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}))
+	}
+	if want("B3") {
+		time.Sleep(*interval)
+		results = append(results, catalog.RunB3(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, adapter.Probe, *requirePQ))
+	}
+	if want("B4") {
+		time.Sleep(*interval)
+		results = append(results, catalog.RunB4(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, *interval, *requirePQ))
+	}
+	if want("B5") {
+		time.Sleep(*interval)
+		results = append(results, catalog.RunB5(adapter.Address, handshake.Config{ServerName: adapter.ServerName, RootCAs: adapter.RootCAs, Timeout: adapter.Timeout}, *interval, *requirePQ))
+	}
+	if want("B6") {
+		results = append(results, catalog.RunB6(adapter.Address, aResults, *requirePQ))
+	}
 	r := report.New(adapter.Address, results, time.Now())
 	if *jsonOut {
 		err = report.WriteJSON(os.Stdout, r)

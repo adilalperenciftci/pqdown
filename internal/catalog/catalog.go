@@ -24,16 +24,20 @@ const (
 type WireEvent struct {
 	Direction   string `json:"direction"`
 	MessageType byte   `json:"message_type"`
-	Hex         string `json:"hex"`
+	Hex         string `json:"hex,omitempty"`
+	SHA256      string `json:"sha256,omitempty"`
+	Redacted    bool   `json:"redacted,omitempty"`
 }
 type Attempt struct {
-	Offered  []string    `json:"offered"`
-	Shares   []string    `json:"shares"`
-	Selected string      `json:"selected,omitempty"`
-	UsedHRR  bool        `json:"used_hrr"`
-	Verified bool        `json:"verified"`
-	Error    string      `json:"error,omitempty"`
-	Events   []WireEvent `json:"events"`
+	Offered        []string    `json:"offered"`
+	Shares         []string    `json:"shares"`
+	Selected       string      `json:"selected,omitempty"`
+	UsedHRR        bool        `json:"used_hrr"`
+	Verified       bool        `json:"verified"`
+	Resumed        bool        `json:"resumed"`
+	TicketCaptured bool        `json:"ticket_captured"`
+	Error          string      `json:"error,omitempty"`
+	Events         []WireEvent `json:"events"`
 }
 type Result struct {
 	ID        string    `json:"id"`
@@ -58,7 +62,7 @@ func names(ids []uint16) []string {
 	return out
 }
 func attempt(offered, shares []uint16, result handshake.Result, err error) Attempt {
-	a := Attempt{Offered: names(offered), Shares: names(shares), Verified: result.Verified, UsedHRR: result.UsedHRR, Events: make([]WireEvent, 0, len(result.Events))}
+	a := Attempt{Offered: names(offered), Shares: names(shares), Verified: result.Verified, UsedHRR: result.UsedHRR, Resumed: result.Resumed, TicketCaptured: result.Ticket != nil, Events: make([]WireEvent, 0, len(result.Events))}
 	if result.Verified {
 		a.Selected = groups.Name(result.Group)
 	}
@@ -66,7 +70,7 @@ func attempt(offered, shares []uint16, result handshake.Result, err error) Attem
 		a.Error = err.Error()
 	}
 	for _, ev := range result.Events {
-		a.Events = append(a.Events, WireEvent{ev.Direction, ev.Type, hex.EncodeToString(ev.Bytes)})
+		a.Events = append(a.Events, WireEvent{Direction: ev.Direction, MessageType: ev.Type, Hex: hex.EncodeToString(ev.Bytes), SHA256: ev.SHA256, Redacted: ev.Redacted})
 	}
 	return a
 }
@@ -236,6 +240,11 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		}
 	}
 	all := []Result{a1, a2, a3, a4, a5}
+	if requirePQ {
+		for i := range all {
+			all[i].Reproduce += " --require-pq"
+		}
+	}
 	if len(selected) == 0 {
 		return all
 	}
@@ -261,6 +270,12 @@ func Explain(id string) (string, bool) {
 		"A3": "List PQ groups while sending only a classical share. The server can request a PQ share with HelloRetryRequest or select the available classical share. The result describes its preference.",
 		"A4": "Repeat an identical mixed offer three times. Group changes can indicate inconsistent configuration across endpoints; TLS does not require one fixed preference order.",
 		"A5": "Compare direct PQ key share acceptance with the HelloRetryRequest path. A missing HRR can reflect server preference for an offered classical share.",
+		"B1": "Edit the client's PQ group and key share offer while relaying its ClientHello to the same server. Record whether the server takes a classical path and whether TLS authentication rejects the changed transcript.",
+		"B2": "Exercise forged, replayed, and second HelloRetryRequest messages through the client state machine. A forged classical selection must fail authentication, and invalid repeat requests must be rejected.",
+		"B3": "Replace the server's selected key exchange group in transit with an unoffered value and check client rejection. Also run a normal mixed offer to record whether the server chooses an available PQ share.",
+		"B4": "Establish a verified PQ session, retain its redacted session ticket, and try resumption with psk_ke and psk_dhe_ke while sending no PQ key share. This records fresh-key policy separately from TLS compliance.",
+		"B5": "Complete a TLS 1.2 handshake with certificate and Finished verification, then check the ServerHello downgrade marker. A separate TLS 1.3 handshake establishes whether the server is TLS 1.3 capable.",
+		"B6": "Apply --require-pq to completed handshakes. Any verified classical-only handshake fails the policy. A classical selection from an offer that contained a classical group is allowed by TLS.",
 	}[id]
 	return text, ok
 }

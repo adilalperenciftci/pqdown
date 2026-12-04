@@ -94,6 +94,12 @@ func WriteHuman(w io.Writer, r Report) error {
 				return err
 			}
 			for _, e := range a.Events {
+				if e.Redacted {
+					if _, err := fmt.Fprintf(w, "  %s type=%d redacted sha256=%s\n", e.Direction, e.MessageType, e.SHA256); err != nil {
+						return err
+					}
+					continue
+				}
 				if _, err := fmt.Fprintf(w, "  %s type=%d bytes=%s\n", e.Direction, e.MessageType, e.Hex); err != nil {
 					return err
 				}

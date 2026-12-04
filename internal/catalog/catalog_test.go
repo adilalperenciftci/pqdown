@@ -61,3 +61,14 @@ func TestSelectedTestOnlyMakesRequiredProbe(t *testing.T) {
 		t.Fatalf("calls=%d results=%v", calls, results)
 	}
 }
+
+func TestPolicyFailsOnClassicalCompletion(t *testing.T) {
+	prior := []Result{{ID: "A1", Attempts: []Attempt{{Selected: "x25519", Verified: true}}}}
+	r := RunB6("example.test:443", prior, true)
+	if r.Status != Fail {
+		t.Fatalf("B6 = %s", r.Status)
+	}
+	if r.Reproduce != "pqdown tls example.test:443 --tests B6 --require-pq" {
+		t.Fatalf("reproduce = %s", r.Reproduce)
+	}
+}
