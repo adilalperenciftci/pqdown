@@ -19,11 +19,12 @@ import (
 )
 
 func main() {
-	addr := flag.String("addr", "127.0.0.1:8443", "listen address")
+	addr := flag.String("addr", "localhost:8443", "listen address")
 	groups := flag.String("groups", "X25519MLKEM768,X25519", "comma-separated key exchange groups")
 	certOut := flag.String("cert-out", "", "write the generated test root certificate here")
 	tls12 := flag.Bool("tls12", false, "allow TLS 1.2")
 	resumption := flag.Bool("resumption", true, "issue session tickets")
+	alternate := flag.Bool("alternate", false, "alternate configured group by connection")
 	flag.Parse()
 	cert, der, err := makeCertificate()
 	if err != nil {
@@ -69,15 +70,22 @@ func main() {
 	}
 	defer listener.Close()
 	fmt.Printf("READY %s\n", listener.Addr().String())
+	connection := 0
 	for {
 		conn, err := listener.Accept()
 		if err != nil {
 			log.Fatal(err)
 		}
+		selected := cfg
+		if *alternate {
+			selected = cfg.Clone()
+			selected.CurvePreferences = []tls.CurveID{curves[connection%len(curves)]}
+		}
+		connection++
 		go func() {
 			defer conn.Close()
 			_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
-			s := tls.Server(conn, cfg)
+			s := tls.Server(conn, selected)
 			if err := s.Handshake(); err != nil {
 				log.Printf("handshake: %v", err)
 			}
@@ -94,7 +102,7 @@ func makeCertificate() (tls.Certificate, []byte, error) {
 	if err != nil {
 		return tls.Certificate{}, nil, err
 	}
-	tmpl := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "localhost"}, DNSNames: []string{"localhost"}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1")}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}
+	tmpl := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "localhost"}, DNSNames: []string{"localhost"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, BasicConstraintsValid: true}
 	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
 	if err != nil {
 		return tls.Certificate{}, nil, err

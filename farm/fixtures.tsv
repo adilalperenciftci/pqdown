@@ -1,0 +1,17 @@
+fixture	port	certificate	mode	tests
+go-pq	8450	go-container.pem	default	all
+go-pq-strict	8450	go-container.pem	strict	all
+go-classic	8461	go-classic.pem	strict	all
+go-only	8452	go-only.pem	strict	all
+go-alternate	8451	go-alternate.pem	default	A4
+go-noresumption	8457	go-noresumption.pem	default	all
+go-tls12	8462	go-tls12.pem	strict	all
+openssl-pq	8448	cert.pem	default	all
+openssl-classic	8453	cert.pem	strict	all
+openssl-allowed	8459	cert.pem	default	all
+openssl-tls12	8460	cert.pem	strict	all
+boringssl-pq	8449	cert.pem	default	all
+boringssl-classic	8454	cert.pem	strict	all
+nginx-pq	8446	cert.pem	default	all
+nginx-classic	8455	cert.pem	strict	all
+nginx-tls12	8458	cert.pem	strict	all

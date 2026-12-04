@@ -173,7 +173,7 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 		}
 	}
 
-	a4 := newResult("A4", target, "Repeated preference order", "Pass when three identical offers select the same group. Variation is a consistency warning.", "RFC 9846 4.3.8")
+	a4 := newResult("A4", target, "Repeated preference order", "Pass when three identical offers select the same group. Fail for inconsistent selection across those offers.", "RFC 9846 4.3.8")
 	var firstSelection uint16
 	consistent := true
 	if want("A4") {
@@ -196,7 +196,7 @@ func RunASelected(target string, probe Probe, requirePQ bool, selected []string)
 				a4.Status = Pass
 				a4.Reason = "Same group selected three times"
 			} else {
-				a4.Status = Warn
+				a4.Status = Fail
 				a4.Reason = "Group selection changed across identical offers"
 			}
 		}

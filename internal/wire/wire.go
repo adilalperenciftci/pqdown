@@ -343,11 +343,19 @@ func WriteRecord(w io.Writer, typ byte, payload []byte) error {
 		return errors.New("TLS record too large")
 	}
 	h := []byte{typ, 3, 3, byte(len(payload) >> 8), byte(len(payload))}
-	if _, e := w.Write(h); e != nil {
-		return e
+	for _, part := range [][]byte{h, payload} {
+		for len(part) > 0 {
+			n, e := w.Write(part)
+			if e != nil {
+				return e
+			}
+			if n == 0 {
+				return io.ErrShortWrite
+			}
+			part = part[n:]
+		}
 	}
-	_, e := w.Write(payload)
-	return e
+	return nil
 }
 func MarshalHandshake(typ byte, body []byte) ([]byte, error) {
 	if len(body) > MaxHandshake {

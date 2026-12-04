@@ -30,6 +30,7 @@ type Config struct {
 	PSKMode       byte
 	CaptureTicket bool
 	TicketWait    time.Duration
+	EditHello     func(*wire.ClientHello) error
 }
 
 type Event struct {
@@ -180,6 +181,7 @@ func (c *client) run(cfg Config) (Result, error) {
 	var sh wire.ServerHello
 	var shRaw []byte
 	var selectedShare *groups.Share
+	var hrrCipher uint16
 	for {
 		typ, body, raw, e := c.nextHandshake()
 		if e != nil {
@@ -203,6 +205,7 @@ func (c *client) run(cfg Config) (Result, error) {
 			return out, HRRError{Kind: "second"}
 		}
 		out.UsedHRR = true
+		hrrCipher = sh.CipherSuite
 		selected, e := hrrGroup(sh.Extensions)
 		if e != nil {
 			return out, e
@@ -249,6 +252,9 @@ func (c *client) run(cfg Config) (Result, error) {
 		}
 	}
 	transcript = append(transcript, shRaw...)
+	if out.UsedHRR && sh.CipherSuite != hrrCipher {
+		return out, HRRError{Kind: "cipher-changed"}
+	}
 	out.CipherSuite = sh.CipherSuite
 	suite, err := selectSuite(sh.CipherSuite)
 	if err != nil {
@@ -298,9 +304,25 @@ func (c *client) run(cfg Config) (Result, error) {
 	if err != nil {
 		return out, err
 	}
-	if transcript, err = c.expect(8, transcript); err != nil {
-		return out, err
+	eeType, eeBody, eeRaw, e := c.nextHandshake()
+	if e != nil {
+		return out, e
 	}
+	if eeType != 8 {
+		return out, fmt.Errorf("expected EncryptedExtensions; got %d", eeType)
+	}
+	ee := wire.NewCursor(eeBody)
+	eeList, e := ee.Vec16()
+	if e != nil {
+		return out, e
+	}
+	if e = ee.End(); e != nil {
+		return out, e
+	}
+	if _, e = wire.ParseExtensions(eeList); e != nil {
+		return out, e
+	}
+	transcript = append(transcript, eeRaw...)
 	if !out.Resumed {
 		var cert *x509.Certificate
 		typ, body, raw, e := c.nextHandshake()
@@ -439,12 +461,24 @@ func buildHello(cfg Config, random [32]byte, sid []byte, shares map[uint16]*grou
 		}
 		h.Extensions = append(h.Extensions, wire.Extension{Type: 41, Data: psk})
 	}
+	if cfg.EditHello != nil {
+		if err := cfg.EditHello(&h); err != nil {
+			return h, err
+		}
+	}
 	return h, nil
 }
 
 func validateServerHello(sh wire.ServerHello, sid []byte) error {
 	if sh.LegacyVersion != 0x0303 || sh.CompressionMethod != 0 || !bytes.Equal(sh.SessionID, sid) {
 		return errors.New("invalid ServerHello legacy fields")
+	}
+	seen := make(map[uint16]bool, len(sh.Extensions))
+	for _, ext := range sh.Extensions {
+		if seen[ext.Type] {
+			return fmt.Errorf("duplicate ServerHello extension %d", ext.Type)
+		}
+		seen[ext.Type] = true
 	}
 	if wire.CountExtension(sh.Extensions, 43) != 1 {
 		return errors.New("ServerHello supported_versions count is not one")
@@ -598,17 +632,6 @@ func (c *client) nextHandshake() (byte, []byte, []byte, error) {
 		c.buf = append(c.buf, fragment...)
 	}
 }
-func (c *client) expect(expected byte, transcript []byte) ([]byte, error) {
-	typ, _, raw, err := c.nextHandshake()
-	if err != nil {
-		return nil, err
-	}
-	if typ != expected {
-		return nil, fmt.Errorf("expected handshake type %d; got %d", expected, typ)
-	}
-	return append(transcript, raw...), nil
-}
-
 func verifyCertificate(body []byte, cfg Config) (*x509.Certificate, error) {
 	c := wire.NewCursor(body)
 	ctx, e := c.Vec8()

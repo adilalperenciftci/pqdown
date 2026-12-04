@@ -119,7 +119,7 @@ func StartWithServerMutation(target string, mutateClient, mutateServer func([]by
 	if _, _, err := net.SplitHostPort(target); err != nil {
 		return nil, err
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := net.Listen("tcp", "localhost:0")
 	if err != nil {
 		return nil, err
 	}
@@ -269,7 +269,7 @@ func StartHRRScript(target, mode string, firstGroup, secondGroup uint16) (*Relay
 	if mode != "forged-classical" && mode != "existing-share" && mode != "replay" && mode != "second" {
 		return nil, errors.New("unknown HRR script")
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := net.Listen("tcp", "localhost:0")
 	if err != nil {
 		return nil, err
 	}

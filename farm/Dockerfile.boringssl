@@ -1,0 +1,8 @@
+FROM ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS build
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build && rm -rf /var/lib/apt/lists/*
+RUN git clone --filter=blob:none https://boringssl.googlesource.com/boringssl /src && git -C /src checkout 1008a51a02ec2201d94231580b76781de5dd4eed && test "$(git -C /src rev-parse HEAD)" = 1008a51a02ec2201d94231580b76781de5dd4eed
+WORKDIR /src
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && ninja -C build -j 52 bssl
+FROM ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+COPY --from=build /src/build/bssl /usr/local/bin/bssl
+ENTRYPOINT ["/usr/local/bin/bssl"]

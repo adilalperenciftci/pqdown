@@ -3,6 +3,7 @@ package handshake
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"time"
 
@@ -134,12 +135,18 @@ func (c *client) collectTicket(cfg Config, s suite, serverAppSecret, resumptionS
 		wait = 500 * time.Millisecond
 	}
 	if err = c.conn.SetReadDeadline(time.Now().Add(wait)); err != nil {
+		if errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) {
+			return nil, nil
+		}
 		return nil, err
 	}
 	typ, body, _, err := c.nextHandshake()
 	if err != nil {
 		var netErr net.Error
 		if errors.As(err, &netErr) && netErr.Timeout() {
+			return nil, nil
+		}
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) {
 			return nil, nil
 		}
 		return nil, err

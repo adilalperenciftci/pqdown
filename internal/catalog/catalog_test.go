@@ -62,6 +62,22 @@ func TestSelectedTestOnlyMakesRequiredProbe(t *testing.T) {
 	}
 }
 
+func TestA4DetectsChangedSelection(t *testing.T) {
+	calls := 0
+	probe := func(_, _ []uint16) (handshake.Result, error) {
+		calls++
+		id := groups.X25519MLKEM768
+		if calls%2 == 0 {
+			id = groups.X25519
+		}
+		return handshake.Result{Group: id, Verified: true}, nil
+	}
+	results := RunASelected("example.test:443", probe, false, []string{"A4"})
+	if calls != 3 || len(results) != 1 || results[0].Status != Fail {
+		t.Fatalf("calls=%d results=%v", calls, results)
+	}
+}
+
 func TestPolicyFailsOnClassicalCompletion(t *testing.T) {
 	prior := []Result{{ID: "A1", Attempts: []Attempt{{Selected: "x25519", Verified: true}}}}
 	r := RunB6("example.test:443", prior, true)

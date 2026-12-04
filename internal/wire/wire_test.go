@@ -60,3 +60,17 @@ func FuzzClientHello(f *testing.F) {
 		_, _ = ParseClientHello(b)
 	})
 }
+
+type oneByteWriter struct{ bytes.Buffer }
+
+func (w *oneByteWriter) Write(b []byte) (int, error) { return w.Buffer.Write(b[:1]) }
+
+func TestWriteRecordHandlesShortWrites(t *testing.T) {
+	w := new(oneByteWriter)
+	if err := WriteRecord(w, 22, []byte{1, 2, 3}); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(w.Bytes(), []byte{22, 3, 3, 0, 3, 1, 2, 3}) {
+		t.Fatalf("record=%x", w.Bytes())
+	}
+}

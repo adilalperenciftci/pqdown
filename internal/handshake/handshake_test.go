@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/adilalperenciftci/pqdown/internal/groups"
+	"github.com/adilalperenciftci/pqdown/internal/wire"
 )
 
 func TestVerifiedHandshakeWithGoServer(t *testing.T) {
@@ -50,7 +51,7 @@ func TestVerifiedHandshakeWithGoServer(t *testing.T) {
 			}
 			roots := x509.NewCertPool()
 			roots.AddCert(cert)
-			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			listener, err := net.Listen("tcp", "localhost:0")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -100,7 +101,7 @@ func TestSessionResumptionWithClassicalShare(t *testing.T) {
 	}
 	roots := x509.NewCertPool()
 	roots.AddCert(cert)
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	listener, err := net.Listen("tcp", "localhost:0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +161,7 @@ func TestTLS12VerifiedHandshake(t *testing.T) {
 			}
 			roots := x509.NewCertPool()
 			roots.AddCert(cert)
-			listener, err := net.Listen("tcp", "127.0.0.1:0")
+			listener, err := net.Listen("tcp", "localhost:0")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -190,5 +191,37 @@ func TestTLS12VerifiedHandshake(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestClientHelloMutationHook(t *testing.T) {
+	share, err := groups.Generate(groups.X25519)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := Config{ServerName: "localhost", Groups: []uint16{groups.X25519}, Shares: []uint16{groups.X25519}, EditHello: func(h *wire.ClientHello) error {
+		h.Random[0] = 9
+		h.Extensions = append(h.Extensions, wire.Extension{Type: 10, Data: []byte{0, 1, 255}})
+		h.Extensions[0], h.Extensions[len(h.Extensions)-1] = h.Extensions[len(h.Extensions)-1], h.Extensions[0]
+		return nil
+	}}
+	h, err := buildHello(cfg, [32]byte{}, nil, map[uint16]*groups.Share{groups.X25519: share}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.Random[0] != 9 || h.Extensions[0].Type != 10 || wire.CountExtension(h.Extensions, 10) != 2 {
+		t.Fatal("ClientHello mutation was not applied")
+	}
+}
+
+func TestTicketEOFMeansNoTicket(t *testing.T) {
+	local, remote := net.Pipe()
+	_ = remote.Close()
+	defer local.Close()
+	s, _ := selectSuite(0x1301)
+	c := &client{conn: local}
+	ticket, err := c.collectTicket(Config{ServerName: "localhost", TicketWait: time.Second}, s, make([]byte, 32), make([]byte, 32))
+	if err != nil || ticket != nil {
+		t.Fatalf("ticket=%v err=%v", ticket, err)
 	}
 }

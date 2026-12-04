@@ -144,6 +144,14 @@ func run(args []string) int {
 		results = append(results, catalog.RunB6(adapter.Address, aResults, *requirePQ))
 	}
 	r := report.New(adapter.Address, results, time.Now())
+	for i := range r.Results {
+		if *serverName != "" {
+			r.Results[i].Reproduce += " --server-name " + *serverName
+		}
+		if *caFile != "" {
+			r.Results[i].Reproduce += " --ca-file " + *caFile
+		}
+	}
 	if *jsonOut {
 		err = report.WriteJSON(os.Stdout, r)
 	} else {
