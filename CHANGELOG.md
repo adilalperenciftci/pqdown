@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Add `pqdown ssh` with checks S1-S4: advertised key exchange algorithms, a verified mlkem768x25519-sha256 exchange, the classical-only client path, and strict key exchange.
+- Add `--host-key` to pin an SSH host key fingerprint.
+
 ## 0.1.0
 
 - Add a verified TLS 1.3 client for classical, ML-KEM and hybrid key shares.

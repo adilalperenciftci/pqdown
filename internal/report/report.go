@@ -9,7 +9,7 @@ import (
 	"github.com/adilalperenciftci/pqdown/internal/catalog"
 )
 
-const ToolVersion = "0.1.0"
+const ToolVersion = "0.2.0"
 
 type Report struct {
 	SchemaVersion   string            `json:"schema_version"`

@@ -45,3 +45,23 @@ The test attempts a fully verified TLS 1.2 connection and checks the downgrade m
 ## B6: local PQ policy
 
 The tool applies `--require-pq` to verified TLS 1.3, TLS 1.2 and resumption paths. A path without fresh PQ key exchange fails under the flag. Without the flag, the result is informational. A1 capability evidence is required to decide. Selecting only B6 still runs the needed A1, B4 and B5 probes; their separate rows remain hidden. Reference: RFC 9846 sections 4.3.7 and 4.3.8.
+
+## SSH checks
+
+`pqdown ssh` speaks only the unencrypted part of the SSH transport: version exchange, KEXINIT and one key exchange round. A verified exchange means the server's signature over the exchange hash checked against the host key it presented. SSH has no certificate chain here, so identity rests on `--host-key`; without it every report carries the note `host key not pinned`. Supported host key types are ssh-ed25519, ecdsa-sha2-nistp256 and RSA with rsa-sha2-256 or rsa-sha2-512.
+
+## S1: advertised key exchange algorithms
+
+The server's KEXINIT is read and its key exchange list is split into algorithms with a post-quantum KEM and classical ones. At least one PQ algorithm passes. None warns, or fails with `--require-pq`. References: RFC 4253 section 7; draft-ietf-sshm-mlkem-hybrid-kex.
+
+## S2: verified PQ key exchange
+
+The client offers only `mlkem768x25519-sha256` and completes it. A verified exchange passes. An advertised algorithm that does not complete or whose signature does not verify fails. A server that does not advertise it is `not-applicable`, and other advertised PQ algorithms are named as not exercised. Reference: draft-ietf-sshm-mlkem-hybrid-kex.
+
+## S3: classical-only client
+
+The client offers only `curve25519-sha256`. A verified classical exchange warns, or fails with `--require-pq`. A server that closes the connection because nothing matches passes; OpenSSH and Go close without SSH_MSG_DISCONNECT, so a plain close after the offer counts. If curve25519 is refused while other classical algorithms are advertised, the result warns and names them as not exercised. References: RFC 4253 section 7.1; RFC 8731.
+
+## S4: strict key exchange
+
+The server's KEXINIT is checked for `kex-strict-s-v00@openssh.com`, the countermeasure to the Terrapin prefix truncation attack (CVE-2023-48795). Present passes, absent warns. Exposure without it depends on the negotiated cipher and MAC, which this check does not negotiate. Reference: OpenSSH PROTOCOL section 1.9.

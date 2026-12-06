@@ -27,6 +27,9 @@ func run(args []string) int {
 		usage(os.Stdout)
 		return 0
 	}
+	if len(args) > 0 && args[0] == "ssh" {
+		return runSSH(args[1:])
+	}
 	if len(args) == 0 || args[0] != "tls" {
 		usage(os.Stderr)
 		return 2
@@ -221,18 +224,21 @@ func policyInputs(aResults, results []catalog.Result) []catalog.Result {
 }
 func usage(w io.Writer) {
 	fmt.Fprintln(w, `usage: pqdown tls host:port [flags]
+       pqdown ssh host[:port] [flags]
        pqdown tls --explain ID
+       pqdown ssh --explain ID
        pqdown --version
 
 flags:
-  --ca-file FILE     additional PEM trust root
-  --server-name NAME certificate name and SNI override
+  --ca-file FILE     additional PEM trust root (tls)
+  --server-name NAME certificate name and SNI override (tls)
   --tests IDs        comma-separated test IDs
   --explain ID       explain one test
   --require-pq       fail policy check on a verified path without fresh PQ
   --json             write full JSON evidence
   --verbose          show bounded handshake evidence in the human report
-  --insecure         skip certificate chain verification
+  --insecure         skip certificate chain verification (tls)
+  --host-key FP      expected host key fingerprint, SHA256:... (ssh)
   --timeout DURATION per-connection deadline (default 5s)
   --interval DURATION minimum connection spacing (default 200ms)
   --version          print version

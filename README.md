@@ -2,7 +2,7 @@
 
 ![Terminal demonstration of a failed and a passing PQ policy check](recording/demo.svg)
 
-`pqdown` checks whether a TLS server completes verified post-quantum handshakes and which classical paths remain available.
+`pqdown` checks whether a TLS or SSH server completes verified post-quantum key exchanges and which classical paths remain available.
 
 ## install
 
@@ -76,6 +76,29 @@ B6: Verified paths without fresh PQ: TLS 1.3 x25519
 
 Many scanners report whether a PQ group is supported. The A and B tests also show the server's choice from mixed offers, HRR behavior, transcript rejection after an edited ClientHello, resumption paths, and TLS 1.2 fallback. A classical choice from an offered classical share is permitted by TLS; B6 expresses the local PQ requirement.
 
+## ssh
+
+`pqdown ssh host[:port]` runs the same question against an SSH server. It reads the server's KEXINIT, completes `mlkem768x25519-sha256` and `curve25519-sha256` exchanges separately, and verifies the host key signature over each exchange hash. It stops before NEWKEYS and never sends a username or attempts authentication. `--host-key SHA256:...` pins the expected host key; without it the report says the key was not pinned.
+
+This run is against a Go `x/crypto/ssh` server that offers both a hybrid and a classical exchange:
+
+```text
+$ pqdown ssh 127.0.0.1:2201 --require-pq
+Authorized systems only. Handshake probes can affect server logs.
+Target: 127.0.0.1:2201
+Time: 2026-12-06T10:12:10Z
+Version: 0.2.0
+S1  pass           Advertised key exchange algorithms
+S2  pass           Verified PQ key exchange
+S3  fail           Classical-only client
+S4  pass           Strict key exchange
+Grade: fail (host key not pinned)
+S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key SHA256:PqTgxQVjMeU8od+Jb+bkeRAx5dTVFEK9v13ANLYaQTQ signed the exchange hash
+  Reproduce: pqdown ssh 127.0.0.1:2201 --tests S3 --require-pq
+```
+
+In SSH the client's preference order picks the algorithm, so a server that still accepts `curve25519-sha256` gives a classical session to every client that does not ask for PQ. S3 shows that path by completing it. A server configured with only hybrid algorithms passes all four checks. `sntrup761x25519-sha512` and the NIST-curve hybrids are reported when advertised but are not exercised yet.
+
 ## CI and limits
 
 ```sh
@@ -84,4 +107,4 @@ pqdown tls "$TARGET" --require-pq --json > pqdown.json
 
 Exit 0 means no failed selected test, 1 means a failed test, and 2 means invalid input or an undecidable connection. The grade rules are in [grades.md](docs/grades.md), and the per-test rules are in [tests.md](docs/tests.md). The tool completes handshakes without sending application requests. Input-validation and parser-stress checks are listed in [roadmap.md](docs/roadmap.md).
 
-Test only systems you own or are authorized to assess. The command accepts one target and spaces connections by 200 ms by default.
+Test only systems you own or are authorized to assess. The command accepts one target and spaces connections by 200 ms by default. The SSH checks open at most three connections.
