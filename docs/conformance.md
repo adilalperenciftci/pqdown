@@ -59,6 +59,7 @@ The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one i
 | OpenSSH 10.2, default | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | OpenSSH 10.2, hybrid-only | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 | OpenSSH 10.2, classical-only | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
+| OpenSSH 9.6, 9.1 and 8.9 fixtures | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 | Dropbear 2025.89 | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | Dropbear 2026.94, release and main | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
 | libssh 0.12.2 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
