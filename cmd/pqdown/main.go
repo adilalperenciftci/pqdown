@@ -234,7 +234,7 @@ func usage(w io.Writer) {
        pqdown audit host[:port] [flags]
        pqdown audit --targets FILE [flags]
        pqdown conformance tls host[:port] --tests IDs [flags]
-       pqdown conformance ssh host[:port] --tests C1,C2,C3 [flags]
+       pqdown conformance ssh host[:port] --tests C1,C2,C3,C4 [flags]
        pqdown tls --explain ID
        pqdown ssh --explain ID
        pqdown --version
@@ -254,6 +254,7 @@ flags:
   --targets FILE     audit a file of authorized endpoints
   --sarif            write audit findings as SARIF 2.1.0
   --groups NAMES     conformance TLS key share groups
+  --group NAME       conformance SSH hybrid method (default mlkem768x25519-sha256)
   --timeout DURATION per-connection deadline (default 5s)
   --interval DURATION minimum connection spacing (default 200ms)
   --version          print version

@@ -114,6 +114,30 @@ func (f fakeServer) serve(conn net.Conn, edPub ed25519.PublicKey, edPriv ed25519
 		reply = append(ct, xk.PublicKey().Bytes()...)
 		k := sha256.Sum256(append(kpq, kcl...))
 		secret = appendString(nil, k[:])
+	case KexMLKEM1024P384:
+		if len(clientInit) != mlkem.EncapsulationKeySize1024+97 {
+			return
+		}
+		ek, err := mlkem.NewEncapsulationKey1024(clientInit[:mlkem.EncapsulationKeySize1024])
+		if err != nil {
+			return
+		}
+		kpq, ct := ek.Encapsulate()
+		p384k, err := ecdh.P384().GenerateKey(rand.Reader)
+		if err != nil {
+			return
+		}
+		peer, err := ecdh.P384().NewPublicKey(clientInit[mlkem.EncapsulationKeySize1024:])
+		if err != nil {
+			return
+		}
+		kcl, err := p384k.ECDH(peer)
+		if err != nil {
+			return
+		}
+		reply = append(ct, p384k.PublicKey().Bytes()...)
+		k := sha512.Sum384(append(kpq, kcl...))
+		secret = appendString(nil, k[:])
 	default:
 		kcl, err := x25519Shared(xk, clientInit)
 		if err != nil {
@@ -135,6 +159,9 @@ func (f fakeServer) serve(conn net.Conn, edPub ed25519.PublicKey, edPriv ed25519
 		keyBlob = appendMpint(keyBlob, rsaPriv.N.Bytes())
 	}
 	h := sha256.New()
+	if selected == KexMLKEM1024P384 {
+		h = sha512.New384()
+	}
 	for _, field := range [][]byte{[]byte(clientID), []byte(fakeBanner), theirs.Raw, mine, keyBlob, clientInit, reply} {
 		h.Write(appendString(nil, field))
 	}

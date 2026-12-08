@@ -36,6 +36,26 @@ func TestMalformedHybridUnsupportedServer(t *testing.T) {
 	}
 }
 
+func TestP384HybridKexAndOffCurveRejection(t *testing.T) {
+	addr := fakeServer{kex: []string{KexMLKEM1024P384}, hostKey: "ssh-ed25519"}.start(t)
+	ex, err := Kex(addr, 3*time.Second, []string{KexMLKEM1024P384})
+	if err != nil || !ex.Verified {
+		t.Fatalf("valid P-384 hybrid exchange: %v, verified=%t", err, ex.Verified)
+	}
+	results := RunConformanceSSH(SSHConformanceConfig{
+		Address: addr, Timeout: 3 * time.Second, Group: KexMLKEM1024P384,
+		Checks: []string{"C1", "C2", "C4"},
+	})
+	if len(results) != 7 {
+		t.Fatalf("got %d variants, want 7", len(results))
+	}
+	for _, result := range results {
+		if result.Status != "pass" {
+			t.Errorf("%s/%s = %s: %s", result.ID, result.Variant, result.Status, result.Reason)
+		}
+	}
+}
+
 func TestMutateHybridShareKeepsOtherHalf(t *testing.T) {
 	base := make([]byte, mlkem.EncapsulationKeySize768+32)
 	for i := range base {

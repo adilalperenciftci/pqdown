@@ -25,6 +25,7 @@ import (
 
 const (
 	KexMLKEM768X25519  = "mlkem768x25519-sha256"
+	KexMLKEM1024P384   = "mlkem1024nistp384-sha384"
 	KexCurve25519      = "curve25519-sha256"
 	KexCurve25519Libsh = "curve25519-sha256@libssh.org"
 	StrictServer       = "kex-strict-s-v00@openssh.com"
@@ -154,6 +155,8 @@ func runWithWireOffer(address string, timeout time.Duration, offer, hostKeys, wi
 	switch ex.Selected {
 	case KexMLKEM768X25519:
 		clientInit, finish, err = hybridInit()
+	case KexMLKEM1024P384:
+		clientInit, finish, err = hybridP384Init()
 	case KexCurve25519, KexCurve25519Libsh:
 		clientInit, finish, err = x25519Init()
 	default:
@@ -181,6 +184,9 @@ func runWithWireOffer(address string, timeout time.Duration, offer, hostKeys, wi
 		return ex, err
 	}
 	h := sha256.New()
+	if ex.Selected == KexMLKEM1024P384 {
+		h = sha512.New384()
+	}
 	for _, field := range [][]byte{[]byte(clientBanner), []byte(ex.ServerBanner), mine, ex.Server.Raw, hostKey, clientInit, serverReply} {
 		h.Write(appendString(nil, field))
 	}
@@ -234,6 +240,47 @@ func hybridInit() ([]byte, func([]byte) ([]byte, error), error) {
 			return nil, err
 		}
 		k := sha256.Sum256(append(kpq, kcl...))
+		return appendString(nil, k[:]), nil
+	}, nil
+}
+
+// hybridP384Init implements mlkem1024nistp384-sha384. RFC 10042 permits
+// compressed P-384 points, so the peer point is normalized before ECDH.
+func hybridP384Init() ([]byte, func([]byte) ([]byte, error), error) {
+	dk, err := mlkem.GenerateKey1024()
+	if err != nil {
+		return nil, nil, err
+	}
+	ec, err := ecdh.P384().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, nil, err
+	}
+	init := append(dk.EncapsulationKey().Bytes(), ec.PublicKey().Bytes()...)
+	return init, func(reply []byte) ([]byte, error) {
+		if len(reply) < mlkem.CiphertextSize1024+1 {
+			return nil, fmt.Errorf("short P-384 hybrid reply: %d bytes", len(reply))
+		}
+		kpq, err := dk.Decapsulate(reply[:mlkem.CiphertextSize1024])
+		if err != nil {
+			return nil, err
+		}
+		point := reply[mlkem.CiphertextSize1024:]
+		if len(point) == 49 && (point[0] == 2 || point[0] == 3) {
+			x, y := elliptic.UnmarshalCompressed(elliptic.P384(), point)
+			if x == nil {
+				return nil, errors.New("invalid compressed P-384 point")
+			}
+			point = elliptic.Marshal(elliptic.P384(), x, y)
+		}
+		peer, err := ecdh.P384().NewPublicKey(point)
+		if err != nil {
+			return nil, err
+		}
+		kcl, err := ec.ECDH(peer)
+		if err != nil {
+			return nil, err
+		}
+		k := sha512.Sum384(append(kpq, kcl...))
 		return appendString(nil, k[:]), nil
 	}, nil
 }

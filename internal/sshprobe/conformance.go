@@ -18,6 +18,7 @@ type SSHConformanceConfig struct {
 	Address  string
 	Timeout  time.Duration
 	Interval time.Duration
+	Group    string // empty selects mlkem768x25519-sha256
 	Checks   []string
 	HostKey  string // SHA256 fingerprint of the valid baseline, if pinned
 }
@@ -34,21 +35,29 @@ type SSHConformanceResult struct {
 }
 
 func RunConformanceSSH(c SSHConformanceConfig) []SSHConformanceResult {
+	group := c.Group
+	if group == "" {
+		group = KexMLKEM768X25519
+	}
 	variants := map[string][]string{
 		"C1": {"coefficient-0", "coefficient-middle", "coefficient-last"},
 		"C2": {"short", "long"},
-		"C3": {"zero"},
+	}
+	if group == KexMLKEM768X25519 {
+		variants["C3"] = []string{"zero"}
+	} else if group == KexMLKEM1024P384 {
+		variants["C4"] = []string{"off-curve", "infinity"}
 	}
 	var results []SSHConformanceResult
 	for _, id := range c.Checks {
 		for _, variant := range variants[id] {
-			results = append(results, SSHConformanceResult{ID: id, Group: KexMLKEM768X25519, Variant: variant})
+			results = append(results, SSHConformanceResult{ID: id, Group: group, Variant: variant})
 		}
 	}
 	if len(results) == 0 {
 		return nil
 	}
-	baseline, err := Kex(c.Address, c.Timeout, []string{KexMLKEM768X25519})
+	baseline, err := Kex(c.Address, c.Timeout, []string{group})
 	if err != nil || !baseline.Verified {
 		status, reason := "inconclusive", fmt.Sprintf("valid hybrid baseline failed: %v", err)
 		if baseline.Selected == "" && err != nil {
@@ -74,7 +83,7 @@ func RunConformanceSSH(c SSHConformanceConfig) []SSHConformanceResult {
 		}
 		r := &results[i]
 		r.HostKey = baseline.Fingerprint
-		r.Status, r.Reason, r.SentInitHex, r.ReceivedReplyHex = probeMalformedHybrid(c.Address, c.Timeout, r.ID, r.Variant)
+		r.Status, r.Reason, r.SentInitHex, r.ReceivedReplyHex = probeMalformedHybrid(c.Address, c.Timeout, group, r.ID, r.Variant)
 		if c.HostKey == "" {
 			r.Reason += "; baseline host key verified cryptographically but not pinned"
 		}
@@ -82,7 +91,7 @@ func RunConformanceSSH(c SSHConformanceConfig) []SSHConformanceResult {
 	return results
 }
 
-func probeMalformedHybrid(address string, timeout time.Duration, id, variant string) (status, reason, sent, received string) {
+func probeMalformedHybrid(address string, timeout time.Duration, group, id, variant string) (status, reason, sent, received string) {
 	conn, err := net.DialTimeout("tcp", address, timeout)
 	if err != nil {
 		return "inconclusive", err.Error(), "", ""
@@ -101,21 +110,26 @@ func probeMalformedHybrid(address string, timeout time.Duration, id, variant str
 		return "inconclusive", err.Error(), "", ""
 	}
 	server, err := parseKexInit(payload)
-	if err != nil || server.Follows || !contains(server.Kex, KexMLKEM768X25519) {
+	if err != nil || server.Follows || !contains(server.Kex, group) {
 		return "inconclusive", "server KEXINIT changed or unsupported", "", ""
 	}
-	mine, err := buildKexInit([]string{KexMLKEM768X25519}, hostKeyOffer)
+	mine, err := buildKexInit([]string{group}, hostKeyOffer)
 	if err != nil {
 		return "inconclusive", err.Error(), "", ""
 	}
 	if err = writePacket(conn, mine); err != nil {
 		return "inconclusive", err.Error(), "", ""
 	}
-	share, _, err := hybridInit()
+	var share []byte
+	if group == KexMLKEM1024P384 {
+		share, _, err = hybridP384Init()
+	} else {
+		share, _, err = hybridInit()
+	}
 	if err != nil {
 		return "inconclusive", err.Error(), "", ""
 	}
-	share, err = mutateHybridShare(share, id, variant)
+	share, err = mutateHybridShareForGroup(share, group, id, variant)
 	if err != nil {
 		return "inconclusive", err.Error(), "", ""
 	}
@@ -148,13 +162,23 @@ func isConnectionReset(err error) bool {
 }
 
 func mutateHybridShare(base []byte, id, variant string) ([]byte, error) {
-	if len(base) != mlkem.EncapsulationKeySize768+32 {
+	return mutateHybridShareForGroup(base, KexMLKEM768X25519, id, variant)
+}
+
+func mutateHybridShareForGroup(base []byte, group, id, variant string) ([]byte, error) {
+	kemBytes, classicalBytes, coefficients := mlkem.EncapsulationKeySize768, 32, 768
+	if group == KexMLKEM1024P384 {
+		kemBytes, classicalBytes, coefficients = mlkem.EncapsulationKeySize1024, 97, 1024
+	} else if group != KexMLKEM768X25519 {
+		return nil, errors.New("unsupported hybrid group")
+	}
+	if len(base) != kemBytes+classicalBytes {
 		return nil, errors.New("invalid hybrid share length")
 	}
 	out := append([]byte(nil), base...)
 	switch id {
 	case "C1":
-		indices := map[string]int{"coefficient-0": 0, "coefficient-middle": 768 / 2, "coefficient-last": 768 - 1}
+		indices := map[string]int{"coefficient-0": 0, "coefficient-middle": coefficients / 2, "coefficient-last": coefficients - 1}
 		i, ok := indices[variant]
 		if !ok {
 			return nil, errors.New("unknown C1 variant")
@@ -168,17 +192,30 @@ func mutateHybridShare(base []byte, id, variant string) ([]byte, error) {
 	case "C2":
 		switch variant {
 		case "short":
-			out = append(out[:mlkem.EncapsulationKeySize768-1], out[mlkem.EncapsulationKeySize768:]...)
+			out = append(out[:kemBytes-1], out[kemBytes:]...)
 		case "long":
-			out = append(out[:mlkem.EncapsulationKeySize768], append([]byte{0}, out[mlkem.EncapsulationKeySize768:]...)...)
+			out = append(out[:kemBytes], append([]byte{0}, out[kemBytes:]...)...)
 		default:
 			return nil, errors.New("unknown C2 variant")
 		}
 	case "C3":
-		if variant != "zero" {
+		if group != KexMLKEM768X25519 || variant != "zero" {
 			return nil, errors.New("unknown C3 variant")
 		}
-		clear(out[mlkem.EncapsulationKeySize768:])
+		clear(out[kemBytes:])
+	case "C4":
+		if group != KexMLKEM1024P384 {
+			return nil, errors.New("C4 needs the P-384 hybrid")
+		}
+		switch variant {
+		case "off-curve":
+			clear(out[kemBytes:])
+			out[kemBytes] = 4
+		case "infinity":
+			out = append(out[:kemBytes], 0)
+		default:
+			return nil, errors.New("unknown C4 variant")
+		}
 	default:
 		return nil, errors.New("unknown conformance check")
 	}
