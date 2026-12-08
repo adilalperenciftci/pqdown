@@ -1,0 +1,6 @@
+fixture	port	leaf	intermediate	group
+rsa-leaf-p256-ca	8472	rsa	p256	x25519mlkem768
+p256-leaf-rsa-ca	8473	p256	rsa	x25519mlkem768
+p384-leaf-ed25519-ca	8474	p384	ed25519	x25519mlkem768
+ed25519-leaf-p384-ca	8475	ed25519	p384	x25519mlkem768
+mldsa87-leaf-mldsa87-ca	8476	mldsa87	mldsa87	p384mlkem1024

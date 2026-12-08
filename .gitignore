@@ -1,3 +1,5 @@
 /pqdown
 /pqdown.exe
 /dist/
+/.audit-certs/
+/farm/auditcert/auditcert
