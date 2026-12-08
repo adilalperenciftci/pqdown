@@ -6,6 +6,7 @@ docker build -q -f "$root/Dockerfile.openssh-96" -t pqdown-sshd:ubuntu24 "$root"
 docker build -q -f "$root/Dockerfile.openssh-old" -t pqdown-sshd:ubuntu22 "$root" >/dev/null
 docker build -q -f "$root/Dockerfile.dropbear" -t pqdown-dropbear:ubuntu26 "$root" >/dev/null
 docker build -q -f "$root/Dockerfile.openssh-upstream91" -t pqdown-sshd:upstream91 "$root" >/dev/null
+docker build -q -f "$root/Dockerfile.asyncssh" -t pqdown-asyncssh:2.24.2 "$root" >/dev/null
 
 start() {
     local name=$1 port=$2 image=$3; shift 3
@@ -18,5 +19,6 @@ start classic 2224 pqdown-sshd:ubuntu26 /usr/sbin/sshd -D -e -f /etc/pqdown/sshd
 start old 2225 pqdown-sshd:ubuntu22
 start v96 2226 pqdown-sshd:ubuntu24
 start dropbear 2227 pqdown-dropbear:ubuntu26
+start asyncssh 2228 pqdown-asyncssh:2.24.2
 start upstream91 2229 pqdown-sshd:upstream91
-echo 'SSH fixtures started on 127.0.0.1 ports 2222-2227 and 2229'
+echo 'SSH fixtures started on 127.0.0.1 ports 2222-2229'

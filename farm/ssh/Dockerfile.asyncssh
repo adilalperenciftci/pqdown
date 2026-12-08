@@ -1,0 +1,5 @@
+FROM python:3.12-slim-bookworm
+RUN python -m pip install --no-cache-dir asyncssh==2.24.2
+COPY server_asyncssh.py /opt/pqdown/server_asyncssh.py
+EXPOSE 2222
+CMD ["python", "/opt/pqdown/server_asyncssh.py"]
