@@ -38,7 +38,7 @@ type Config struct {
 func IsPQ(name string) bool { return contains(pqKex, name) }
 
 func isMarker(name string) bool {
-	return strings.HasPrefix(name, "kex-strict-") || name == "ext-info-s" || name == "ext-info-c"
+	return strings.HasPrefix(name, "kex-strict-") || name == "ext-info-s" || name == "ext-info-c" || name == "kexguess2@matt.ucc.asn.au"
 }
 
 func split(kex []string) (pq, classical []string) {

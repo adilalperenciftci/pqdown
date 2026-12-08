@@ -279,3 +279,13 @@ func FuzzParseKexInit(f *testing.F) {
 	f.Add([]byte{msgKexInit})
 	f.Fuzz(func(t *testing.T, b []byte) { parseKexInit(b) })
 }
+
+func TestSplitIgnoresKexGuessMarker(t *testing.T) {
+	pq, classical := split([]string{KexMLKEM768X25519, "kexguess2@matt.ucc.asn.au", KexCurve25519})
+	if len(pq) != 1 || pq[0] != KexMLKEM768X25519 {
+		t.Fatalf("PQ names = %v", pq)
+	}
+	if len(classical) != 1 || classical[0] != KexCurve25519 {
+		t.Fatalf("classical names = %v", classical)
+	}
+}
