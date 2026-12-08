@@ -39,6 +39,9 @@ func TestProbeTLSChecksBelowTLS12(t *testing.T) {
 	if inv.TLS11 != "rejected" || inv.TLS10 != "rejected" {
 		t.Fatalf("TLS floor: 1.1=%s 1.0=%s", inv.TLS11, inv.TLS10)
 	}
+	if inv.TLS12 != "accepted" || inv.TLS12KEX == "" {
+		t.Fatalf("TLS 1.2=%s KEX=%q", inv.TLS12, inv.TLS12KEX)
+	}
 }
 
 func TestRestrictSignatureSchemeKeepsCertificateSchemesBroad(t *testing.T) {

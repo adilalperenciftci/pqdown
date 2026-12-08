@@ -41,8 +41,11 @@ type Inventory struct {
 	SignatureSchemesAccepted []string      `json:"signature_schemes_accepted,omitempty"`
 	SignatureSchemesTested   []string      `json:"signature_schemes_tested,omitempty"`
 	TLS12                    string        `json:"tls_1_2,omitempty"`
+	TLS12KEX                 string        `json:"tls_1_2_key_exchange,omitempty"`
 	TLS11                    string        `json:"tls_1_1,omitempty"`
+	TLS11KEX                 string        `json:"tls_1_1_key_exchange,omitempty"`
 	TLS10                    string        `json:"tls_1_0,omitempty"`
+	TLS10KEX                 string        `json:"tls_1_0_key_exchange,omitempty"`
 	CertificateNote          string        `json:"certificate_note,omitempty"`
 	Notes                    []string      `json:"notes,omitempty"`
 }
@@ -285,6 +288,13 @@ func WriteHuman(w io.Writer, p Page) error {
 	if p.Protocol == "tls" {
 		if _, err := fmt.Fprintf(w, "TLS 1.2: %s; TLS 1.1: %s; TLS 1.0: %s\n", p.Inventory.TLS12, p.Inventory.TLS11, p.Inventory.TLS10); err != nil {
 			return err
+		}
+		for _, legacy := range []struct{ version, kex string }{{"1.2", p.Inventory.TLS12KEX}, {"1.1", p.Inventory.TLS11KEX}, {"1.0", p.Inventory.TLS10KEX}} {
+			if legacy.kex != "" {
+				if _, err := fmt.Fprintf(w, "TLS %s key exchange: %s\n", legacy.version, legacy.kex); err != nil {
+					return err
+				}
+			}
 		}
 	}
 	if p.Inventory.HandshakeSignature != "" {

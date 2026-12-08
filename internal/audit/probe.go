@@ -164,6 +164,9 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	if floor.Status == catalog.Fail {
 		inv.Notes = append(inv.Notes, "TLS 1.2 downgrade marker check failed: "+floor.Reason)
 	}
+	if inv.TLS12 == "accepted" && len(floor.Attempts) > 0 && floor.Attempts[0].Verified {
+		inv.TLS12KEX = floor.Attempts[0].Selected
+	}
 	if interval > 0 {
 		time.Sleep(interval)
 	}
@@ -223,11 +226,11 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	if interval > 0 {
 		time.Sleep(interval)
 	}
-	inv.TLS11 = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS11)
+	inv.TLS11, inv.TLS11KEX = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS11)
 	if interval > 0 {
 		time.Sleep(interval)
 	}
-	inv.TLS10 = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS10)
+	inv.TLS10, inv.TLS10KEX = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS10)
 	return inv, nil
 }
 
@@ -289,22 +292,26 @@ func restrictSignatureScheme(h *wire.ClientHello, scheme uint16) error {
 	return errors.New("signature_algorithms extension missing")
 }
 
-func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.Duration, insecure bool, version uint16) string {
+func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.Duration, insecure bool, version uint16) (string, string) {
 	config := &tls.Config{ServerName: serverName, RootCAs: roots, InsecureSkipVerify: insecure, MinVersion: version, MaxVersion: version}
 	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: timeout}, "tcp", address, config)
 	if err == nil {
+		state := conn.ConnectionState()
 		conn.Close()
-		return "accepted"
+		if state.CurveID != 0 {
+			return "accepted", state.CurveID.String()
+		}
+		return "accepted", tls.CipherSuiteName(state.CipherSuite) + " (group not exposed)"
 	}
 	var alert tls.AlertError
 	if errors.As(err, &alert) && (alert == 70 || alert == 40) {
-		return "rejected"
+		return "rejected", ""
 	}
 	text := strings.ToLower(err.Error())
 	if strings.Contains(text, "protocol version not supported") || strings.Contains(text, "handshake failure") {
-		return "rejected"
+		return "rejected", ""
 	}
-	return "undecidable"
+	return "undecidable", ""
 }
 
 func certificateInfo(position int, cert *x509.Certificate) Certificate {
