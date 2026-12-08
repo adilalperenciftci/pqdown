@@ -42,6 +42,9 @@ func ProbeSSH(address string, timeout, interval time.Duration, fingerprint strin
 		}
 		ex, err := sshprobe.Kex(address, timeout, []string{name})
 		if err != nil {
+			if LooksLikeRateLimit(err) {
+				return inv, fmt.Errorf("SSH key exchange %s: %w", name, err)
+			}
 			inv.Notes = append(inv.Notes, name+" did not complete: "+err.Error())
 			continue
 		}
@@ -77,6 +80,9 @@ func ProbeSSH(address string, timeout, interval time.Duration, fingerprint strin
 		ex, err := sshprobe.KexWithHostKey(address, timeout, []string{selected}, algorithm)
 		h := HostKey{Algorithm: algorithm}
 		if err != nil {
+			if LooksLikeRateLimit(err) {
+				return inv, fmt.Errorf("SSH host key %s: %w", algorithm, err)
+			}
 			h.Error = err.Error()
 		} else {
 			h.KeyType, h.Bits, h.Fingerprint, h.Verified = ex.HostKeyType, ex.HostKeyBits, ex.Fingerprint, ex.Verified
@@ -145,6 +151,9 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 			}
 		}
 		if check.Status == catalog.Error {
+			if LooksLikeRateLimit(errors.New(check.Reason)) {
+				return inv, fmt.Errorf("TLS %s: %s", check.ID, check.Reason)
+			}
 			inv.Notes = append(inv.Notes, check.ID+" could not decide: "+check.Reason)
 		}
 	}
@@ -153,6 +162,9 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 		time.Sleep(interval)
 	}
 	floor := catalog.RunB5(address, base, interval, false)
+	if floor.Status == catalog.Error && LooksLikeRateLimit(errors.New(floor.Reason)) {
+		return inv, fmt.Errorf("TLS B5: %s", floor.Reason)
+	}
 	switch floor.Status {
 	case catalog.Pass:
 		inv.TLS12 = "rejected"
@@ -206,13 +218,19 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 			}
 		}
 	} else if proofErr != nil {
+		if LooksLikeRateLimit(proofErr) {
+			return inv, fmt.Errorf("TLS handshake signature: %w", proofErr)
+		}
 		inv.Notes = append(inv.Notes, "handshake signature scheme not observed: "+proofErr.Error())
 	}
 	if inv.HandshakeSignature == "" {
 		inv.HandshakeSignature = "not observed"
 	}
 	if state.Version == tls.VersionTLS13 && groups.Name(uint16(state.CurveID)) != fmt.Sprintf("0x%04x", uint16(state.CurveID)) {
-		accepted, tested, notes := probeSignatureSchemes(address, base, uint16(state.CurveID), interval)
+		accepted, tested, notes, probeErr := probeSignatureSchemes(address, base, uint16(state.CurveID), interval)
+		if probeErr != nil {
+			return inv, probeErr
+		}
 		inv.SignatureSchemesAccepted = accepted
 		inv.SignatureSchemesTested = tested
 		inv.Notes = append(inv.Notes, notes...)
@@ -226,17 +244,23 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	if interval > 0 {
 		time.Sleep(interval)
 	}
-	inv.TLS11, inv.TLS11KEX = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS11)
+	inv.TLS11, inv.TLS11KEX, err = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS11)
+	if err != nil {
+		return inv, fmt.Errorf("TLS 1.1: %w", err)
+	}
 	if interval > 0 {
 		time.Sleep(interval)
 	}
-	inv.TLS10, inv.TLS10KEX = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS10)
+	inv.TLS10, inv.TLS10KEX, err = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS10)
+	if err != nil {
+		return inv, fmt.Errorf("TLS 1.0: %w", err)
+	}
 	return inv, nil
 }
 
 var signatureCandidates = []uint16{0x0403, 0x0503, 0x0804, 0x0805, 0x0806, 0x0807, 0x0809, 0x080a, 0x080b, 0x0904, 0x0905, 0x0906}
 
-func probeSignatureSchemes(address string, base handshake.Config, group uint16, interval time.Duration) (accepted, tested, notes []string) {
+func probeSignatureSchemes(address string, base handshake.Config, group uint16, interval time.Duration) (accepted, tested, notes []string, stopErr error) {
 	for _, scheme := range signatureCandidates {
 		if interval > 0 {
 			time.Sleep(interval)
@@ -264,6 +288,9 @@ func probeSignatureSchemes(address string, base handshake.Config, group uint16, 
 			continue
 		}
 		if err != nil {
+			if LooksLikeRateLimit(err) {
+				return accepted, tested, notes, fmt.Errorf("TLS signature scheme %s: %w", name, err)
+			}
 			var alert handshake.AlertError
 			if !errors.As(err, &alert) {
 				notes = append(notes, "signature probe "+name+" undecidable: "+err.Error())
@@ -292,26 +319,29 @@ func restrictSignatureScheme(h *wire.ClientHello, scheme uint16) error {
 	return errors.New("signature_algorithms extension missing")
 }
 
-func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.Duration, insecure bool, version uint16) (string, string) {
+func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.Duration, insecure bool, version uint16) (string, string, error) {
 	config := &tls.Config{ServerName: serverName, RootCAs: roots, InsecureSkipVerify: insecure, MinVersion: version, MaxVersion: version}
 	conn, err := tls.DialWithDialer(&net.Dialer{Timeout: timeout}, "tcp", address, config)
 	if err == nil {
 		state := conn.ConnectionState()
 		conn.Close()
 		if state.CurveID != 0 {
-			return "accepted", state.CurveID.String()
+			return "accepted", state.CurveID.String(), nil
 		}
-		return "accepted", tls.CipherSuiteName(state.CipherSuite) + " (group not exposed)"
+		return "accepted", tls.CipherSuiteName(state.CipherSuite) + " (group not exposed)", nil
+	}
+	if LooksLikeRateLimit(err) {
+		return "undecidable", "", err
 	}
 	var alert tls.AlertError
 	if errors.As(err, &alert) && (alert == 70 || alert == 40) {
-		return "rejected", ""
+		return "rejected", "", nil
 	}
 	text := strings.ToLower(err.Error())
 	if strings.Contains(text, "protocol version not supported") || strings.Contains(text, "handshake failure") {
-		return "rejected", ""
+		return "rejected", "", nil
 	}
-	return "undecidable", ""
+	return "undecidable", "", nil
 }
 
 func certificateInfo(position int, cert *x509.Certificate) Certificate {
