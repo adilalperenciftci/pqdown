@@ -289,3 +289,22 @@ func TestSplitIgnoresKexGuessMarker(t *testing.T) {
 		t.Fatalf("classical names = %v", classical)
 	}
 }
+
+func TestKexWithHostKeyOffer(t *testing.T) {
+	for _, tc := range []struct {
+		algorithm string
+		bits      int
+	}{
+		{"ssh-ed25519", 256},
+		{"ecdsa-sha2-nistp256", 256},
+		{"rsa-sha2-512", 2048},
+	} {
+		t.Run(tc.algorithm, func(t *testing.T) {
+			addr := fakeServer{kex: []string{KexCurve25519}, hostKey: tc.algorithm}.start(t)
+			ex, err := KexWithHostKey(addr, 3*time.Second, []string{KexCurve25519}, tc.algorithm)
+			if err != nil || !ex.Verified || ex.HostKeyBits != tc.bits {
+				t.Fatalf("exchange = %+v, err = %v", ex, err)
+			}
+		})
+	}
+}

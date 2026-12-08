@@ -43,6 +43,7 @@ type Exchange struct {
 	Verified    bool
 	HostKeyType string
 	Fingerprint string
+	HostKeyBits int
 }
 
 // Refused means the offer had no algorithm in common with the server's
@@ -57,7 +58,7 @@ func (r *Refused) Unwrap() error { return r.Cause }
 
 // Inventory connects, reads the server's KEXINIT, and closes.
 func Inventory(address string, timeout time.Duration) (Exchange, error) {
-	return run(address, timeout, nil)
+	return run(address, timeout, nil, hostKeyOffer)
 }
 
 // Kex offers exactly the given key exchange algorithms and completes the
@@ -66,10 +67,18 @@ func Kex(address string, timeout time.Duration, offer []string) (Exchange, error
 	if len(offer) == 0 {
 		return Exchange{}, errors.New("empty key exchange offer")
 	}
-	return run(address, timeout, offer)
+	return run(address, timeout, offer, hostKeyOffer)
 }
 
-func run(address string, timeout time.Duration, offer []string) (Exchange, error) {
+// KexWithHostKey offers one host key algorithm for an inventory probe.
+func KexWithHostKey(address string, timeout time.Duration, offer []string, hostKey string) (Exchange, error) {
+	if len(offer) == 0 || hostKey == "" {
+		return Exchange{}, errors.New("empty key exchange or host key offer")
+	}
+	return run(address, timeout, offer, []string{hostKey})
+}
+
+func run(address string, timeout time.Duration, offer, hostKeys []string) (Exchange, error) {
 	ex := Exchange{Offered: offer}
 	conn, err := net.DialTimeout("tcp", address, timeout)
 	if err != nil {
@@ -99,7 +108,7 @@ func run(address string, timeout time.Duration, offer []string) (Exchange, error
 	if ex.Server.Follows {
 		return ex, errors.New("server sent a guessed key exchange packet; not supported")
 	}
-	mine, err := buildKexInit(offer, hostKeyOffer)
+	mine, err := buildKexInit(offer, hostKeys)
 	if err != nil {
 		return ex, err
 	}
@@ -163,6 +172,7 @@ func run(address string, timeout time.Duration, offer []string) (Exchange, error
 		return ex, fmt.Errorf("host key signature: %w", err)
 	}
 	ex.Verified = true
+	ex.HostKeyBits = hostKeyBits(hostKey)
 	return ex, nil
 }
 
@@ -281,6 +291,27 @@ func verifyHostSignature(keyBlob, sigBlob, exchangeHash []byte) (string, error) 
 		return "", fmt.Errorf("host key type %q is not implemented", keyType)
 	}
 	return keyType, nil
+}
+
+func hostKeyBits(keyBlob []byte) int {
+	p := parser{b: keyBlob}
+	switch string(p.str()) {
+	case "ssh-ed25519":
+		if len(p.str()) == ed25519.PublicKeySize && p.err == nil && len(p.b) == 0 {
+			return 256
+		}
+	case "ecdsa-sha2-nistp256":
+		if string(p.str()) == "nistp256" && len(p.str()) == 65 && p.err == nil && len(p.b) == 0 {
+			return 256
+		}
+	case "ssh-rsa":
+		p.str()
+		n := p.str()
+		if p.err == nil && len(p.b) == 0 {
+			return new(big.Int).SetBytes(n).BitLen()
+		}
+	}
+	return 0
 }
 
 func contains(list []string, name string) bool {
