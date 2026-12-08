@@ -717,6 +717,12 @@ func verifyCertificateSignature(cert *x509.Certificate, body, transcriptHash []b
 		algorithm = x509.SHA512WithRSAPSS
 	case 0x0807:
 		algorithm = x509.PureEd25519
+	case 0x0904:
+		algorithm = x509.MLDSA44
+	case 0x0905:
+		algorithm = x509.MLDSA65
+	case 0x0906:
+		algorithm = x509.MLDSA87
 	default:
 		return fmt.Errorf("unsupported certificate signature scheme 0x%04x", scheme)
 	}
