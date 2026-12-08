@@ -1,0 +1,7 @@
+localhost:8479 {
+    tls /certs/cert.pem /certs/key.pem {
+        protocols tls1.3
+        curves x25519mlkem768
+    }
+    respond 204
+}

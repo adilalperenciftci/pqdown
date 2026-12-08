@@ -10,8 +10,14 @@ openssl-pq	8448	cert.pem	default	all
 openssl-classic	8453	cert.pem	strict	all
 openssl-allowed	8459	cert.pem	default	all
 openssl-tls12	8460	cert.pem	strict	all
+openssl-config	8477	cert.pem	strict	all
+caddy-pq	8479	cert.pem	strict	all
+haproxy-pq	8480	cert.pem	strict	all
+apache-pq	8481	cert.pem	strict	all
+envoy-pq	8482	cert.pem	strict	all
 boringssl-pq	8449	cert.pem	default	all
 boringssl-classic	8454	cert.pem	strict	all
 nginx-pq	8446	cert.pem	default	all
 nginx-classic	8455	cert.pem	strict	all
 nginx-tls12	8458	cert.pem	strict	all
+nginx-only	8484	cert.pem	strict	all

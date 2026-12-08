@@ -10,6 +10,12 @@ openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
 openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
 openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
 openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
+openssl-config	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
+caddy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
+haproxy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
+apache-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
+envoy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	not-applicable	pass	pass	pass	0
+nginx-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
 boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
 boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
 nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0

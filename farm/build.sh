@@ -12,3 +12,4 @@ docker build -f farm/Dockerfile.goserver -t pqdown-go:1.27.4 "$tmp"
 docker build -f farm/Dockerfile.openssl -t pqdown-openssl:3.6.5 farm
 docker build -f farm/Dockerfile.boringssl -t pqdown-boringssl:1008a51 farm
 docker build -f farm/Dockerfile.nginx -t pqdown-nginx:1.30.8 farm
+docker build -f farm/Dockerfile.apache -t pqdown-apache:ubuntu26 farm

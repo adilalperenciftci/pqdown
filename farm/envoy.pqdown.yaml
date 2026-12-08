@@ -1,0 +1,34 @@
+static_resources:
+  listeners:
+  - name: pqdown_tls
+    address:
+      socket_address: {address: 127.0.0.1, port_value: 8482}
+    filter_chains:
+    - transport_socket:
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+          common_tls_context:
+            tls_params:
+              tls_minimum_protocol_version: TLSv1_3
+              ecdh_curves: [X25519MLKEM768]
+            tls_certificates:
+            - certificate_chain: {filename: /certs/cert.pem}
+              private_key: {filename: /certs/envoy-key.pem}
+      filters:
+      - name: envoy.filters.network.tcp_proxy
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
+          stat_prefix: pqdown
+          cluster: sink
+  clusters:
+  - name: sink
+    connect_timeout: 1s
+    type: STATIC
+    load_assignment:
+      cluster_name: sink
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: {address: 127.0.0.1, port_value: 8446}
