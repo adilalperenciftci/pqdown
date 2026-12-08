@@ -234,6 +234,7 @@ func usage(w io.Writer) {
        pqdown audit host[:port] [flags]
        pqdown audit --targets FILE [flags]
        pqdown conformance tls host[:port] --tests IDs [flags]
+       pqdown conformance ssh host[:port] --tests C1,C2,C3 [flags]
        pqdown tls --explain ID
        pqdown ssh --explain ID
        pqdown --version

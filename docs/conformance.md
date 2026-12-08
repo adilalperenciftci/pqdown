@@ -40,3 +40,26 @@ The group layouts are X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLK
 | Envoy 1.37.0 with BoringSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 
 The last five rows test application packaging and configuration of the same TLS engines, so they are not five independent cryptographic implementations. AWS-LC was built from tag `v5.16.0` at `aadfbaa4c5d9ca44715cba9848157354c56c21bb` with CMake `-DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DDISABLE_GO=ON`; the fixture runs `bssl server` with `-curves X25519MLKEM768:X25519 -min-version tls1.3 -max-version tls1.3 -loop`. C8 is executed by the farm through the existing B1 check rather than duplicated in the `conformance` command. SSH uses S5 for the corresponding KEXINIT transcript check.
+
+## SSH conformance checks
+
+`pqdown conformance ssh 127.0.0.1:2222 --tests C1,C2,C3 --json` runs only when these checks are selected. The tool first completes a valid `mlkem768x25519-sha256` exchange and verifies the host-key signature. Use `--host-key SHA256:...` to pin the baseline host key. Without a pin, the result says so. Each variant then opens a separate connection, sends one changed `SSH_MSG_KEX_ECDH_INIT`, reads the server response, and stops before NEWKEYS. JSON includes the exact sent message and any received reply. A disconnect or close before a key exchange reply passes; a key exchange reply fails; a timeout is inconclusive.
+
+| Check | Rule | Changed input |
+| --- | --- | --- |
+| C1 | [RFC 10042 section 2.1](https://www.rfc-editor.org/rfc/rfc10042.html#section-2.1) requires the server to perform the FIPS 203 section 7.2 encapsulation-key checks before producing a ciphertext. | The first, middle or last coefficient of a valid ML-KEM-768 encapsulation key is changed to q=3329. |
+| C2 | RFC 10042 section 2.1 requires the server to check that `C_INIT` is exactly the sum of the two public-key lengths. | The ML-KEM half is one byte short or long; the 32-byte X25519 half is retained. |
+| C3 | RFC 10042 section 2.1 incorporates [RFC 8731 section 3](https://www.rfc-editor.org/rfc/rfc8731.html#section-3), which requires aborting if the X25519 shared secret is all zero. | The X25519 half is all zero while the ML-KEM half remains valid. |
+
+The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one implementation, the C1 cell is withheld pending private maintainer contact. The other cells below are observations from the tested fixtures; `not-supported` means the fixture did not negotiate this hybrid method. S5 is the SSH transcript check corresponding to C8.
+
+| Fixture and version | C1 | C2 | C3 | S5 |
+| --- | --- | --- | --- | --- |
+| OpenSSH 10.2, default | pass | pass | pass | pass |
+| OpenSSH 10.2, hybrid-only | pass | pass | pass | not-applicable |
+| OpenSSH 10.2, classical-only | not-supported | not-supported | not-supported | not-applicable |
+| Dropbear 2025.89 | withheld | pass | pass | pass |
+| Dropbear 2026.94, release and main | withheld | pass | pass | not-tested |
+| libssh 0.12.2 | pass | pass | pass | pass |
+| wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | pass |
+| AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-applicable |

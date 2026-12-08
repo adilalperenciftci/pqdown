@@ -1,0 +1,186 @@
+package sshprobe
+
+import (
+	"bufio"
+	"crypto/mlkem"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"strings"
+	"time"
+)
+
+// SSHConformanceConfig limits malformed key-share checks to the first SSH
+// transport exchange. No NEWKEYS or user authentication is sent.
+type SSHConformanceConfig struct {
+	Address  string
+	Timeout  time.Duration
+	Interval time.Duration
+	Checks   []string
+	HostKey  string // SHA256 fingerprint of the valid baseline, if pinned
+}
+
+type SSHConformanceResult struct {
+	ID               string `json:"id"`
+	Group            string `json:"group"`
+	Variant          string `json:"variant"`
+	Status           string `json:"status"`
+	Reason           string `json:"reason"`
+	HostKey          string `json:"host_key,omitempty"`
+	SentInitHex      string `json:"sent_kex_init_hex,omitempty"`
+	ReceivedReplyHex string `json:"received_reply_hex,omitempty"`
+}
+
+func RunConformanceSSH(c SSHConformanceConfig) []SSHConformanceResult {
+	variants := map[string][]string{
+		"C1": {"coefficient-0", "coefficient-middle", "coefficient-last"},
+		"C2": {"short", "long"},
+		"C3": {"zero"},
+	}
+	var results []SSHConformanceResult
+	for _, id := range c.Checks {
+		for _, variant := range variants[id] {
+			results = append(results, SSHConformanceResult{ID: id, Group: KexMLKEM768X25519, Variant: variant})
+		}
+	}
+	if len(results) == 0 {
+		return nil
+	}
+	baseline, err := Kex(c.Address, c.Timeout, []string{KexMLKEM768X25519})
+	if err != nil || !baseline.Verified {
+		status, reason := "inconclusive", fmt.Sprintf("valid hybrid baseline failed: %v", err)
+		if baseline.Selected == "" && err != nil {
+			var refused *Refused
+			if errors.As(err, &refused) {
+				status, reason = "not-supported", "server did not negotiate the hybrid group"
+			}
+		}
+		for i := range results {
+			results[i].Status, results[i].Reason = status, reason
+		}
+		return results
+	}
+	if c.HostKey != "" && c.HostKey != baseline.Fingerprint {
+		for i := range results {
+			results[i].Status, results[i].Reason = "inconclusive", "valid baseline host key did not match the pin"
+		}
+		return results
+	}
+	for i := range results {
+		if c.Interval > 0 {
+			time.Sleep(c.Interval)
+		}
+		r := &results[i]
+		r.HostKey = baseline.Fingerprint
+		r.Status, r.Reason, r.SentInitHex, r.ReceivedReplyHex = probeMalformedHybrid(c.Address, c.Timeout, r.ID, r.Variant)
+		if c.HostKey == "" {
+			r.Reason += "; baseline host key verified cryptographically but not pinned"
+		}
+	}
+	return results
+}
+
+func probeMalformedHybrid(address string, timeout time.Duration, id, variant string) (status, reason, sent, received string) {
+	conn, err := net.DialTimeout("tcp", address, timeout)
+	if err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	defer conn.Close()
+	conn.SetDeadline(time.Now().Add(timeout))
+	if _, err = io.WriteString(conn, clientBanner+"\r\n"); err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	r := bufio.NewReader(conn)
+	if _, err = readBanner(r); err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	payload, err := readPacket(r)
+	if err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	server, err := parseKexInit(payload)
+	if err != nil || server.Follows || !contains(server.Kex, KexMLKEM768X25519) {
+		return "inconclusive", "server KEXINIT changed or unsupported", "", ""
+	}
+	mine, err := buildKexInit([]string{KexMLKEM768X25519}, hostKeyOffer)
+	if err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	if err = writePacket(conn, mine); err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	share, _, err := hybridInit()
+	if err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	share, err = mutateHybridShare(share, id, variant)
+	if err != nil {
+		return "inconclusive", err.Error(), "", ""
+	}
+	init := appendString([]byte{msgKexECDH}, share)
+	sent = hex.EncodeToString(init)
+	if err = writePacket(conn, init); err != nil {
+		return "inconclusive", err.Error(), sent, ""
+	}
+	payload, err = readPacket(r)
+	if err == nil {
+		received = hex.EncodeToString(payload)
+		if payload[0] == msgKexReply {
+			return "fail", "server sent a key exchange reply to a malformed share", sent, received
+		}
+		return "inconclusive", fmt.Sprintf("unexpected SSH message %d", payload[0]), sent, received
+	}
+	var disconnect *Disconnect
+	if errors.As(err, &disconnect) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || isConnectionReset(err) {
+		return "pass", "server closed before a key exchange reply: " + err.Error(), sent, ""
+	}
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return "inconclusive", "server did not reply before deadline", sent, ""
+	}
+	return "inconclusive", err.Error(), sent, ""
+}
+
+func isConnectionReset(err error) bool {
+	return strings.Contains(strings.ToLower(err.Error()), "connection reset")
+}
+
+func mutateHybridShare(base []byte, id, variant string) ([]byte, error) {
+	if len(base) != mlkem.EncapsulationKeySize768+32 {
+		return nil, errors.New("invalid hybrid share length")
+	}
+	out := append([]byte(nil), base...)
+	switch id {
+	case "C1":
+		indices := map[string]int{"coefficient-0": 0, "coefficient-middle": 768 / 2, "coefficient-last": 768 - 1}
+		i, ok := indices[variant]
+		if !ok {
+			return nil, errors.New("unknown C1 variant")
+		}
+		p := 3 * (i / 2)
+		if i%2 == 0 {
+			out[p], out[p+1] = 0x01, (out[p+1]&0xf0)|0x0d
+		} else {
+			out[p+1], out[p+2] = (out[p+1]&0x0f)|0x10, 0xd0
+		}
+	case "C2":
+		switch variant {
+		case "short":
+			out = append(out[:mlkem.EncapsulationKeySize768-1], out[mlkem.EncapsulationKeySize768:]...)
+		case "long":
+			out = append(out[:mlkem.EncapsulationKeySize768], append([]byte{0}, out[mlkem.EncapsulationKeySize768:]...)...)
+		default:
+			return nil, errors.New("unknown C2 variant")
+		}
+	case "C3":
+		if variant != "zero" {
+			return nil, errors.New("unknown C3 variant")
+		}
+		clear(out[mlkem.EncapsulationKeySize768:])
+	default:
+		return nil, errors.New("unknown conformance check")
+	}
+	return out, nil
+}

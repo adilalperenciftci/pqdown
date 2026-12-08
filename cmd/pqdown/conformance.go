@@ -16,6 +16,9 @@ import (
 )
 
 func runConformance(args []string) int {
+	if len(args) > 0 && args[0] == "ssh" {
+		return runSSHConformance(args[1:])
+	}
 	if len(args) < 2 || args[0] != "tls" {
 		fmt.Fprintln(os.Stderr, "usage: pqdown conformance tls host[:port] --tests C1,C2,C3,C4,C5,C6,C7 [--groups names] [--ca-file FILE|--insecure] [--json]")
 		return 2
