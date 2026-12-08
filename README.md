@@ -6,9 +6,9 @@
 
 ## install
 
-Install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest` (Go 1.27 or newer), or clone the repository and run `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`. The binary is static and has no runtime dependencies.
+Use a prebuilt release binary for your operating system when the v0.2.0 release is available. With Go 1.27 or newer, install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest`, or build this checkout with `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`.
 
-Run `pqdown tls host:port` for one endpoint. `pqdown tls --help` lists all flags. `--require-pq` applies a strict policy; `--json` retains full handshake evidence; `--verbose` shows bounded hex evidence in the human report. Use `--ca-file` for a private trust root. `--insecure` skips certificate chain verification while keeping handshake signature and Finished checks; it marks every result and the grade.
+Run `pqdown tls host:port`, `pqdown ssh host:port`, or `pqdown audit host:port`. Audit inventories key exchange, certificate or SSH host keys, and protocol fallback under a named policy. `--require-pq` applies a strict path policy in the TLS and SSH checks; `--json` retains handshake evidence. Use `--ca-file` for a private TLS trust root. `--insecure` skips certificate chain verification while keeping handshake signature and Finished checks; it marks every result and the grade.
 
 ## captured reports
 
@@ -20,8 +20,8 @@ PQ-enabled server:
 $ pqdown tls localhost:8450 --server-name localhost --ca-file go-container.pem
 Authorized systems only. Handshake probes can affect server logs.
 Target: localhost:8450
-Time: 2026-12-04T07:18:01Z
-Version: 0.1.0
+Time: 2026-12-08T21:36:34Z
+Version: 0.2.0
 A1  pass           Supported key exchange groups
 A2  pass           Server choice with mixed key shares
 A3  pass           PQ offered without a first-flight PQ share
@@ -36,7 +36,7 @@ B6  info           Required PQ policy
 Grade: mixed
 B4: No fresh PQ exchange in: psk_ke (full handshake, x25519), psk_dhe_ke (PSK resumption, x25519)
   Reproduce: pqdown tls localhost:8450 --tests B4 --server-name localhost --ca-file go-container.pem
-B6: Verified paths without fresh PQ: TLS 1.3 x25519, resumption path x25519, resumption path x25519
+B6: Verified paths without fresh PQ: TLS 1.3 x25519, resumption path x25519
   Reproduce: pqdown tls localhost:8450 --tests B6 --server-name localhost --ca-file go-container.pem
 ```
 
@@ -46,8 +46,8 @@ Classical-only server:
 $ pqdown tls localhost:8461 --server-name localhost --ca-file go-classic.pem
 Authorized systems only. Handshake probes can affect server logs.
 Target: localhost:8461
-Time: 2026-12-04T07:18:05Z
-Version: 0.1.0
+Time: 2026-12-08T21:36:39Z
+Version: 0.2.0
 A1  warn           Supported key exchange groups
 A2  warn           Server choice with mixed key shares
 A3  warn           PQ offered without a first-flight PQ share
@@ -80,24 +80,24 @@ Many scanners report whether a PQ group is supported. The A and B tests also sho
 
 `pqdown ssh host[:port]` runs the same question against an SSH server. It reads the server's KEXINIT, completes `mlkem768x25519-sha256` and `curve25519-sha256` exchanges separately, and verifies the host key signature over each exchange hash. It stops before NEWKEYS and never sends a username or attempts authentication. `--host-key SHA256:...` pins the expected host key; without it the report says the key was not pinned.
 
-This run is against a Go `x/crypto/ssh` server that offers both a hybrid and a classical exchange:
+This run is against OpenSSH 10.2 with its default key exchange list:
 
 ```text
-$ pqdown ssh 127.0.0.1:2201 --require-pq
+$ pqdown ssh 127.0.0.1:2222
 Authorized systems only. Handshake probes can affect server logs.
-Target: 127.0.0.1:2201
-Time: 2026-12-06T10:12:10Z
+Target: 127.0.0.1:2222
+Time: 2026-12-08T21:34:23Z
 Version: 0.2.0
 S1  pass           Advertised key exchange algorithms
 S2  pass           Verified PQ key exchange
-S3  fail           Classical-only client
+S3  warn           Classical-only client
 S4  pass           Strict key exchange
-Grade: fail (host key not pinned)
-S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key SHA256:PqTgxQVjMeU8od+Jb+bkeRAx5dTVFEK9v13ANLYaQTQ signed the exchange hash
-  Reproduce: pqdown ssh 127.0.0.1:2201 --tests S3 --require-pq
+Grade: mixed (host key not pinned)
+S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key SHA256:QX/UjUAqKT8V9CbZiXZ/WvJrkx0yQjUWjCDjW8EY9c4 signed the exchange hash
+  Reproduce: pqdown ssh 127.0.0.1:2222 --tests S3
 ```
 
-In SSH the client's preference order picks the algorithm, so a server that still accepts `curve25519-sha256` gives a classical session to every client that does not ask for PQ. S3 shows that path by completing it. A server configured with only hybrid algorithms passes all four checks. `sntrup761x25519-sha512` and the NIST-curve hybrids are reported when advertised but are not exercised yet.
+In SSH the client's preference order picks the algorithm. S3 completes the classical path when the server still accepts `curve25519-sha256`. A server configured with only hybrid algorithms passes all four checks. The OpenSSH 10.2 default list starts with `mlkem768x25519-sha256`, followed by both `sntrup761x25519-sha512` names and classical groups. `sntrup761x25519-sha512` is inventoried but is not exercised by S2 yet.
 
 ## CI and limits
 

@@ -65,3 +65,9 @@ The client offers only `curve25519-sha256`. A verified classical exchange warns,
 ## S4: strict key exchange
 
 The server's KEXINIT is checked for `kex-strict-s-v00@openssh.com`, the countermeasure to the Terrapin prefix truncation attack (CVE-2023-48795). Present passes, absent warns. Exposure without it depends on the negotiated cipher and MAC, which this check does not negotiate. Reference: OpenSSH PROTOCOL section 1.9.
+
+## Audit and conformance
+
+`pqdown audit` inventories accepted groups, presented TLS certificates, verified TLS handshake signatures, accepted TLS signature schemes, SSH host key types, and protocol fallback. It compares observations with the selected data-file policy. The default `baseline` policy shows NSA December 2026 inventory observations as information because the affected algorithm was not confirmed. The fixture farm checks one page for each TLS and SSH fixture under each policy; it also covers chains with RSA, P-256, P-384, Ed25519 and ML-DSA keys in different positions.
+
+`pqdown conformance tls` requires an explicit `--tests` list. [conformance.md](conformance.md) gives each input rule, wire verdict, fixture configuration, and the measured table. C5 and C6 are `unspecified` because RFC 8446 allows server-side rejection without requiring it.
