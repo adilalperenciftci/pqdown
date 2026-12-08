@@ -76,3 +76,20 @@ func TestPinMismatchIsFailure(t *testing.T) {
 		t.Fatalf("grade=%s exit=%d", p.Grade, ExitCode(p))
 	}
 }
+
+func TestInventoryPatternsComeFromSelectedPolicy(t *testing.T) {
+	policy := Policy{Name: "local-test", Date: "2026-12-08", SourceURL: "https://example.invalid/policy", Quotes: []string{"Inventory RSA keys."}, InventoryAlgorithms: []string{"RSA"}}
+	p := NewPage("0.2.0", "localhost:443", "tls", time.Unix(0, 0), policy, Inventory{Certificates: []Certificate{{PublicKey: "RSA"}, {PublicKey: "Ed25519"}}}, nil)
+	var rsa, ed bool
+	for _, f := range p.Findings {
+		if strings.Contains(f.Observation, "uses RSA") && f.PolicyLine == "Inventory RSA keys." {
+			rsa = true
+		}
+		if strings.Contains(f.Observation, "uses Ed25519") {
+			ed = true
+		}
+	}
+	if !rsa || ed {
+		t.Fatalf("RSA=%t Ed25519=%t findings=%+v", rsa, ed, p.Findings)
+	}
+}

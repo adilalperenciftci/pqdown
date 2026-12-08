@@ -127,25 +127,32 @@ func NewPage(version, target, protocol string, at time.Time, policy Policy, inv 
 		}
 		add("warn", "A verified TLS 1.2 handshake completed.", quote, policy.SourceURL, "Disable TLS 1.2 after confirming client compatibility.")
 	}
-	nsa, err := LoadPolicy("nsa-2026-12")
-	if err == nil {
+	inventoryPolicy := policy
+	if policy.Name == "baseline" {
+		if nsa, err := LoadPolicy("nsa-2026-12"); err == nil {
+			inventoryPolicy = nsa
+		}
+	}
+	if len(inventoryPolicy.InventoryAlgorithms) != 0 {
 		for _, name := range inv.AcceptedClassical {
-			if onInventoryList(name) {
-				add("info", "Classical key exchange "+name+" completed.", nsa.Quotes[0], nsa.SourceURL, "Inventory this path and prioritize it according to data lifetime and exposure.")
+			if inventoryMatch(name, inventoryPolicy.InventoryAlgorithms) {
+				add("info", "Classical key exchange "+name+" completed.", inventoryPolicy.Quotes[0], inventoryPolicy.SourceURL, "Inventory this path and prioritize it according to data lifetime and exposure.")
 			}
 		}
 		for _, cert := range inv.Certificates {
-			if onInventoryList(cert.PublicKey) {
-				add("info", fmt.Sprintf("Presented certificate %d uses %s.", cert.Position, cert.PublicKey), nsa.Quotes[0], nsa.SourceURL, "Review the certificate chain and reissue it when an approved replacement is available.")
-			}
-			if cert.IsCA && isP256(cert.PublicKey) {
-				add("info", fmt.Sprintf("Presented CA certificate %d has a P-256 key; Chrome announced a 2027-03-15 CA-key trust change.", cert.Position), "Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1).", "https://blog.google/security/keeping-https-connections-safe-in-chrome/", "Ask the CA for its migration plan; this does not imply the leaf key is affected.")
+			if inventoryMatch(cert.PublicKey, inventoryPolicy.InventoryAlgorithms) {
+				add("info", fmt.Sprintf("Presented certificate %d uses %s.", cert.Position, cert.PublicKey), inventoryPolicy.Quotes[0], inventoryPolicy.SourceURL, "Review the certificate chain and reissue it when an approved replacement is available.")
 			}
 		}
 		for _, h := range inv.HostKeys {
-			if h.Verified && onInventoryList(h.KeyType) {
-				add("info", "Verified SSH host key "+h.Algorithm+" uses "+h.KeyType+".", nsa.Quotes[0], nsa.SourceURL, "Inventory host keys and plan supported replacements.")
+			if h.Verified && inventoryMatch(h.KeyType, inventoryPolicy.InventoryAlgorithms) {
+				add("info", "Verified SSH host key "+h.Algorithm+" uses "+h.KeyType+".", inventoryPolicy.Quotes[0], inventoryPolicy.SourceURL, "Inventory host keys and plan supported replacements.")
 			}
+		}
+	}
+	for _, cert := range inv.Certificates {
+		if cert.IsCA && isP256(cert.PublicKey) {
+			add("info", fmt.Sprintf("Presented CA certificate %d has a P-256 key; Chrome announced a 2027-03-15 CA-key trust change.", cert.Position), "Chrome intends to stop trusting CA keys using ECDSA P-256 (secp256r1).", "https://blog.google/security/keeping-https-connections-safe-in-chrome/", "Ask the CA for its migration plan; this does not imply the leaf key is affected.")
 		}
 	}
 	sort.SliceStable(p.Findings, func(i, j int) bool { return rank(p.Findings[i].Level) < rank(p.Findings[j].Level) })
@@ -185,8 +192,37 @@ func isP256(name string) bool {
 	return strings.Contains(n, "p256") || strings.Contains(n, "secp256r1") || strings.Contains(n, "nistp256")
 }
 func onInventoryList(name string) bool {
+	nsa, err := LoadPolicy("nsa-2026-12")
+	return err == nil && inventoryMatch(name, nsa.InventoryAlgorithms)
+}
+func inventoryMatch(name string, patterns []string) bool {
 	n := normalize(name)
-	return (strings.Contains(n, "x25519") || strings.Contains(n, "curve25519")) || isP256(name) || strings.Contains(n, "ed25519") || n == "dsa" || strings.Contains(n, "diffiehellmangroup14")
+	for _, pattern := range patterns {
+		p := normalize(pattern)
+		switch p {
+		case "x25519":
+			if strings.Contains(n, "x25519") || strings.Contains(n, "curve25519") {
+				return true
+			}
+		case "p256":
+			if isP256(name) {
+				return true
+			}
+		case "dsa":
+			if n == "dsa" || n == "sshdss" {
+				return true
+			}
+		case "deprecateddiffiehellman":
+			if strings.Contains(n, "diffiehellmangroup1") || strings.Contains(n, "diffiehellmangroup14") {
+				return true
+			}
+		default:
+			if p != "" && strings.Contains(n, p) {
+				return true
+			}
+		}
+	}
+	return false
 }
 func rank(level string) int {
 	switch level {
