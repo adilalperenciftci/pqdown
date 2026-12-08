@@ -2,6 +2,7 @@ package audit
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"sort"
@@ -76,6 +77,11 @@ func NewPage(version, target, protocol string, at time.Time, policy Policy, inv 
 	}
 	p := Page{SchemaVersion: "1", ToolVersion: version, Target: target, Protocol: protocol, Time: at.UTC(), Policy: policy, Inventory: inv, Findings: []Finding{}, Grade: "pass"}
 	if probeErr != nil {
+		if errors.Is(probeErr, ErrPinMismatch) {
+			p.Grade = "fail"
+			p.Findings = append(p.Findings, Finding{Level: "fail", Observation: probeErr.Error(), PolicyLine: "user-supplied --host-key pin", Change: "Check the expected fingerprint and the endpoint identity."})
+			return p
+		}
 		p.Error = probeErr.Error()
 		p.Grade = "inconclusive"
 		return p
@@ -104,7 +110,11 @@ func NewPage(version, target, protocol string, at time.Time, policy Policy, inv 
 			}
 		}
 		if !containsAny(auth, policy.RequireAuth) {
-			add("fail", "No required authentication key was observed: "+strings.Join(policy.RequireAuth, ", ")+".", line, policy.SourceURL, "Use an approved certificate or host key when the protocol supports it.")
+			authLine := line
+			if len(policy.Quotes) > 1 {
+				authLine = policy.Quotes[1]
+			}
+			add("fail", "No required authentication key was observed: "+strings.Join(policy.RequireAuth, ", ")+".", authLine, policy.SourceURL, "Use an approved certificate or host key when the protocol supports it.")
 		}
 	}
 	if protocol == "tls" && policy.MinTLSVersion == "1.3" && inv.TLS12 == "accepted" {
@@ -173,7 +183,7 @@ func isP256(name string) bool {
 }
 func onInventoryList(name string) bool {
 	n := normalize(name)
-	return strings.Contains(n, "x25519") || isP256(name) || strings.Contains(n, "ed25519") || n == "dsa" || strings.Contains(n, "diffiehellmangroup14")
+	return (strings.Contains(n, "x25519") || strings.Contains(n, "curve25519")) || isP256(name) || strings.Contains(n, "ed25519") || n == "dsa" || strings.Contains(n, "diffiehellmangroup14")
 }
 func rank(level string) int {
 	switch level {

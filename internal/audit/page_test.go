@@ -46,3 +46,33 @@ func TestMLDSAIsNotGenericDSAInventoryHit(t *testing.T) {
 		t.Fatal("ML-DSA incorrectly listed as DSA")
 	}
 }
+
+func TestCurve25519IsInventoryObservation(t *testing.T) {
+	if !onInventoryList("curve25519-sha256") {
+		t.Fatal("curve25519 missing from inventory observations")
+	}
+}
+
+func TestCNSAAuthFindingUsesSignatureQuote(t *testing.T) {
+	policy, err := LoadPolicy("cnsa-2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := NewPage("0.2.0", "localhost:443", "tls", time.Unix(0, 0), policy, Inventory{AcceptedPQ: []string{"SecP384r1MLKEM1024"}, Certificates: []Certificate{{PublicKey: "ECDSA P-384"}}}, nil)
+	for _, f := range p.Findings {
+		if strings.Contains(f.Observation, "authentication key") && !strings.Contains(f.PolicyLine, "ML-DSA-87") {
+			t.Fatalf("wrong policy line: %s", f.PolicyLine)
+		}
+	}
+}
+
+func TestPinMismatchIsFailure(t *testing.T) {
+	policy, err := LoadPolicy("baseline")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := NewPage("0.2.0", "localhost:22", "ssh", time.Unix(0, 0), policy, Inventory{}, ErrPinMismatch)
+	if p.Grade != "fail" || ExitCode(p) != 1 {
+		t.Fatalf("grade=%s exit=%d", p.Grade, ExitCode(p))
+	}
+}
