@@ -3,7 +3,7 @@
 Remaining work after the v0.2 code:
 
 - TLS conformance coverage for a changed second ClientHello after HelloRetryRequest, and more independent TLS implementations.
-- SSH conformance checks, including a tampered KEXINIT transcript check.
+- More SSH conformance checks beyond the changed KEXINIT transcript check.
 - SSH exchanges for sntrup761x25519-sha512, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384.
 - Parser-stress probes for fragmentation and oversized certificate chains.
 - A QUIC target adapter.

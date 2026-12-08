@@ -102,6 +102,10 @@ func Run(c Config, selected []string) []catalog.Result {
 	if want("S4") {
 		out = append(out, s4(c, inv, invErr))
 	}
+	if want("S5") {
+		time.Sleep(c.Interval)
+		out = append(out, s5(c, inv, invErr))
+	}
 	return out
 }
 
@@ -208,6 +212,50 @@ func s4(c Config, inv Exchange, err error) catalog.Result {
 	return r
 }
 
+func s5(c Config, inv Exchange, invErr error) catalog.Result {
+	r := catalog.Result{ID: "S5", Summary: "Changed KEXINIT transcript", Rule: "Changing the client's hybrid KEXINIT to classical-only on the wire must invalidate the server's exchange-hash signature checked against the original client bytes.", Spec: "RFC 4253 section 8", Reproduce: reproduce(c, "S5"), Attempts: []catalog.Attempt{}}
+	if invErr != nil {
+		r.Status, r.Reason = catalog.Error, "could not read the server KEXINIT: "+invErr.Error()
+		return r
+	}
+	if !contains(inv.Server.Kex, KexMLKEM768X25519) || !contains(inv.Server.Kex, KexCurve25519) {
+		r.Status, r.Reason = catalog.NotApplicable, "server needs both mlkem768x25519-sha256 and curve25519-sha256 for this controlled change"
+		return r
+	}
+	baseline, baseErr := Kex(c.Address, c.Timeout, []string{KexCurve25519})
+	if baseErr == nil {
+		baseErr = pinError(c, baseline)
+	}
+	r.Attempts = append(r.Attempts, attempt(baseline, baseErr))
+	if baseErr != nil || !baseline.Verified {
+		r.Status, r.Reason = catalog.Error, "normal classical exchange did not verify: "+fmt.Sprint(baseErr)
+		return r
+	}
+	if c.Interval > 0 {
+		time.Sleep(c.Interval)
+	}
+	ex, err := KexWithChangedOffer(c.Address, c.Timeout)
+	r.Attempts = append(r.Attempts, attempt(ex, err))
+	if ex.Selected != KexCurve25519 {
+		r.Status, r.Reason = catalog.Error, "classical method was not selected after the changed offer"
+		return r
+	}
+	if errors.Is(err, ErrHostSignature) {
+		r.Status = catalog.Pass
+		r.Reason = "server selected curve25519-sha256; its signature failed against the client's original KEXINIT"
+		if c.Fingerprint == "" {
+			r.Reason += "; host key identity was not pinned"
+		}
+		return r
+	}
+	if err == nil && ex.Verified {
+		r.Status, r.Reason = catalog.Fail, "changed KEXINIT still produced a verified exchange-hash signature"
+		return r
+	}
+	r.Status, r.Reason = catalog.Error, "changed KEXINIT exchange was inconclusive: "+fmt.Sprint(err)
+	return r
+}
+
 func list(v []string) string {
 	if len(v) == 0 {
 		return "none"
@@ -222,6 +270,7 @@ func Explain(id string) (string, bool) {
 		"S2": "Offer only mlkem768x25519-sha256, complete the hybrid exchange, and verify the server's signature over the exchange hash with the host key it presents. The connection closes before NEWKEYS and no user authentication is attempted. Other PQ algorithms are reported as advertised but are not exercised.",
 		"S3": "Offer only curve25519-sha256 and complete the exchange if the server allows it. A completed exchange shows that a client without PQ support, or one whose offer was reduced before it left the client, still gets a session key with no PQ protection. In SSH the client's order decides the algorithm, so this is a policy observation unless --require-pq is set.",
 		"S4": "Check the server's KEXINIT for kex-strict-s-v00@openssh.com. Strict key exchange is the countermeasure to the Terrapin prefix truncation attack on the SSH handshake.",
+		"S5": "Change a client KEXINIT from a hybrid plus classical offer to a classical-only offer on the wire. Check the server's exchange-hash signature against the original client bytes. This detects a transcript change when both methods are supported. A trusted host key pin is still needed to establish server identity.",
 	}[id]
 	return text, ok
 }

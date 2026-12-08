@@ -1,11 +1,11 @@
-fixture	port	mode	S1	S2	S3	S4
-current	2222	default	pass	pass	warn	pass
-hybrid	2223	default	pass	pass	pass	pass
-classic	2224	default	warn	not-applicable	warn	pass
-old	2225	default	pass	not-applicable	warn	pass
-v96	2226	default	pass	not-applicable	warn	pass
-dropbear	2227	default	pass	pass	warn	pass
-asyncssh	2228	default	warn	not-applicable	warn	pass
-upstream91	2229	default	pass	not-applicable	warn	warn
-current-strict	2222	strict	pass	pass	fail	pass
-classic-strict	2224	strict	fail	not-applicable	fail	pass
+fixture	port	mode	S1	S2	S3	S4	S5
+current	2222	default	pass	pass	warn	pass	pass
+hybrid	2223	default	pass	pass	pass	pass	not-applicable
+classic	2224	default	warn	not-applicable	warn	pass	not-applicable
+old	2225	default	pass	not-applicable	warn	pass	not-applicable
+v96	2226	default	pass	not-applicable	warn	pass	not-applicable
+dropbear	2227	default	pass	pass	warn	pass	pass
+asyncssh	2228	default	warn	not-applicable	warn	pass	not-applicable
+upstream91	2229	default	pass	not-applicable	warn	warn	not-applicable
+current-strict	2222	strict	pass	pass	fail	pass	pass
+classic-strict	2224	strict	fail	not-applicable	fail	pass	not-applicable

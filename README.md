@@ -78,7 +78,7 @@ Many scanners report whether a PQ group is supported. The A and B tests also sho
 
 ## ssh
 
-`pqdown ssh host[:port]` runs the same question against an SSH server. It reads the server's KEXINIT, completes `mlkem768x25519-sha256` and `curve25519-sha256` exchanges separately, and verifies the host key signature over each exchange hash. It stops before NEWKEYS and never sends a username or attempts authentication. `--host-key SHA256:...` pins the expected host key; without it the report says the key was not pinned.
+`pqdown ssh host[:port]` runs the same question against an SSH server. It reads the server's KEXINIT, completes `mlkem768x25519-sha256` and `curve25519-sha256` exchanges separately, and verifies the host key signature over each exchange hash. S5 changes the client KEXINIT through a loopback relay and checks that the signature catches the changed transcript. It stops before NEWKEYS and never sends a username or attempts authentication. `--host-key SHA256:...` pins the expected host key; without it the report says the key was not pinned.
 
 This run is against OpenSSH 10.2 with its default key exchange list:
 
@@ -86,18 +86,19 @@ This run is against OpenSSH 10.2 with its default key exchange list:
 $ pqdown ssh 127.0.0.1:2222
 Authorized systems only. Handshake probes can affect server logs.
 Target: 127.0.0.1:2222
-Time: 2026-12-08T21:34:23Z
+Time: 2026-12-08T21:45:35Z
 Version: 0.2.0
 S1  pass           Advertised key exchange algorithms
 S2  pass           Verified PQ key exchange
 S3  warn           Classical-only client
 S4  pass           Strict key exchange
+S5  pass           Changed KEXINIT transcript
 Grade: mixed (host key not pinned)
 S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key SHA256:QX/UjUAqKT8V9CbZiXZ/WvJrkx0yQjUWjCDjW8EY9c4 signed the exchange hash
   Reproduce: pqdown ssh 127.0.0.1:2222 --tests S3
 ```
 
-In SSH the client's preference order picks the algorithm. S3 completes the classical path when the server still accepts `curve25519-sha256`. A server configured with only hybrid algorithms passes all four checks. The OpenSSH 10.2 default list starts with `mlkem768x25519-sha256`, followed by both `sntrup761x25519-sha512` names and classical groups. `sntrup761x25519-sha512` is inventoried but is not exercised by S2 yet.
+In SSH the client's preference order picks the algorithm. S3 completes the classical path when the server still accepts `curve25519-sha256`. A server configured with only hybrid algorithms passes S1-S4; S5 is not applicable because the classical path is absent. The OpenSSH 10.2 default list starts with `mlkem768x25519-sha256`, followed by both `sntrup761x25519-sha512` names and classical groups. `sntrup761x25519-sha512` is inventoried but is not exercised by S2 yet.
 
 ## CI and limits
 

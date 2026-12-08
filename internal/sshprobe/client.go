@@ -14,10 +14,12 @@ import (
 	"crypto/sha256"
 	"crypto/sha512"
 	"encoding/base64"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/big"
 	"net"
+	"strings"
 	"time"
 )
 
@@ -29,6 +31,8 @@ const (
 
 	clientBanner = "SSH-2.0-pqdown"
 )
+
+var ErrHostSignature = errors.New("host key signature did not verify")
 
 var hostKeyOffer = []string{"ssh-ed25519", "ecdsa-sha2-nistp256", "rsa-sha2-512", "rsa-sha2-256"}
 
@@ -78,7 +82,18 @@ func KexWithHostKey(address string, timeout time.Duration, offer []string, hostK
 	return run(address, timeout, offer, []string{hostKey})
 }
 
+// KexWithChangedOffer sends a hybrid offer through a loopback relay that
+// forwards a classical-only KEXINIT to the server. The client retains its
+// original bytes for the exchange hash.
+func KexWithChangedOffer(address string, timeout time.Duration) (Exchange, error) {
+	return runWithChangedKexRelay(address, timeout)
+}
+
 func run(address string, timeout time.Duration, offer, hostKeys []string) (Exchange, error) {
+	return runWithWireOffer(address, timeout, offer, hostKeys, nil)
+}
+
+func runWithWireOffer(address string, timeout time.Duration, offer, hostKeys, wireOffer []string) (Exchange, error) {
 	ex := Exchange{Offered: offer}
 	conn, err := net.DialTimeout("tcp", address, timeout)
 	if err != nil {
@@ -112,10 +127,14 @@ func run(address string, timeout time.Duration, offer, hostKeys []string) (Excha
 	if err != nil {
 		return ex, err
 	}
+	selectionOffer := offer
+	if wireOffer != nil {
+		selectionOffer = wireOffer
+	}
 	if err := writePacket(conn, mine); err != nil {
 		return ex, err
 	}
-	for _, name := range offer {
+	for _, name := range selectionOffer {
 		if contains(ex.Server.Kex, name) {
 			ex.Selected = name
 			break
@@ -174,6 +193,20 @@ func run(address string, timeout time.Duration, offer, hostKeys []string) (Excha
 	ex.Verified = true
 	ex.HostKeyBits = hostKeyBits(hostKey)
 	return ex, nil
+}
+
+func replaceKexOffer(original []byte, names []string) ([]byte, error) {
+	if len(original) < 21 || original[0] != msgKexInit {
+		return nil, errors.New("invalid client KEXINIT")
+	}
+	length := int(binary.BigEndian.Uint32(original[17:21]))
+	if length > len(original)-21 {
+		return nil, errors.New("truncated client KEXINIT")
+	}
+	changed := append([]byte(nil), original[:17]...)
+	changed = appendString(changed, []byte(strings.Join(names, ",")))
+	changed = append(changed, original[21+length:]...)
+	return changed, nil
 }
 
 // hybridInit implements mlkem768x25519-sha256. The shared secret enters the
@@ -243,7 +276,7 @@ func verifyHostSignature(keyBlob, sigBlob, exchangeHash []byte) (string, error) 
 			return "", errors.New("malformed ed25519 host key")
 		}
 		if !ed25519.Verify(pub, exchangeHash, sig) {
-			return "", errors.New("ed25519 verification failed")
+			return "", fmt.Errorf("%w: ed25519", ErrHostSignature)
 		}
 	case "ecdsa-sha2-nistp256":
 		curve, point := string(kp.str()), kp.str()
@@ -261,7 +294,7 @@ func verifyHostSignature(keyBlob, sigBlob, exchangeHash []byte) (string, error) 
 		}
 		digest := sha256.Sum256(exchangeHash)
 		if !ecdsa.Verify(&ecdsa.PublicKey{Curve: elliptic.P256(), X: x, Y: y}, digest[:], r, s) {
-			return "", errors.New("ecdsa verification failed")
+			return "", fmt.Errorf("%w: ecdsa", ErrHostSignature)
 		}
 	case "ssh-rsa":
 		e, n := new(big.Int).SetBytes(kp.str()), new(big.Int).SetBytes(kp.str())
@@ -285,7 +318,7 @@ func verifyHostSignature(keyBlob, sigBlob, exchangeHash []byte) (string, error) 
 			err = fmt.Errorf("unexpected rsa signature type %q", sigType)
 		}
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("%w: rsa: %v", ErrHostSignature, err)
 		}
 	default:
 		return "", fmt.Errorf("host key type %q is not implemented", keyType)
