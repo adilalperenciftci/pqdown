@@ -28,6 +28,8 @@ type SSHConformanceResult struct {
 	Group            string `json:"group"`
 	Variant          string `json:"variant"`
 	Status           string `json:"status"`
+	Rule             string `json:"rule"`
+	SourceURL        string `json:"source_url"`
 	Reason           string `json:"reason"`
 	HostKey          string `json:"host_key,omitempty"`
 	SentInitHex      string `json:"sent_kex_init_hex,omitempty"`
@@ -48,10 +50,17 @@ func RunConformanceSSH(c SSHConformanceConfig) []SSHConformanceResult {
 	} else if group == KexMLKEM1024P384 {
 		variants["C4"] = []string{"off-curve", "infinity"}
 	}
+	rules := map[string]struct{ text, url string }{
+		"C1": {"ML-KEM.Encaps shall not be run with an encapsulation key that has not been checked as above.", "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=41"},
+		"C2": {"The server MUST check that the length of C_INIT is the sum of the two public-key lengths.", "https://www.rfc-editor.org/rfc/rfc10042.html#section-2.1"},
+		"C3": {"Implementations MUST check whether the computed Diffie-Hellman shared secret is the all-zero value and abort if so.", "https://www.rfc-editor.org/rfc/rfc8731.html#section-3"},
+		"C4": {"All elliptic curve public keys MUST be validated after they are received.", "https://www.rfc-editor.org/rfc/rfc5656.html#section-4"},
+	}
 	var results []SSHConformanceResult
 	for _, id := range c.Checks {
 		for _, variant := range variants[id] {
-			results = append(results, SSHConformanceResult{ID: id, Group: group, Variant: variant})
+			rule := rules[id]
+			results = append(results, SSHConformanceResult{ID: id, Group: group, Variant: variant, Rule: rule.text, SourceURL: rule.url})
 		}
 	}
 	if len(results) == 0 {

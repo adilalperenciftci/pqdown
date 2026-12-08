@@ -21,6 +21,9 @@ func TestMalformedHybridSharesAreRejected(t *testing.T) {
 		if result.SentInitHex == "" {
 			t.Errorf("%s/%s has no sent bytes", result.ID, result.Variant)
 		}
+		if result.Rule == "" || result.SourceURL == "" {
+			t.Errorf("%s/%s has no cited rule", result.ID, result.Variant)
+		}
 	}
 }
 
