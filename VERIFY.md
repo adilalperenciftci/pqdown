@@ -149,6 +149,21 @@ current-strict	pass	pass	fail	pass	pass	yes
 classic-strict	fail	not-applicable	fail	pass	not-applicable	yes
 ```
 
+The expected cells come from `farm/ssh/expected.tsv`; the observed cells are the raw run above.
+
+| Fixture | Server version | Expected S1/S2/S3/S4/S5 | Observed S1/S2/S3/S4/S5 |
+| --- | --- | --- | --- |
+| current | OpenSSH 10.2p1 Ubuntu-2ubuntu3.8 | pass / pass / warn / pass / pass | pass / pass / warn / pass / pass |
+| hybrid | OpenSSH 10.2p1 Ubuntu-2ubuntu3.8 | pass / pass / pass / pass / not-applicable | pass / pass / pass / pass / not-applicable |
+| classic | OpenSSH 10.2p1 Ubuntu-2ubuntu3.8 | warn / not-applicable / warn / pass / not-applicable | warn / not-applicable / warn / pass / not-applicable |
+| old | OpenSSH 8.9p1 Ubuntu-3ubuntu0.18 | pass / not-applicable / warn / pass / not-applicable | pass / not-applicable / warn / pass / not-applicable |
+| v96 | OpenSSH 9.6p1 Ubuntu-3ubuntu13.20 | pass / not-applicable / warn / pass / not-applicable | pass / not-applicable / warn / pass / not-applicable |
+| dropbear | Dropbear 2025.89 | pass / pass / warn / pass / pass | pass / pass / warn / pass / pass |
+| asyncssh | AsyncSSH 2.24.2 | warn / not-applicable / warn / pass / not-applicable | warn / not-applicable / warn / pass / not-applicable |
+| upstream91 | OpenSSH 9.1p1 upstream | pass / not-applicable / warn / warn / not-applicable | pass / not-applicable / warn / warn / not-applicable |
+| current-strict | OpenSSH 10.2p1 Ubuntu-2ubuntu3.8 | pass / pass / fail / pass / pass | pass / pass / fail / pass / pass |
+| classic-strict | OpenSSH 10.2p1 Ubuntu-2ubuntu3.8 | fail / not-applicable / fail / pass / not-applicable | fail / not-applicable / fail / pass / not-applicable |
+
 ## TLS conformance farm
 
 ```text
