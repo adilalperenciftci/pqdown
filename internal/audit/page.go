@@ -15,6 +15,7 @@ type Certificate struct {
 	Subject            string `json:"subject"`
 	PublicKey          string `json:"public_key"`
 	Bits               int    `json:"bits,omitempty"`
+	KeyBytes           int    `json:"key_bytes,omitempty"`
 	SignatureAlgorithm string `json:"signature_algorithm"`
 	IsCA               bool   `json:"is_ca"`
 }
@@ -230,7 +231,11 @@ func WriteHuman(w io.Writer, p Page) error {
 		}
 	}
 	for _, c := range p.Inventory.Certificates {
-		if _, err := fmt.Fprintf(w, "Certificate %d: %s, %s %d bits, signed with %s, CA=%t\n", c.Position, c.Subject, c.PublicKey, c.Bits, c.SignatureAlgorithm, c.IsCA); err != nil {
+		size := fmt.Sprintf("%d bits", c.Bits)
+		if c.KeyBytes != 0 {
+			size = fmt.Sprintf("%d-byte public key", c.KeyBytes)
+		}
+		if _, err := fmt.Fprintf(w, "Certificate %d: %s, %s %s, signed with %s, CA=%t\n", c.Position, c.Subject, c.PublicKey, size, c.SignatureAlgorithm, c.IsCA); err != nil {
 			return err
 		}
 	}

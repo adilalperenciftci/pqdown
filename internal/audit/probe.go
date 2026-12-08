@@ -3,6 +3,7 @@ package audit
 import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rsa"
 	"crypto/tls"
 	"crypto/x509"
@@ -170,6 +171,17 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	}
 	state := conn.ConnectionState()
 	conn.Close()
+	if state.Version == tls.VersionTLS13 && state.CurveID != 0 {
+		name := state.CurveID.String()
+		if isPQ(name) {
+			if !has(inv.AcceptedPQ, name) {
+				inv.AcceptedPQ = append(inv.AcceptedPQ, name)
+			}
+		} else if !has(inv.AcceptedClassical, name) {
+			inv.AcceptedClassical = append(inv.AcceptedClassical, name)
+		}
+		inv.Notes = append(inv.Notes, "The inventory TLS 1.3 handshake completed with "+name+".")
+	}
 	for i, cert := range state.PeerCertificates {
 		inv.Certificates = append(inv.Certificates, certificateInfo(i, cert))
 	}
@@ -232,6 +244,8 @@ func certificateInfo(position int, cert *x509.Certificate) Certificate {
 		out.PublicKey, out.Bits = "ECDSA "+key.Curve.Params().Name, key.Curve.Params().BitSize
 	case ed25519.PublicKey:
 		out.PublicKey, out.Bits = "Ed25519", 256
+	case *mldsa.PublicKey:
+		out.PublicKey, out.KeyBytes = key.Parameters().String(), len(key.Bytes())
 	default:
 		out.PublicKey = cert.PublicKeyAlgorithm.String()
 	}
