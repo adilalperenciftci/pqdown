@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/adilalperenciftci/pqdown/internal/wire"
 )
 
 func TestProbeTLSRecordsPresentedCertificate(t *testing.T) {
@@ -36,5 +38,18 @@ func TestProbeTLSChecksBelowTLS12(t *testing.T) {
 	}
 	if inv.TLS11 != "rejected" || inv.TLS10 != "rejected" {
 		t.Fatalf("TLS floor: 1.1=%s 1.0=%s", inv.TLS11, inv.TLS10)
+	}
+}
+
+func TestRestrictSignatureSchemeKeepsCertificateSchemesBroad(t *testing.T) {
+	h := wire.ClientHello{Extensions: []wire.Extension{{Type: 13, Data: []byte{0, 2, 4, 3}}}}
+	if err := restrictSignatureScheme(&h, 0x0906); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Extensions) != 2 || h.Extensions[0].Type != 13 || h.Extensions[1].Type != 50 {
+		t.Fatalf("extensions = %+v", h.Extensions)
+	}
+	if got := h.Extensions[0].Data; len(got) != 4 || got[2] != 0x09 || got[3] != 0x06 {
+		t.Fatalf("signature offer = %x", got)
 	}
 }

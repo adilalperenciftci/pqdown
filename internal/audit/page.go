@@ -30,19 +30,21 @@ type HostKey struct {
 }
 
 type Inventory struct {
-	AcceptedPQ         []string      `json:"accepted_pq"`
-	AcceptedClassical  []string      `json:"accepted_classical"`
-	AdvertisedKEX      []string      `json:"advertised_kex,omitempty"`
-	Preferred          string        `json:"preferred,omitempty"`
-	Certificates       []Certificate `json:"presented_certificates,omitempty"`
-	HostKeys           []HostKey     `json:"host_keys,omitempty"`
-	HandshakeSignature string        `json:"handshake_signature,omitempty"`
-	AcceptedSignatures string        `json:"accepted_signature_schemes"`
-	TLS12              string        `json:"tls_1_2,omitempty"`
-	TLS11              string        `json:"tls_1_1,omitempty"`
-	TLS10              string        `json:"tls_1_0,omitempty"`
-	CertificateNote    string        `json:"certificate_note,omitempty"`
-	Notes              []string      `json:"notes,omitempty"`
+	AcceptedPQ               []string      `json:"accepted_pq"`
+	AcceptedClassical        []string      `json:"accepted_classical"`
+	AdvertisedKEX            []string      `json:"advertised_kex,omitempty"`
+	Preferred                string        `json:"preferred,omitempty"`
+	Certificates             []Certificate `json:"presented_certificates,omitempty"`
+	HostKeys                 []HostKey     `json:"host_keys,omitempty"`
+	HandshakeSignature       string        `json:"handshake_signature,omitempty"`
+	AcceptedSignatures       string        `json:"accepted_signature_schemes"`
+	SignatureSchemesAccepted []string      `json:"signature_schemes_accepted,omitempty"`
+	SignatureSchemesTested   []string      `json:"signature_schemes_tested,omitempty"`
+	TLS12                    string        `json:"tls_1_2,omitempty"`
+	TLS11                    string        `json:"tls_1_1,omitempty"`
+	TLS10                    string        `json:"tls_1_0,omitempty"`
+	CertificateNote          string        `json:"certificate_note,omitempty"`
+	Notes                    []string      `json:"notes,omitempty"`
 }
 
 type Finding struct {

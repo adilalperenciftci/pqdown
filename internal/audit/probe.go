@@ -15,9 +15,11 @@ import (
 	"time"
 
 	"github.com/adilalperenciftci/pqdown/internal/catalog"
+	"github.com/adilalperenciftci/pqdown/internal/groups"
 	"github.com/adilalperenciftci/pqdown/internal/handshake"
 	"github.com/adilalperenciftci/pqdown/internal/sshprobe"
 	"github.com/adilalperenciftci/pqdown/internal/target"
+	"github.com/adilalperenciftci/pqdown/internal/wire"
 )
 
 var ErrPinMismatch = errors.New("supplied host key pin did not match any verified key")
@@ -206,6 +208,18 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	if inv.HandshakeSignature == "" {
 		inv.HandshakeSignature = "not observed"
 	}
+	if state.Version == tls.VersionTLS13 && groups.Name(uint16(state.CurveID)) != fmt.Sprintf("0x%04x", uint16(state.CurveID)) {
+		accepted, tested, notes := probeSignatureSchemes(address, base, uint16(state.CurveID), interval)
+		inv.SignatureSchemesAccepted = accepted
+		inv.SignatureSchemesTested = tested
+		inv.Notes = append(inv.Notes, notes...)
+		if len(accepted) != 0 {
+			inv.AcceptedSignatures = strings.Join(accepted, ", ") + " (verified single-scheme probes)"
+		}
+		if inv.HandshakeSignature == "not observed" && len(accepted) == 1 {
+			inv.HandshakeSignature = accepted[0] + " (verified single-scheme probe)"
+		}
+	}
 	if interval > 0 {
 		time.Sleep(interval)
 	}
@@ -215,6 +229,64 @@ func ProbeTLS(address, serverName string, roots *x509.CertPool, timeout, interva
 	}
 	inv.TLS10 = probeLegacy(address, adapter.ServerName, roots, timeout, insecure, tls.VersionTLS10)
 	return inv, nil
+}
+
+var signatureCandidates = []uint16{0x0403, 0x0503, 0x0804, 0x0805, 0x0806, 0x0807, 0x0809, 0x080a, 0x080b, 0x0904, 0x0905, 0x0906}
+
+func probeSignatureSchemes(address string, base handshake.Config, group uint16, interval time.Duration) (accepted, tested, notes []string) {
+	for _, scheme := range signatureCandidates {
+		if interval > 0 {
+			time.Sleep(interval)
+		}
+		name := signatureScheme(scheme)
+		tested = append(tested, name)
+		cfg := base
+		cfg.Groups = []uint16{group}
+		cfg.Shares = []uint16{group}
+		cfg.EditHello = func(h *wire.ClientHello) error { return restrictSignatureScheme(h, scheme) }
+		result, err := handshake.Dial(address, cfg)
+		if err == nil && result.Verified {
+			selected := uint16(0)
+			for _, ev := range result.Events {
+				if ev.Direction == "received" && ev.Type == 15 && len(ev.Bytes) >= 6 {
+					selected = binary.BigEndian.Uint16(ev.Bytes[4:6])
+					break
+				}
+			}
+			if selected == scheme {
+				accepted = append(accepted, name)
+			} else {
+				notes = append(notes, "single-scheme probe for "+name+" observed "+signatureScheme(selected))
+			}
+			continue
+		}
+		if err != nil {
+			var alert handshake.AlertError
+			if !errors.As(err, &alert) {
+				notes = append(notes, "signature probe "+name+" undecidable: "+err.Error())
+			}
+		}
+	}
+	return
+}
+
+func restrictSignatureScheme(h *wire.ClientHello, scheme uint16) error {
+	var certList []byte
+	for _, id := range signatureCandidates {
+		certList = wire.Put16(certList, id)
+	}
+	certData, err := wire.Vec16(nil, certList)
+	if err != nil {
+		return err
+	}
+	for i := range h.Extensions {
+		if h.Extensions[i].Type == 13 {
+			h.Extensions[i].Data = []byte{0, 2, byte(scheme >> 8), byte(scheme)}
+			h.Extensions = append(h.Extensions, wire.Extension{Type: 50, Data: certData})
+			return nil
+		}
+	}
+	return errors.New("signature_algorithms extension missing")
 }
 
 func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.Duration, insecure bool, version uint16) string {
@@ -272,6 +344,12 @@ func signatureScheme(id uint16) string {
 		return "rsa_pss_pss_sha384"
 	case 0x080b:
 		return "rsa_pss_pss_sha512"
+	case 0x0904:
+		return "mldsa44"
+	case 0x0905:
+		return "mldsa65"
+	case 0x0906:
+		return "mldsa87"
 	default:
 		return fmt.Sprintf("unknown(0x%04x)", id)
 	}

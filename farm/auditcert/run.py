@@ -14,6 +14,7 @@ output = pathlib.Path(sys.argv[2]).resolve()
 root = pathlib.Path(__file__).resolve().parents[2]
 output.mkdir(parents=True, exist_ok=True)
 expected = {"rsa": "RSA", "p256": "ECDSA P-256", "p384": "ECDSA P-384", "ed25519": "Ed25519", "mldsa87": "ML-DSA-87"}
+signature = {"rsa": "rsa_pss_rsae_sha256", "p256": "ecdsa_secp256r1_sha256", "p384": "ecdsa_secp384r1_sha384", "ed25519": "ed25519", "mldsa87": "mldsa87"}
 
 print("fixture\tgrade\tleaf\tintermediate\tmatch")
 all_match = True
@@ -29,7 +30,10 @@ with (root / "farm/auditcert/fixtures.tsv").open() as f:
             page = json.loads(process.stdout)
             certs = page["inventory"]["presented_certificates"]
             actual = [c["public_key"] for c in certs]
-            match = process.returncode == 0 and page["grade"] == "pass" and actual == [expected[row["leaf"]], expected[row["intermediate"]]]
+            accepted = page["inventory"].get("signature_schemes_accepted", [])
+            match = (process.returncode == 0 and page["grade"] == "pass"
+                     and actual == [expected[row["leaf"]], expected[row["intermediate"]]]
+                     and signature[row["leaf"]] in accepted)
             grade = page["grade"]
             leaf, intermediate = (actual + ["missing", "missing"])[:2]
         except (ValueError, KeyError):
