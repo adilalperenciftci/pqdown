@@ -93,3 +93,19 @@ func TestInventoryPatternsComeFromSelectedPolicy(t *testing.T) {
 		t.Fatalf("RSA=%t Ed25519=%t findings=%+v", rsa, ed, p.Findings)
 	}
 }
+
+func TestAuditRemediationUsesTestedRecipes(t *testing.T) {
+	baseline, err := LoadPolicy("baseline")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := NewPage("0.2.0", "localhost:443", "tls", time.Unix(0, 0), baseline, Inventory{AcceptedPQ: []string{"X25519MLKEM768"}, AcceptedClassical: []string{"x25519"}}, nil)
+	if len(p.Remediation) != 6 {
+		t.Fatalf("recipes=%+v", p.Remediation)
+	}
+	for _, recipe := range p.Remediation {
+		if recipe.Version == "" || recipe.Config == "" || recipe.Server == "" {
+			t.Fatalf("empty recipe: %+v", recipe)
+		}
+	}
+}

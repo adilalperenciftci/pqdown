@@ -67,6 +67,7 @@ type Page struct {
 	Policy        Policy    `json:"policy"`
 	Inventory     Inventory `json:"inventory"`
 	Findings      []Finding `json:"findings"`
+	Remediation   []Recipe  `json:"remediation,omitempty"`
 	Grade         string    `json:"grade"`
 	Error         string    `json:"error,omitempty"`
 }
@@ -159,6 +160,7 @@ func NewPage(version, target, protocol string, at time.Time, policy Policy, inv 
 		}
 	}
 	sort.SliceStable(p.Findings, func(i, j int) bool { return rank(p.Findings[i].Level) < rank(p.Findings[j].Level) })
+	p.Remediation = testedRemediation(policy, protocol, inv)
 	for _, f := range p.Findings {
 		if f.Level == "fail" {
 			p.Grade = "fail"
@@ -259,6 +261,11 @@ func WriteHuman(w io.Writer, p Page) error {
 	if _, err := fmt.Fprintf(w, "Target: %s (%s)\nPolicy: %s (%s) %s\nVersion: %s\n", p.Target, p.Protocol, p.Policy.Name, p.Policy.Date, p.Policy.SourceURL, p.ToolVersion); err != nil {
 		return err
 	}
+	if p.Policy.Name == "baseline" {
+		if _, err := fmt.Fprintln(w, "NSA December 2026 inventory observations are informational; affected algorithms are not confirmed."); err != nil {
+			return err
+		}
+	}
 	if p.Error != "" {
 		_, err := fmt.Fprintf(w, "Grade: inconclusive\nReason: %s\n", p.Error)
 		return err
@@ -321,6 +328,16 @@ func WriteHuman(w io.Writer, p Page) error {
 	for _, f := range p.Findings {
 		if _, err := fmt.Fprintf(w, "%s: %s\n  Policy: %s (%s)\n  Change: %s\n", f.Level, f.Observation, f.PolicyLine, f.SourceURL, f.Change); err != nil {
 			return err
+		}
+	}
+	if len(p.Remediation) != 0 {
+		if _, err := fmt.Fprintln(w, "Remediation examples tested in the farm (adapt to your deployment):"); err != nil {
+			return err
+		}
+		for _, recipe := range p.Remediation {
+			if _, err := fmt.Fprintf(w, "%s %s (%s):\n%s\n", recipe.Server, recipe.Version, recipe.Fixture, recipe.Config); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
