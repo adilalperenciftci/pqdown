@@ -1,0 +1,12 @@
+{
+  "name": "cnsa-2.0",
+  "date": "2024-12",
+  "source_url": "https://www.nsa.gov/Portals/75/documents/CNSA%20Suite%20documents%2009-2026/CSI_CNSA_2.0_FAQ_.pdf",
+  "quotes": ["ML-KEM-1024 for all classification levels.", "ML-DSA-87 for all classification levels."],
+  "warn_without_pq": true,
+  "warn_classical_preferred": true,
+  "inventory_algorithms": ["X25519", "P-256", "Ed25519", "DSA", "deprecated Diffie-Hellman"],
+  "require_kex": ["MLKEM1024"],
+  "require_auth": ["ML-DSA-87"],
+  "min_tls_version": "1.3"
+}

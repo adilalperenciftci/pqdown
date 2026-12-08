@@ -1,0 +1,12 @@
+{
+  "name": "baseline",
+  "date": "2026-07",
+  "source_url": "https://www.rfc-editor.org/rfc/rfc9954.html#section-1.4",
+  "quotes": ["Hybrid-aware client, hybrid-aware server: These parties should establish a hybrid shared secret."],
+  "warn_without_pq": true,
+  "warn_classical_preferred": true,
+  "inventory_algorithms": [],
+  "require_kex": [],
+  "require_auth": [],
+  "min_tls_version": ""
+}

@@ -1,0 +1,12 @@
+{
+  "name": "nsa-2026-12",
+  "date": "2026-12-01",
+  "source_url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+  "quotes": ["Record which algorithms each system uses for key establishment, signatures, and certificates", "Upgrade and configure them, where possible, to use TLS 1.3"],
+  "warn_without_pq": true,
+  "warn_classical_preferred": true,
+  "inventory_algorithms": ["X25519", "P-256", "Ed25519", "DSA", "deprecated Diffie-Hellman"],
+  "require_kex": [],
+  "require_auth": [],
+  "min_tls_version": "1.3"
+}
