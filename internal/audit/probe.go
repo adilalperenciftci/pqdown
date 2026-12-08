@@ -333,15 +333,19 @@ func probeLegacy(address, serverName string, roots *x509.CertPool, timeout time.
 	if LooksLikeRateLimit(err) {
 		return "undecidable", "", err
 	}
+	return classifyLegacyError(err), "", nil
+}
+
+func classifyLegacyError(err error) string {
 	var alert tls.AlertError
 	if errors.As(err, &alert) && (alert == 70 || alert == 40) {
-		return "rejected", "", nil
+		return "rejected"
 	}
 	text := strings.ToLower(err.Error())
-	if strings.Contains(text, "protocol version not supported") || strings.Contains(text, "handshake failure") {
-		return "rejected", "", nil
+	if strings.Contains(text, "remote error: tls: protocol version not supported") || strings.Contains(text, "remote error: tls: handshake failure") {
+		return "rejected"
 	}
-	return "undecidable", "", nil
+	return "undecidable"
 }
 
 func certificateInfo(position int, cert *x509.Certificate) Certificate {
