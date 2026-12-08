@@ -1,0 +1,6 @@
+FROM ubuntu:24.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gnupg gcc make zlib1g-dev libssl-dev && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /src /run/sshd /etc/pqdown && cd /src && curl -fLSsO https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.1p1.tar.gz && curl -fLSsO https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.1p1.tar.gz.asc && curl -fLSsO https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/RELEASE_KEY.asc && gpg --batch --import RELEASE_KEY.asc && gpg --batch --verify openssh-9.1p1.tar.gz.asc openssh-9.1p1.tar.gz && tar -xzf openssh-9.1p1.tar.gz && cd openssh-9.1p1 && ./configure --prefix=/usr --sysconfdir=/etc/ssh --with-privsep-path=/var/empty --without-zlib-version-check && make -j4 && make install
+RUN useradd -r -s /usr/sbin/nologin sshd && mkdir -p /var/empty && ssh-keygen -q -t ed25519 -N '' -f /etc/pqdown/host_ed25519 && ssh-keygen -q -t ecdsa -b 256 -N '' -f /etc/pqdown/host_ecdsa && ssh-keygen -q -t rsa -b 3072 -N '' -f /etc/pqdown/host_rsa
+COPY sshd_config.current /etc/pqdown/sshd_config
+CMD ["/usr/sbin/sshd", "-D", "-e", "-f", "/etc/pqdown/sshd_config"]

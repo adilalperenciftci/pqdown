@@ -5,5 +5,6 @@ classic	2224	default	warn	not-applicable	warn	pass
 old	2225	default	pass	not-applicable	warn	pass
 v96	2226	default	pass	not-applicable	warn	pass
 dropbear	2227	default	pass	pass	warn	pass
+upstream91	2229	default	pass	not-applicable	warn	warn
 current-strict	2222	strict	pass	pass	fail	pass
 classic-strict	2224	strict	fail	not-applicable	fail	pass
