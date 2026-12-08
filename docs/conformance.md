@@ -51,15 +51,15 @@ The last five rows test application packaging and configuration of the same TLS 
 | C2 | RFC 10042 section 2.1 requires the server to check that `C_INIT` is exactly the sum of the two public-key lengths. | The ML-KEM half is one byte short or long; the 32-byte X25519 half is retained. |
 | C3 | RFC 10042 section 2.1 incorporates [RFC 8731 section 3](https://www.rfc-editor.org/rfc/rfc8731.html#section-3), which requires aborting if the X25519 shared secret is all zero. | The X25519 half is all zero while the ML-KEM half remains valid. |
 
-The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one implementation, the C1 cell is withheld pending private maintainer contact. The other cells below are observations from the tested fixtures; `not-supported` means the fixture did not negotiate this hybrid method. S5 is the SSH transcript check corresponding to C8.
+The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one implementation, the C1 cell is withheld pending private maintainer contact. The other cells below are observations from the tested fixtures. `not-supported` means the configured build did not negotiate the method needed for that check. C4 needs an SSH NIST-curve hybrid, which none of these builds offered. C5-C7 describe TLS ClientHello and HelloRetryRequest fields and have no SSH equivalent. S5 is the SSH transcript check corresponding to C8.
 
-| Fixture and version | C1 | C2 | C3 | S5 |
-| --- | --- | --- | --- | --- |
-| OpenSSH 10.2, default | pass | pass | pass | pass |
-| OpenSSH 10.2, hybrid-only | pass | pass | pass | not-applicable |
-| OpenSSH 10.2, classical-only | not-supported | not-supported | not-supported | not-applicable |
-| Dropbear 2025.89 | withheld | pass | pass | pass |
-| Dropbear 2026.94, release and main | withheld | pass | pass | not-tested |
-| libssh 0.12.2 | pass | pass | pass | pass |
-| wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | pass |
-| AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-applicable |
+| Fixture and version | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 (S5) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OpenSSH 10.2, default | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
+| OpenSSH 10.2, hybrid-only | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
+| OpenSSH 10.2, classical-only | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
+| Dropbear 2025.89 | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
+| Dropbear 2026.94, release and main | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
+| libssh 0.12.2 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
+| wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
+| AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
