@@ -30,7 +30,7 @@ import json,sys
 p=json.load(open(sys.argv[1])); print('tls',sys.argv[2],sys.argv[3],p['grade'],p.get('error',''),sep='\t')
 PY
     done < "$root/farm/auditcert/fixtures.tsv"
-    while IFS=$'\t' read -r fixture port mode s1 s2 s3 s4; do
+    while IFS=$'\t' read -r fixture port mode s1 s2 s3 s4 s5; do
         if [ "$fixture" = fixture ] || [ -z "$fixture" ]; then continue; fi
         file="$output/ssh-$fixture-$policy.json"
         "$binary" audit "localhost:$port" --proto ssh --policy "$policy" --json > "$file" || true
