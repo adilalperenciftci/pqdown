@@ -1,0 +1,29 @@
+name: pqdown audit
+description: Audit an authorized TLS or SSH endpoint with a named policy
+inputs:
+  target:
+    description: Authorized endpoint, including port
+    required: true
+  policy:
+    description: Policy profile
+    required: false
+    default: baseline
+  proto:
+    description: auto, tls, or ssh
+    required: false
+    default: auto
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+        cache: false
+    - shell: bash
+      run: go build -o "$RUNNER_TEMP/pqdown" ./cmd/pqdown
+    - shell: bash
+      env:
+        PQDOWN_TARGET: ${{ inputs.target }}
+        PQDOWN_POLICY: ${{ inputs.policy }}
+        PQDOWN_PROTO: ${{ inputs.proto }}
+      run: '"$RUNNER_TEMP/pqdown" audit "$PQDOWN_TARGET" --policy "$PQDOWN_POLICY" --proto "$PQDOWN_PROTO"'
