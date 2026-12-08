@@ -33,6 +33,9 @@ func run(args []string) int {
 	if len(args) > 0 && args[0] == "audit" {
 		return runAudit(args[1:])
 	}
+	if len(args) > 0 && args[0] == "conformance" {
+		return runConformance(args[1:])
+	}
 	if len(args) == 0 || args[0] != "tls" {
 		usage(os.Stderr)
 		return 2
