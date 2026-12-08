@@ -26,3 +26,9 @@ func TestHelpListsAllFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestAuditHelpDispatch(t *testing.T) {
+	if code := run([]string{"audit", "--help"}); code != 0 {
+		t.Fatalf("audit help exit = %d", code)
+	}
+}

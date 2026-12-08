@@ -30,6 +30,9 @@ func run(args []string) int {
 	if len(args) > 0 && args[0] == "ssh" {
 		return runSSH(args[1:])
 	}
+	if len(args) > 0 && args[0] == "audit" {
+		return runAudit(args[1:])
+	}
 	if len(args) == 0 || args[0] != "tls" {
 		usage(os.Stderr)
 		return 2
@@ -225,6 +228,8 @@ func policyInputs(aResults, results []catalog.Result) []catalog.Result {
 func usage(w io.Writer) {
 	fmt.Fprintln(w, `usage: pqdown tls host:port [flags]
        pqdown ssh host[:port] [flags]
+       pqdown audit host[:port] [flags]
+       pqdown audit --targets FILE [flags]
        pqdown tls --explain ID
        pqdown ssh --explain ID
        pqdown --version
