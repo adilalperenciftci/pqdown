@@ -1,11 +1,19 @@
 # Verification
 
-Captured on 2026-12-04 from the review branch and the pinned self-hosted container fixtures. The two default external reports below are from the owner-authorized names. An initial `.com.tr` spelling for the second name returned no DNS answer, so no TLS connection was made to that spelling; the corrected `.com` name was scanned once. The commit log was captured before this verification file was committed, so the archive's final verification commit appears only in the live history.
+Captured on 2026-12-08 from the local lab. Every probe target was loopback or a lab container. The commit log was captured before this file was committed.
+
+## Toolchain
+
+```text
+$ go version
+go version go1.27.0 linux/amd64
+```
 
 ## Build
 
 ```text
 $ go build ./...
+(no output)
 exit=0
 ```
 
@@ -13,13 +21,17 @@ exit=0
 
 ```text
 $ go test ./... -race
-ok  	github.com/adilalperenciftci/pqdown/cmd/pqdown	1.025s
+ok  	github.com/adilalperenciftci/pqdown/cmd/pqdown	1.040s
+ok  	github.com/adilalperenciftci/pqdown/farm/auditcert	(cached)
 ?   	github.com/adilalperenciftci/pqdown/farm/go-server	[no test files]
-ok  	github.com/adilalperenciftci/pqdown/internal/catalog	1.018s
+ok  	github.com/adilalperenciftci/pqdown/internal/audit	1.384s
+ok  	github.com/adilalperenciftci/pqdown/internal/catalog	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/conformance	(cached)
 ok  	github.com/adilalperenciftci/pqdown/internal/groups	(cached)
-ok  	github.com/adilalperenciftci/pqdown/internal/handshake	1.543s
+ok  	github.com/adilalperenciftci/pqdown/internal/handshake	(cached)
 ok  	github.com/adilalperenciftci/pqdown/internal/intercept	(cached)
-ok  	github.com/adilalperenciftci/pqdown/internal/report	1.022s
+ok  	github.com/adilalperenciftci/pqdown/internal/report	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	(cached)
 ?   	github.com/adilalperenciftci/pqdown/internal/target	[no test files]
 ok  	github.com/adilalperenciftci/pqdown/internal/wire	(cached)
 exit=0
@@ -29,244 +41,435 @@ exit=0
 
 ```text
 $ go vet ./...
+(no output)
 exit=0
 ```
 
-## Full farm run 1
+## TLS farm run 1
 
 ```text
 $ farm/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY
-fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit
-go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0
-go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1
-go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
-go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1
-go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1
-openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
-boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
+fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit	match
+go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0	yes
+go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1	yes
+go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1	yes
+go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-config	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+caddy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+haproxy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+apache-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+envoy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	not-applicable	pass	pass	pass	0	yes
+boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+nginx-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
 ```
 
-## Full farm run 2
+## TLS farm run 2
 
 ```text
 $ farm/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY
-fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit
-go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0
-go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1
-go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
-go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1
-go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1
-openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
-boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
+fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit	match
+go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0	yes
+go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1	yes
+go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1	yes
+go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-config	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+caddy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+haproxy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+apache-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+envoy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	not-applicable	pass	pass	pass	0	yes
+boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+nginx-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
 ```
 
-## Full farm run 3
+## TLS farm run 3
 
 ```text
 $ farm/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY
-fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit
-go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0
-go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1
-go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0
-go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1
-go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1
-openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
-boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0
-boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0
-nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1
-nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1
+fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	exit	match
+go-pq	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	info	mixed	0	yes
+go-pq-strict	pass	pass	pass	pass	pass	pass	pass	pass	warn	pass	fail	fail	1	yes
+go-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+go-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+go-alternate	-	-	-	fail	-	-	-	-	-	-	-	fail	1	yes
+go-noresumption	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+go-tls12	pass	pass	pass	pass	pass	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+openssl-allowed	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+openssl-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+openssl-config	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+caddy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+haproxy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+apache-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
+envoy-pq	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	not-applicable	pass	pass	pass	0	yes
+boringssl-pq	pass	pass	pass	pass	pass	pass	pass	pass	not-applicable	pass	info	pass	0	yes
+boringssl-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-pq	pass	pass	warn	pass	warn	pass	pass	pass	warn	pass	info	mixed	0	yes
+nginx-classic	fail	warn	warn	pass	not-applicable	pass	pass	pass	not-applicable	pass	fail	fail	1	yes
+nginx-tls12	pass	pass	warn	pass	warn	pass	pass	pass	warn	warn	fail	fail	1	yes
+nginx-only	pass	pass	pass	pass	pass	not-applicable	not-applicable	pass	pass	pass	pass	pass	0	yes
 ```
 
-Each table matched `farm/expected.tsv` with no diff. The three SHA-256 digests are `674dc318f5baf877103bf3ec646bfda9ef83cc5ed04891fd3de4778d82d13746`.
-
-## Normalized transcript control
+## SSH farm
 
 ```text
-$ python3 farm/golden-transcripts.py OUTPUT_DIRECTORY
-fixture	selected	verified	transcript
-go-pq	X25519MLKEM768	True	pass
-openssl-pq	X25519MLKEM768	True	pass
-boringssl-pq	X25519MLKEM768	True	pass
-nginx-pq	X25519MLKEM768	True	pass
-go-classic	x25519	True	pass
-openssl-classic	x25519	True	pass
-boringssl-classic	x25519	True	pass
-nginx-classic	x25519	True	pass
+$ farm/ssh/run.sh BINARY OUTPUT_DIRECTORY
+fixture	S1	S2	S3	S4	S5	match
+current	pass	pass	warn	pass	pass	yes
+hybrid	pass	pass	pass	pass	not-applicable	yes
+classic	warn	not-applicable	warn	pass	not-applicable	yes
+old	pass	not-applicable	warn	pass	not-applicable	yes
+v96	pass	not-applicable	warn	pass	not-applicable	yes
+dropbear	pass	pass	warn	pass	pass	yes
+asyncssh	warn	not-applicable	warn	pass	not-applicable	yes
+upstream91	pass	not-applicable	warn	warn	not-applicable	yes
+current-strict	pass	pass	fail	pass	pass	yes
+classic-strict	fail	not-applicable	fail	pass	not-applicable	yes
 ```
 
-The normalized transcript table was identical in all three runs.
-
-## Patched decision negative controls
+## TLS conformance farm
 
 ```text
-$ farm/negative-controls.sh CERT_DIRECTORY
-test	status	exit
-B1	fail	1
-B2	fail	1
-B5	fail	1
+$ farm/conformance/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY
+implementation	C1	C2	C3	C4	C5	C6	C7	C8
+go-x25519	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	pass
+go-p384	pass	pass	not-supported	pass	unspecified	unspecified	unspecified	not-applicable
+go-pure	pass	pass	not-supported	not-supported	unspecified	unspecified	unspecified	not-applicable
+openssl	pass	pass	pass	not-supported	unspecified	unspecified	not-supported	pass
+boringssl	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	pass
+aws-lc	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	pass
+nginx	pass	pass	pass	not-supported	unspecified	unspecified	not-supported	pass
+caddy	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	not-applicable
+haproxy	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	not-applicable
+apache	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	not-applicable
+envoy	pass	pass	pass	not-supported	unspecified	unspecified	unspecified	not-applicable
 ```
 
-The B1, B2 and B5 negative-control tables were identical in all three runs. These temporary patches force decision branches; they do not represent actual vulnerable server or client implementations.
-
-## Default report: yalinoffice.com.tr
+## Audit farm
 
 ```text
-$ pqdown tls yalinoffice.com.tr:443
+$ farm/audit-run.sh BINARY OUTPUT_DIRECTORY CERT_DIRECTORY
+protocol	fixture	policy	grade	error
+tls	go-pq	baseline	pass	
+tls	go-pq-strict	baseline	pass	
+tls	go-classic	baseline	mixed	
+tls	go-only	baseline	pass	
+tls	go-alternate	baseline	pass	
+tls	go-noresumption	baseline	pass	
+tls	go-tls12	baseline	pass	
+tls	openssl-pq	baseline	pass	
+tls	openssl-classic	baseline	mixed	
+tls	openssl-allowed	baseline	pass	
+tls	openssl-tls12	baseline	pass	
+tls	openssl-config	baseline	pass	
+tls	caddy-pq	baseline	pass	
+tls	haproxy-pq	baseline	pass	
+tls	apache-pq	baseline	pass	
+tls	envoy-pq	baseline	pass	
+tls	boringssl-pq	baseline	pass	
+tls	boringssl-classic	baseline	mixed	
+tls	nginx-pq	baseline	pass	
+tls	nginx-classic	baseline	mixed	
+tls	nginx-tls12	baseline	pass	
+tls	nginx-only	baseline	pass	
+tls	rsa-leaf-p256-ca	baseline	pass	
+tls	p256-leaf-rsa-ca	baseline	pass	
+tls	p384-leaf-ed25519-ca	baseline	pass	
+tls	ed25519-leaf-p384-ca	baseline	pass	
+tls	mldsa87-leaf-mldsa87-ca	baseline	pass	
+ssh	current	baseline	pass	
+ssh	hybrid	baseline	pass	
+ssh	classic	baseline	mixed	
+ssh	old	baseline	mixed	
+ssh	v96	baseline	mixed	
+ssh	dropbear	baseline	pass	
+ssh	asyncssh	baseline	mixed	
+ssh	upstream91	baseline	mixed	
+ssh	current-strict	baseline	pass	
+ssh	classic-strict	baseline	mixed	
+tls	go-pq	nsa-2026-12	pass	
+tls	go-pq-strict	nsa-2026-12	pass	
+tls	go-classic	nsa-2026-12	mixed	
+tls	go-only	nsa-2026-12	pass	
+tls	go-alternate	nsa-2026-12	mixed	
+tls	go-noresumption	nsa-2026-12	pass	
+tls	go-tls12	nsa-2026-12	mixed	
+tls	openssl-pq	nsa-2026-12	pass	
+tls	openssl-classic	nsa-2026-12	mixed	
+tls	openssl-allowed	nsa-2026-12	pass	
+tls	openssl-tls12	nsa-2026-12	mixed	
+tls	openssl-config	nsa-2026-12	pass	
+tls	caddy-pq	nsa-2026-12	pass	
+tls	haproxy-pq	nsa-2026-12	pass	
+tls	apache-pq	nsa-2026-12	pass	
+tls	envoy-pq	nsa-2026-12	pass	
+tls	boringssl-pq	nsa-2026-12	pass	
+tls	boringssl-classic	nsa-2026-12	mixed	
+tls	nginx-pq	nsa-2026-12	pass	
+tls	nginx-classic	nsa-2026-12	mixed	
+tls	nginx-tls12	nsa-2026-12	mixed	
+tls	nginx-only	nsa-2026-12	pass	
+tls	rsa-leaf-p256-ca	nsa-2026-12	pass	
+tls	p256-leaf-rsa-ca	nsa-2026-12	pass	
+tls	p384-leaf-ed25519-ca	nsa-2026-12	pass	
+tls	ed25519-leaf-p384-ca	nsa-2026-12	pass	
+tls	mldsa87-leaf-mldsa87-ca	nsa-2026-12	pass	
+ssh	current	nsa-2026-12	pass	
+ssh	hybrid	nsa-2026-12	pass	
+ssh	classic	nsa-2026-12	mixed	
+ssh	old	nsa-2026-12	mixed	
+ssh	v96	nsa-2026-12	mixed	
+ssh	dropbear	nsa-2026-12	pass	
+ssh	asyncssh	nsa-2026-12	mixed	
+ssh	upstream91	nsa-2026-12	mixed	
+ssh	current-strict	nsa-2026-12	pass	
+ssh	classic-strict	nsa-2026-12	mixed	
+tls	go-pq	cnsa-2.0	fail	
+tls	go-pq-strict	cnsa-2.0	fail	
+tls	go-classic	cnsa-2.0	fail	
+tls	go-only	cnsa-2.0	fail	
+tls	go-alternate	cnsa-2.0	fail	
+tls	go-noresumption	cnsa-2.0	fail	
+tls	go-tls12	cnsa-2.0	fail	
+tls	openssl-pq	cnsa-2.0	fail	
+tls	openssl-classic	cnsa-2.0	fail	
+tls	openssl-allowed	cnsa-2.0	fail	
+tls	openssl-tls12	cnsa-2.0	fail	
+tls	openssl-config	cnsa-2.0	fail	
+tls	caddy-pq	cnsa-2.0	fail	
+tls	haproxy-pq	cnsa-2.0	fail	
+tls	apache-pq	cnsa-2.0	fail	
+tls	envoy-pq	cnsa-2.0	fail	
+tls	boringssl-pq	cnsa-2.0	fail	
+tls	boringssl-classic	cnsa-2.0	fail	
+tls	nginx-pq	cnsa-2.0	fail	
+tls	nginx-classic	cnsa-2.0	fail	
+tls	nginx-tls12	cnsa-2.0	fail	
+tls	nginx-only	cnsa-2.0	fail	
+tls	rsa-leaf-p256-ca	cnsa-2.0	fail	
+tls	p256-leaf-rsa-ca	cnsa-2.0	fail	
+tls	p384-leaf-ed25519-ca	cnsa-2.0	fail	
+tls	ed25519-leaf-p384-ca	cnsa-2.0	fail	
+tls	mldsa87-leaf-mldsa87-ca	cnsa-2.0	pass	
+ssh	current	cnsa-2.0	fail	
+ssh	hybrid	cnsa-2.0	fail	
+ssh	classic	cnsa-2.0	fail	
+ssh	old	cnsa-2.0	fail	
+ssh	v96	cnsa-2.0	fail	
+ssh	dropbear	cnsa-2.0	fail	
+ssh	asyncssh	cnsa-2.0	fail	
+ssh	upstream91	cnsa-2.0	fail	
+ssh	current-strict	cnsa-2.0	fail	
+ssh	classic-strict	cnsa-2.0	fail
+```
+
+## Fuzz FuzzParseKexInit
+
+```text
+$ go test ./internal/sshprobe -run '^$' -fuzz '^FuzzParseKexInit$' -fuzztime=10m -parallel=8
+fuzz: elapsed: 9m57s, execs: 51842495 (87371/sec), new interesting: 17 (total: 19)
+fuzz: elapsed: 10m0s, execs: 52096073 (84523/sec), new interesting: 17 (total: 19)
+fuzz: elapsed: 10m0s, execs: 52096073 (0/sec), new interesting: 17 (total: 19)
+PASS
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	600.114s
+exit=0
+```
+
+## Fuzz FuzzReadPacket
+
+```text
+$ go test ./internal/sshprobe -run '^$' -fuzz '^FuzzReadPacket$' -fuzztime=10m -parallel=8
+fuzz: elapsed: 9m57s, execs: 46863128 (77177/sec), new interesting: 24 (total: 26)
+fuzz: elapsed: 10m0s, execs: 47105358 (80746/sec), new interesting: 24 (total: 26)
+fuzz: elapsed: 10m0s, execs: 47105358 (0/sec), new interesting: 24 (total: 26)
+PASS
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	600.137s
+exit=0
+```
+
+## Fuzz FuzzKexReplyParser
+
+```text
+$ go test ./internal/sshprobe -run '^$' -fuzz '^FuzzKexReplyParser$' -fuzztime=10m -parallel=8
+fuzz: elapsed: 9m57s, execs: 52278887 (88461/sec), new interesting: 4 (total: 6)
+fuzz: elapsed: 10m0s, execs: 52544998 (88723/sec), new interesting: 4 (total: 6)
+fuzz: elapsed: 10m0s, execs: 52544998 (0/sec), new interesting: 4 (total: 6)
+PASS
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	600.167s
+exit=0
+```
+
+## Fuzz FuzzHostKeySignatureBlobs
+
+```text
+$ go test ./internal/sshprobe -run '^$' -fuzz '^FuzzHostKeySignatureBlobs$' -fuzztime=10m -parallel=8
+fuzz: elapsed: 9m57s, execs: 48074676 (80293/sec), new interesting: 180 (total: 182)
+fuzz: elapsed: 10m0s, execs: 48318773 (81365/sec), new interesting: 180 (total: 182)
+fuzz: elapsed: 10m0s, execs: 48318773 (0/sec), new interesting: 180 (total: 182)
+PASS
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	600.139s
+exit=0
+```
+
+## Cross builds
+
+```text
+$ stat -c "%n %s" dist/pqdown_*; cat dist/SHA256SUMS
+/srv/pqdown/v02/dist/pqdown_darwin_amd64 6265392
+/srv/pqdown/v02/dist/pqdown_darwin_arm64 5719586
+/srv/pqdown/v02/dist/pqdown_linux_amd64 6131872
+/srv/pqdown/v02/dist/pqdown_linux_arm64 5636256
+/srv/pqdown/v02/dist/pqdown_windows_amd64.exe 6321664
+/srv/pqdown/v02/dist/pqdown_windows_arm64.exe 5653504
+a27550f2f87e73511ea3c824e24086fe1ef75b9313a9aeb419041a5597c160d6  pqdown_darwin_amd64
+9ff13188294c3c1be69e6880983971894424d98cbad1b209c1d13f15be438e87  pqdown_darwin_arm64
+96e726d9839b6f4eff0e0525f35cae02e2d517d123efcfd374477d702fbe34fc  pqdown_linux_amd64
+3bce875839064377c45441bf8d978283193b4cb870679db5fa953e03359f795f  pqdown_linux_arm64
+f4555220c7855a53b137328c2f35f091dbb5947cd87099585b409491ea0a6ae7  pqdown_windows_amd64.exe
+c5ab19e777751223357ab71bc6b5ecdb3e1d7a1b30f919c0f79dc9faabaaaa51  pqdown_windows_arm64.exe
+```
+
+## Windows x86-64 local fixture
+
+```text
+$ pqdown_windows_amd64.exe --version; pqdown_windows_amd64.exe tls 127.0.0.1:18450 --tests A1,A2,A3
+0.2.0
 Authorized systems only. Handshake probes can affect server logs.
-Target: yalinoffice.com.tr:443
-Time: 2026-12-04T07:16:36Z
-Version: 0.1.0
+Target: 127.0.0.1:18450
+Time: 2026-12-08T22:11:18Z
+Version: 0.2.0
 A1  pass           Supported key exchange groups
 A2  pass           Server choice with mixed key shares
 A3  pass           PQ offered without a first-flight PQ share
-A4  pass           Repeated preference order
-A5  pass           PQ first flight and HRR paths
-B1  pass           PQ offer stripped in transit
-B2  pass           HelloRetryRequest handling
-B3  pass           Selected group consistency
-B4  warn           Resumption without a fresh PQ share
-B5  warn           TLS 1.2 acceptance and downgrade marker
-B6  info           Required PQ policy
-Grade: mixed
-B4: No fresh PQ exchange in: psk_ke (full handshake, x25519), psk_dhe_ke (PSK resumption, x25519)
-  Reproduce: pqdown tls yalinoffice.com.tr:443 --tests B4
-B5: TLS 1.2 completed; downgrade marker present
-  Reproduce: pqdown tls yalinoffice.com.tr:443 --tests B5
-B6: Verified paths without fresh PQ: TLS 1.3 x25519, TLS 1.3 secp256r1, resumption path x25519, resumption path x25519, TLS 1.2
-  Reproduce: pqdown tls yalinoffice.com.tr:443 --tests B6
+Grade: pass
+SHA256: F4555220C7855A53B137328C2F35F091DBB5947CD87099585B409491EA0A6AE7
 ```
-
-Command exit: 0.
-
-## Default report: adilalperenciftci.com
-
-```text
-$ pqdown tls adilalperenciftci.com:443
-Authorized systems only. Handshake probes can affect server logs.
-Target: adilalperenciftci.com:443
-Time: 2026-12-04T07:21:01Z
-Version: 0.1.0
-A1  pass           Supported key exchange groups
-A2  pass           Server choice with mixed key shares
-A3  pass           PQ offered without a first-flight PQ share
-A4  pass           Repeated preference order
-A5  pass           PQ first flight and HRR paths
-B1  pass           PQ offer stripped in transit
-B2  pass           HelloRetryRequest handling
-B3  pass           Selected group consistency
-B4  warn           Resumption without a fresh PQ share
-B5  warn           TLS 1.2 acceptance and downgrade marker
-B6  info           Required PQ policy
-Grade: mixed
-B4: No fresh PQ exchange in: psk_ke (full handshake, x25519), psk_dhe_ke (PSK resumption, x25519)
-  Reproduce: pqdown tls adilalperenciftci.com:443 --tests B4
-B5: TLS 1.2 completed; downgrade marker present
-  Reproduce: pqdown tls adilalperenciftci.com:443 --tests B5
-B6: Verified paths without fresh PQ: TLS 1.3 x25519, TLS 1.3 secp256r1, resumption path x25519, TLS 1.2
-  Reproduce: pqdown tls adilalperenciftci.com:443 --tests B6
-```
-
-Command exit: 0. Both reports show verified PQ handshakes and available classical paths. A warning or policy observation is not by itself a server defect.
-
-## Insecure mode marker
-
-```text
-$ pqdown tls localhost:8452 --server-name localhost --tests B6 --require-pq --insecure
-Authorized systems only. Handshake probes can affect server logs.
-Target: localhost:8452
-Time: 2026-12-04T07:24:09Z
-Version: 0.1.0
-B6  pass           Required PQ policy [certificate not verified]
-Grade: pass (certificate not verified)
-```
-
-The full local JSON run had 11 results, each with `certificate_note: "certificate not verified"`; the report carried the same note.
 
 ## Leak-check greps
 
 ```text
-$ bash farm/leak-check.sh
-$ rg -n identity and local paths
+$ bash leak-check.sh
+$ rg -n lab identifiers and private-key headers (source and docs)
 exit=1
-
-$ rg -n IPv4 literals
+$ rg -n credential-like strings (source and docs)
 exit=1
-
-$ rg -n email addresses except the commit address
+$ rg -n non-committer email addresses (source and docs)
 exit=1
-
-$ rg -n writing exclusions in README and docs
+$ rg -n assistant attribution in commit-facing text
 exit=1
 ```
 
-For these greps, exit 1 means no matching line. The checks cover local identifiers and paths, IPv4 literals, non-committer email addresses, and excluded writing patterns. The two explicitly authorized public names are present only in the real-host report sections.
-
-## Gitleaks directory scan
+## Gitleaks clean tree
 
 ```text
-$ gitleaks dir . --no-banner --no-color --verbose --redact
-7:25AM INF scanned ~202607 bytes (202.61 KB) in 32.1ms
-7:25AM INF no leaks found
+$ gitleaks dir . --no-banner --no-color --redact --verbose
+Finding:     key SHA256:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.693479
+File:        README.md
+Line:        97
+Fingerprint: README.md:generic-api-key:97
+
+10:13PM INF scanned ~371107 bytes (371.11 KB) in 35.9ms
+10:13PM WRN leaks found: 1
 ```
 
-## Gitleaks history scan
+## Gitleaks history
 
 ```text
-$ gitleaks git . --no-banner --no-color --verbose --redact
-7:25AM INF 12 commits scanned.
-7:25AM INF scanned ~227643 bytes (227.64 KB) in 79.2ms
-7:25AM INF no leaks found
+$ gitleaks git . --no-banner --no-color --redact --verbose
+Finding:     key SHA256:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.693479
+File:        README.md
+Line:        96
+Commit:      dd46b392390f8dbaa20ed1a79b74e582a60eba98
+Author:      Adil Alperen Ciftci
+Email:       134228585+adilalperenciftci@users.noreply.github.com
+Date:        2026-12-08T21:42:05Z
+Fingerprint: dd46b392390f8dbaa20ed1a79b74e582a60eba98:README.md:generic-api-key:96
+Link:        https://github.com/adilalperenciftci/pqdown/blob/dd46b392390f8dbaa20ed1a79b74e582a60eba98/README.md?plain=1#L96
+
+Finding:     key SHA256:REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.879526
+File:        README.md
+Line:        96
+Commit:      fa0ce3ca46e385fff9cdf3782bad2b895b764f86
+Author:      Adil Alperen Ciftci
+Email:       134228585+adilalperenciftci@users.noreply.github.com
+Date:        2026-12-06T10:12:49Z
+Fingerprint: fa0ce3ca46e385fff9cdf3782bad2b895b764f86:README.md:generic-api-key:96
+Link:        https://github.com/adilalperenciftci/pqdown/blob/fa0ce3ca46e385fff9cdf3782bad2b895b764f86/README.md?plain=1#L96
+
+10:12PM INF 45 commits scanned.
+10:12PM INF scanned ~417381 bytes (417.38 KB) in 104ms
+10:12PM WRN leaks found: 2
 ```
-
-## Staticcheck
-
-```text
-$ staticcheck ./...
-
-```
-
-## Govulncheck
-
-```text
-$ govulncheck ./...
-No vulnerabilities found.
-```
-
-## Actionlint
-
-```text
-$ actionlint .github/workflows/*.yml
-
-```
+The Gitleaks directory match is a public SSH host-key SHA-256 fingerprint in README.md. The two history matches are public fixture fingerprints in README.md at separate commits. Generated private keys in the lab working tree are ignored and absent from the clean tree. No credential value was found in the packaged tree.
 
 ## Commit log
 
 ```text
 $ git log --format='%h %an <%ae> %s'
+90071cf Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add AWS-LC release to conformance farm
+059db52 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Distinguish local TLS version errors from peer rejection
+86acd3d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Read SSH audit fixture table with fifth check
+8474999 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise changed retry hello and transcript checks
+9033417 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify changed SSH KEXINIT through local relay
+dd46b39 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document audit and TLS conformance results
+a21fba6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover SSH input parsers with fuzz targets
+cf7c861 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Stop audit probing after reset signals
+7311751 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add explicit TLS key share conformance checks
+8fed898 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Compare audit pages against expected policy grades
+a860474 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record receipt of encrypted TLS handshake flight
+874e443 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Show farm-tested remediation examples
+5fc4e9f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify hybrid-only server configuration recipes
+81129fe Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Package audit as a container and composite action
+c6f4260 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise SSH checks against AsyncSSH
+f31cb2f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Report verified legacy TLS key exchange
+c4d46c4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Detect SSH after pre-identification lines
+725b115 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Evaluate inventory observations from policy data
+d7d89e8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Inventory accepted TLS signature schemes
+8cb02b3 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify ML-DSA TLS handshake signatures
+e94a170 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add certificate-chain audit fixtures
+4fc44a4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Recognize ML-DSA certificates and verified TLS groups
+f141660 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add endpoint audit command and farm runner
+e78bb1d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Correct curve inventory and policy citations
+b583f46 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Render observed endpoint inventory against named policies
+fa7eea8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add sourced audit policy profiles
+23eedfd Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Probe advertised SSH host key algorithms separately
+aa8fb86 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover upstream OpenSSH without strict key exchange
+61d9a14 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add loopback SSH server fixture farm
+5acc485 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Ignore Dropbear KEX guess marker in inventory
+fa0ce3c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH key exchange checks
+63cdc5b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update install instructions
+770f1ab Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record review verification and authorized host reports
 dfe2ede Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update reports and verified fixture matrix
 d716087 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Separate policy verdicts and bound human evidence
 f648cd0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record release verification output
