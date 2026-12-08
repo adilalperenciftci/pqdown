@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"crypto/x509"
 	"encoding/json"
 	"errors"
@@ -198,24 +199,32 @@ func auditDetect(address string, timeout time.Duration) (string, error) {
 		deadline = 350 * time.Millisecond
 	}
 	conn.SetReadDeadline(time.Now().Add(deadline))
-	var buf [256]byte
-	n, err := conn.Read(buf[:])
-	if n > 0 && strings.Contains(string(buf[:n]), "SSH-") {
-		return "ssh", nil
+	reader := bufio.NewReaderSize(conn, 256)
+	for i := 0; i < 50; i++ {
+		line, err := reader.ReadSlice('\n')
+		if len(line) > 0 && strings.HasPrefix(string(line), "SSH-") && err == nil {
+			return "ssh", nil
+		}
+		if ne, ok := err.(net.Error); ok && ne.Timeout() {
+			if i == 0 && len(line) == 0 {
+				return "tls", nil
+			}
+			return "", fmt.Errorf("incomplete SSH identification from %s", address)
+		}
+		if err == bufio.ErrInvalidUnreadByte || err == bufio.ErrInvalidUnreadRune {
+			return "", err
+		}
+		if err == bufio.ErrBufferFull {
+			return "", fmt.Errorf("oversized identification line from %s", address)
+		}
+		if err == io.EOF {
+			return "", fmt.Errorf("connection closed before protocol detection")
+		}
+		if err != nil {
+			return "", err
+		}
 	}
-	if n > 0 {
-		return "", fmt.Errorf("unrecognized pre-handshake data from %s", address)
-	}
-	if ne, ok := err.(net.Error); ok && ne.Timeout() {
-		return "tls", nil
-	}
-	if err == io.EOF {
-		return "", fmt.Errorf("connection closed before protocol detection")
-	}
-	if err != nil {
-		return "", err
-	}
-	return "tls", nil
+	return "", fmt.Errorf("too many SSH pre-identification lines from %s", address)
 }
 
 func auditUsage(w io.Writer) {
