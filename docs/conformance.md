@@ -62,8 +62,8 @@ The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one i
 | Dropbear 2025.89 | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | Dropbear 2026.94, release and main | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
 | libssh 0.12.2 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
-| libssh 0.12.2 with OpenSSL 3.6.5, P-384 hybrid | pass | pass | not-supported | pass | not-applicable | not-applicable | not-applicable | not-tested |
+| libssh 0.12.2 with OpenSSL 3.6.5, P-384 hybrid | pass | pass | not-supported | pass | not-applicable | not-applicable | not-applicable | pass |
 | wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 
-The P-384 libssh fixture used the same 0.12.2 source as the earlier X25519 row. A separate CMake Release build linked to OpenSSL 3.6.5 at `c8bd5a57` with `WITH_SERVER=ON`, `WITH_EXAMPLES=ON` and `HAVE_MLKEM1024=1`. A valid P-384 hybrid exchange and its host-key signature verified before the C1, C2 and C4 variants ran. The original system-OpenSSL build had `HAVE_MLKEM1024` undefined.
+The P-384 libssh fixture used the same 0.12.2 source as the earlier X25519 row. A separate CMake Release build linked to OpenSSL 3.6.5 at `c8bd5a57` with `WITH_SERVER=ON`, `WITH_EXAMPLES=ON` and `HAVE_MLKEM1024=1`. A valid P-384 hybrid exchange and its host-key signature verified before the C1, C2 and C4 variants ran. S5 passed on this same build using the existing X25519 hybrid and classical fallback; it does not test a P-384-specific KEXINIT change. The original system-OpenSSL build had `HAVE_MLKEM1024` undefined.
