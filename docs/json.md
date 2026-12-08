@@ -6,4 +6,6 @@ The attempt fields `shares`, `used_hrr`, `resumed`, and `ticket_captured` descri
 
 Audit JSON is a separate one-page document with `schema_version: "1"`, `inventory`, `findings`, and `remediation`. With `--targets`, the top level is an array of pages. SARIF 2.1.0 is available with `--sarif`.
 
-Conformance JSON is a separate document with `schema_version: "1"` and a `results` array. Each row names its check, group, variant, status, source URL, reason, sent ClientHello hex, received ServerHello hex when present, and whether an encrypted flight was observed. These probes are opt-in.
+TLS conformance JSON is a separate document with `schema_version: "1"` and a `results` array. Each row names its check, group, variant, status, source URL, reason, sent ClientHello hex, received ServerHello hex when present, and whether an encrypted flight was observed. These probes are opt-in.
+
+For `conformance ssh`, each result has `id`, `group`, `variant`, `status`, `reason`, and the baseline `host_key` fingerprint when the valid exchange completed. `sent_kex_init_hex` contains the full SSH key exchange init message sent after KEXINIT, and `received_reply_hex` is present only if the server sent a message. The top-level document carries the authorization notice. No TLS-specific fields are emitted in this SSH conformance document.
