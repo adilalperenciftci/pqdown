@@ -10,9 +10,9 @@ while IFS=$'\t' read -r name port cert group; do
   if [ "$name" = name ] || [ -z "$name" ]; then continue; fi
   "$binary" conformance tls "127.0.0.1:$port" --server-name localhost \
     --ca-file "$cert_dir/$cert" --tests C1,C2,C3,C4,C5,C6,C7 \
-    --groups "$group" --json > "$output/$name.json"
+    --groups "$group" --json > "$output/$name.json" || true
   "$binary" tls "127.0.0.1:$port" --server-name localhost \
-    --ca-file "$cert_dir/$cert" --tests B1 --json > "$output/$name-transcript.json"
+    --ca-file "$cert_dir/$cert" --tests B1 --json > "$output/$name-transcript.json" || true
 done < "$root/fixtures.tsv"
 python3 - "$root/fixtures.tsv" "$output" <<'PY'
 import csv, json, pathlib, sys

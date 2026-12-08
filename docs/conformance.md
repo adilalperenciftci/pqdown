@@ -32,10 +32,11 @@ The group layouts are X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLK
 | Go crypto/tls 1.27.4, MLKEM1024 | pass | pass | not-supported | not-supported | unspecified | unspecified | unspecified | not-applicable |
 | OpenSSL 3.6.5 | pass | pass | pass | not-supported | unspecified | unspecified | not-supported | pass |
 | BoringSSL 1008a51 | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | pass |
+| AWS-LC 5.16.0 | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | pass |
 | nginx 1.30.8 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | not-supported | pass |
 | Caddy 2.11.9 with Go TLS | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 | HAProxy 3.3.19 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 | Apache 2.4.66 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 | Envoy 1.37.0 with BoringSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 
-The last five rows test application packaging and configuration of the same TLS engines, so they are not five independent cryptographic implementations. C8 is executed by the farm through the existing B1 check rather than duplicated in the `conformance` command. SSH uses S5 for the corresponding KEXINIT transcript check.
+The last five rows test application packaging and configuration of the same TLS engines, so they are not five independent cryptographic implementations. AWS-LC was built from tag `v5.16.0` at `aadfbaa4c5d9ca44715cba9848157354c56c21bb` with CMake `-DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DDISABLE_GO=ON`; the fixture runs `bssl server` with `-curves X25519MLKEM768:X25519 -min-version tls1.3 -max-version tls1.3 -loop`. C8 is executed by the farm through the existing B1 check rather than duplicated in the `conformance` command. SSH uses S5 for the corresponding KEXINIT transcript check.

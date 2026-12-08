@@ -4,6 +4,7 @@ go-p384	8485	go-p384.pem	SecP384r1MLKEM1024
 go-pure	8486	go-pure.pem	MLKEM1024
 openssl	8448	cert.pem	X25519MLKEM768
 boringssl	8449	cert.pem	X25519MLKEM768
+aws-lc	8487	cert.pem	X25519MLKEM768
 nginx	8446	cert.pem	X25519MLKEM768
 caddy	8479	cert.pem	X25519MLKEM768
 haproxy	8480	cert.pem	X25519MLKEM768
