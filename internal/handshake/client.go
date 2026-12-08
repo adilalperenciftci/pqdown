@@ -42,13 +42,14 @@ type Event struct {
 	Redacted  bool
 }
 type Result struct {
-	Group       uint16
-	CipherSuite uint16
-	Verified    bool
-	UsedHRR     bool
-	Resumed     bool
-	Ticket      *Session
-	Events      []Event
+	Group                   uint16
+	CipherSuite             uint16
+	Verified                bool
+	EncryptedFlightObserved bool
+	UsedHRR                 bool
+	Resumed                 bool
+	Ticket                  *Session
+	Events                  []Event
 }
 type AlertError struct{ Level, Description byte }
 
@@ -80,12 +81,13 @@ type HRRError struct{ Kind string }
 func (e HRRError) Error() string { return "HelloRetryRequest: " + e.Kind }
 
 type client struct {
-	conn        net.Conn
-	buf         []byte
-	readCipher  *trafficCipher
-	writeCipher *trafficCipher
-	events      []Event
-	redactPSK   bool
+	conn                    net.Conn
+	buf                     []byte
+	encryptedFlightObserved bool
+	readCipher              *trafficCipher
+	writeCipher             *trafficCipher
+	events                  []Event
+	redactPSK               bool
 }
 
 func Dial(addr string, cfg Config) (Result, error) {
@@ -128,6 +130,7 @@ func Dial(addr string, cfg Config) (Result, error) {
 	c := &client{conn: conn, redactPSK: cfg.Session != nil}
 	result, err := c.run(cfg)
 	result.Events = c.events
+	result.EncryptedFlightObserved = c.encryptedFlightObserved
 	return result, err
 }
 
@@ -617,6 +620,7 @@ func (c *client) nextHandshake() (byte, []byte, []byte, error) {
 			if rec.Type != 23 {
 				return 0, nil, nil, fmt.Errorf("expected encrypted record; got %d", rec.Type)
 			}
+			c.encryptedFlightObserved = true
 			innerType, plain, e := c.readCipher.open(rec.Payload)
 			if e != nil {
 				return 0, nil, nil, AuthenticationError{Stage: "record", Cause: e}

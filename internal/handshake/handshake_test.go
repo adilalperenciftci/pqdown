@@ -75,7 +75,7 @@ func TestVerifiedHandshakeWithGoServer(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !result.Verified || result.Group != tc.group || result.UsedHRR != tc.wantHRR {
+			if !result.Verified || !result.EncryptedFlightObserved || result.Group != tc.group || result.UsedHRR != tc.wantHRR {
 				t.Fatalf("unexpected result: %+v", result)
 			}
 			if err := <-serverErr; err != nil {
