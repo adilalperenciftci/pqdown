@@ -58,6 +58,7 @@ func casesFor(group uint16) []testCase {
 		{"C2", "long", "long", "If ek is not an array of bytes of length 384k + 32, then input checking failed.", "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=41"},
 		{"C5", "share-not-listed", nil, "Servers MAY check for violations of these rules and abort the handshake with an illegal_parameter alert if one is violated.", "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8"},
 		{"C6", "duplicate-share", nil, "Servers MAY check for violations of these rules and abort the handshake with an illegal_parameter alert if one is violated.", "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8"},
+		{"C7", "retry-random-changed", nil, "In that case, the client MUST send the same ClientHello without modification, except as follows:", "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.1.2"},
 	}
 	if group == groups.X25519MLKEM768 {
 		c = append(c, testCase{"C3", "zero", "zero", "Implementations MUST check whether the computed Diffie-Hellman shared secret is the all-zero value and abort if so.", "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.8.2"})
@@ -109,16 +110,40 @@ func RunTLS(cfg Config) []Result {
 			}
 			probe := base
 			current := c
-			probe.EditHello = func(h *wire.ClientHello) error {
-				if current.id == "C5" || current.id == "C6" {
-					return mutateOfferRule(h, group, current.id)
+			if c.id == "C7" {
+				probe.Groups = []uint16{group, groups.X25519}
+				probe.Shares = []uint16{groups.X25519}
+				retryBase, retryErr := handshake.Dial(cfg.Address, probe)
+				if retryErr != nil || !retryBase.Verified || !retryBase.UsedHRR {
+					out = append(out, Result{ID: c.id, Group: groups.Name(group), Variant: c.variant, Status: "not-supported", Rule: c.rule, SourceURL: c.source, Reason: fmt.Sprintf("valid HelloRetryRequest baseline unavailable: %v", retryErr)})
+					continue
 				}
-				return mutateShare(h, group, current.id, current.value)
+				probe.EditRetryHello = func(h *wire.ClientHello) error { h.Random[0] ^= 1; return nil }
+			} else {
+				probe.EditHello = func(h *wire.ClientHello) error {
+					if current.id == "C5" || current.id == "C6" {
+						return mutateOfferRule(h, group, current.id)
+					}
+					return mutateShare(h, group, current.id, current.value)
+				}
 			}
 			got, err := handshake.Dial(cfg.Address, probe)
 			r := Result{ID: c.id, Group: groups.Name(group), Variant: c.variant, Status: classify(got, err), Rule: c.rule, SourceURL: c.source, EncryptedFlightObserved: got.EncryptedFlightObserved}
 			if c.id == "C5" || c.id == "C6" {
 				r.Status = "unspecified"
+			}
+			if c.id == "C7" {
+				sentHellos := 0
+				for _, ev := range got.Events {
+					if ev.Direction == "sent" && ev.Type == 1 {
+						sentHellos++
+					}
+				}
+				if sentHellos == 2 {
+					r.Status = "unspecified"
+				} else {
+					r.Status = "inconclusive"
+				}
 			}
 			if err != nil {
 				r.Reason = err.Error()

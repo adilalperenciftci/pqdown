@@ -17,7 +17,7 @@ import (
 
 func runConformance(args []string) int {
 	if len(args) < 2 || args[0] != "tls" {
-		fmt.Fprintln(os.Stderr, "usage: pqdown conformance tls host[:port] --tests C1,C2,C3,C4,C5,C6 [--groups names] [--ca-file FILE|--insecure] [--json]")
+		fmt.Fprintln(os.Stderr, "usage: pqdown conformance tls host[:port] --tests C1,C2,C3,C4,C5,C6,C7 [--groups names] [--ca-file FILE|--insecure] [--json]")
 		return 2
 	}
 	raw := args[1]
@@ -39,7 +39,7 @@ func runConformance(args []string) int {
 	}
 	selected := strings.Split(*tests, ",")
 	for _, id := range selected {
-		if id != "C1" && id != "C2" && id != "C3" && id != "C4" && id != "C5" && id != "C6" {
+		if id != "C1" && id != "C2" && id != "C3" && id != "C4" && id != "C5" && id != "C6" && id != "C7" {
 			fmt.Fprintf(os.Stderr, "conformance check %q is not implemented\n", id)
 			return 2
 		}

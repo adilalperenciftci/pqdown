@@ -16,6 +16,8 @@ The client first completes a valid, certificate-verified baseline for each confi
 | C4 | The P-256 or P-384 half is off curve or the point at infinity. RFC 8446 section 4.2.8.2 requires peers to validate each other's public point on the curve. | Early alert or close passes; an encrypted flight fails. |
 | C5 | The client sends a share absent from supported_groups. RFC 8446 section 4.2.8 says servers "MAY check for violations of these rules". | Rejection or continuation is recorded as `unspecified`. |
 | C6 | The client sends two shares for one group. The same RFC 8446 sentence applies. | Rejection or continuation is recorded as `unspecified`. |
+| C7 | After a valid HelloRetryRequest, the second ClientHello changes one random byte. RFC 8446 section 4.1.2: "the client MUST send the same ClientHello without modification, except as follows". | The server response is recorded as `unspecified`; the server-side rejection requirement is not explicit. `not-supported` means this fixture did not complete a valid HRR baseline. |
+| C8 | Run the existing TLS B1 edited ClientHello transcript check on the same fixture. RFC 8446 sections 4.4.1 and 4.4.4 require transcript-bound authentication. | Authenticated rejection passes; a server without a classical fallback returns `not-applicable`. |
 
 The group layouts are X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM768 and MLKEM1024. C3 applies to X25519 hybrids; C4 applies to NIST-curve hybrids. C2 changes the total key share length because each hybrid has one fixed-length ML-KEM key. It does not send an invalid ciphertext to the server.
 
@@ -23,17 +25,17 @@ The group layouts are X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLK
 
 `farm/conformance/start-extra.sh CERT_DIRECTORY` adds the Go P-384 and pure ML-KEM fixtures after `farm/start.sh`. `farm/conformance/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY` writes one JSON document per fixture and prints this table. All connections are loopback. `not-supported` in this table means the fixture's configured group does not expose the classical half required by that check; it does not describe all capabilities of the underlying library.
 
-| Fixture and version | C1 | C2 | C3 | C4 | C5 | C6 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Go crypto/tls 1.27.4, X25519MLKEM768 | pass | pass | pass | not-supported | unspecified | unspecified |
-| Go crypto/tls 1.27.4, SecP384r1MLKEM1024 | pass | pass | not-supported | pass | unspecified | unspecified |
-| Go crypto/tls 1.27.4, MLKEM1024 | pass | pass | not-supported | not-supported | unspecified | unspecified |
-| OpenSSL 3.6.5 | pass | pass | pass | not-supported | unspecified | unspecified |
-| BoringSSL 1008a51 | pass | pass | pass | not-supported | unspecified | unspecified |
-| nginx 1.30.8 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified |
-| Caddy 2.11.9 with Go TLS | pass | pass | pass | not-supported | unspecified | unspecified |
-| HAProxy 3.3.19 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified |
-| Apache 2.4.66 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified |
-| Envoy 1.37.0 with BoringSSL | pass | pass | pass | not-supported | unspecified | unspecified |
+| Fixture and version | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Go crypto/tls 1.27.4, X25519MLKEM768 | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | pass |
+| Go crypto/tls 1.27.4, SecP384r1MLKEM1024 | pass | pass | not-supported | pass | unspecified | unspecified | unspecified | not-applicable |
+| Go crypto/tls 1.27.4, MLKEM1024 | pass | pass | not-supported | not-supported | unspecified | unspecified | unspecified | not-applicable |
+| OpenSSL 3.6.5 | pass | pass | pass | not-supported | unspecified | unspecified | not-supported | pass |
+| BoringSSL 1008a51 | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | pass |
+| nginx 1.30.8 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | not-supported | pass |
+| Caddy 2.11.9 with Go TLS | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
+| HAProxy 3.3.19 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
+| Apache 2.4.66 with OpenSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
+| Envoy 1.37.0 with BoringSSL | pass | pass | pass | not-supported | unspecified | unspecified | unspecified | not-applicable |
 
-The last five rows test application packaging and configuration of the same TLS engines, so they are not five independent cryptographic implementations. C7, the changed second ClientHello after HelloRetryRequest, and cross-stack C8 transcript checks are not implemented in this command. TLS B1 already tests an edited ClientHello against its fixture farm.
+The last five rows test application packaging and configuration of the same TLS engines, so they are not five independent cryptographic implementations. C8 is executed by the farm through the existing B1 check rather than duplicated in the `conformance` command. SSH uses S5 for the corresponding KEXINIT transcript check.

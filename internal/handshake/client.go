@@ -31,6 +31,7 @@ type Config struct {
 	CaptureTicket                    bool
 	TicketWait                       time.Duration
 	EditHello                        func(*wire.ClientHello) error
+	EditRetryHello                   func(*wire.ClientHello) error
 	SkipCertificateChainVerification bool
 }
 
@@ -229,6 +230,11 @@ func (c *client) run(cfg Config) (Result, error) {
 		hello, err = buildHello(cfg, random, sid, shares, cookie)
 		if err != nil {
 			return out, err
+		}
+		if cfg.EditRetryHello != nil {
+			if err := cfg.EditRetryHello(&hello); err != nil {
+				return out, err
+			}
 		}
 		ch2, e := wire.MarshalClientHello(hello)
 		if e != nil {
