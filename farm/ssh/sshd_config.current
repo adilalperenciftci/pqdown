@@ -1,0 +1,12 @@
+Port 2222
+ListenAddress 0.0.0.0
+HostKey /etc/pqdown/host_ed25519
+HostKey /etc/pqdown/host_ecdsa
+HostKey /etc/pqdown/host_rsa
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+PermitRootLogin no
+UsePAM no
+LogLevel ERROR
+PidFile /run/sshd/pqdown.pid

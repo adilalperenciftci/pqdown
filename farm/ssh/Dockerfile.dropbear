@@ -1,0 +1,4 @@
+FROM ubuntu:26.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends dropbear-bin && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /etc/pqdown && dropbearkey -t ed25519 -f /etc/pqdown/host_ed25519 >/dev/null && dropbearkey -t ecdsa -f /etc/pqdown/host_ecdsa >/dev/null && dropbearkey -t rsa -s 3072 -f /etc/pqdown/host_rsa >/dev/null
+CMD ["/usr/sbin/dropbear", "-F", "-E", "-s", "-g", "-p", "2222", "-r", "/etc/pqdown/host_ed25519", "-r", "/etc/pqdown/host_ecdsa", "-r", "/etc/pqdown/host_rsa"]

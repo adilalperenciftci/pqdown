@@ -1,0 +1,9 @@
+fixture	port	mode	S1	S2	S3	S4
+current	2222	default	pass	pass	warn	pass
+hybrid	2223	default	pass	pass	pass	pass
+classic	2224	default	warn	not-applicable	warn	pass
+old	2225	default	pass	not-applicable	warn	pass
+v96	2226	default	pass	not-applicable	warn	pass
+dropbear	2227	default	pass	pass	warn	pass
+current-strict	2222	strict	pass	pass	fail	pass
+classic-strict	2224	strict	fail	not-applicable	fail	pass
