@@ -1,11 +1,43 @@
 package sshprobe
 
 import (
+	"bytes"
+	"crypto/ecdh"
+	"crypto/mlkem"
+	"crypto/rand"
+	"crypto/sha256"
 	"errors"
 	"net"
 	"testing"
 	"time"
 )
+
+func TestResponderR3UsesZeroClassicalSecret(t *testing.T) {
+	dk, err := mlkem.GenerateKey768()
+	if err != nil {
+		t.Fatal(err)
+	}
+	xk, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	init := append(dk.EncapsulationKey().Bytes(), xk.PublicKey().Bytes()...)
+	reply, secret, err := responderX25519(init, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kpq, err := dk.Decapsulate(reply[:mlkem.CiphertextSize768])
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := sha256.Sum256(append(kpq, make([]byte, 32)...))
+	if !bytes.Equal(secret, appendString(nil, want[:])) {
+		t.Fatal("exchange hash secret did not use zero X25519 half")
+	}
+	if !bytes.Equal(reply[mlkem.CiphertextSize768:], make([]byte, 32)) {
+		t.Fatal("R3 reply has a nonzero X25519 half")
+	}
+}
 
 func startResponderCase(t *testing.T, testCase string) string {
 	t.Helper()
@@ -52,6 +84,10 @@ func TestResponderHybridBaselineAndMutations(t *testing.T) {
 }
 
 func TestResponderP384Mutations(t *testing.T) {
+	addr := startResponderCase(t, "baseline-p384")
+	if ex, err := Kex(addr, 3*time.Second, []string{KexMLKEM1024P384}); err != nil || !ex.Verified {
+		t.Fatalf("valid P-384 exchange: %v, verified=%t", err, ex.Verified)
+	}
 	for _, testCase := range []string{"R4-off-curve", "R4-infinity"} {
 		t.Run(testCase, func(t *testing.T) {
 			addr := startResponderCase(t, testCase)
@@ -59,6 +95,14 @@ func TestResponderP384Mutations(t *testing.T) {
 				t.Fatal("invalid P-384 reply accepted")
 			}
 		})
+	}
+}
+
+func TestResponderECDSAHostKey(t *testing.T) {
+	addr := startResponderCase(t, "baseline")
+	ex, err := KexWithHostKey(addr, 3*time.Second, []string{KexMLKEM768X25519}, "ecdsa-sha2-nistp256")
+	if err != nil || !ex.Verified || ex.HostKeyType != "ecdsa-sha2-nistp256" {
+		t.Fatalf("ECDSA exchange: %v, verified=%t, host key=%s", err, ex.Verified, ex.HostKeyType)
 	}
 }
 

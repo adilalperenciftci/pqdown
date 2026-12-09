@@ -10,8 +10,16 @@
 | --- | --- | --- | --- | --- | --- |
 | Dropbear 2026.94 | NEWKEYS | abort | abort | abort | abort |
 | Dropbear 2026.95 | NEWKEYS | abort | abort | abort | abort |
+| wolfSSH 1.6.0 | NEWKEYS | abort | abort | abort | abort |
+| libssh 0.12.2 | NEWKEYS | abort | abort | abort | reject after NEWKEYS |
+| OpenSSH 10.2p1 | NEWKEYS | abort | abort | abort | abort |
+| Paramiko 5.1.0 | NEWKEYS | abort | abort | abort | abort |
+| AsyncSSH 2.24.2 | NEWKEYS | abort | abort | abort | abort |
+| JSch 2.28.9 | NEWKEYS | abort | abort | abort | abort |
+| Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | abort | abort |
+| russh 0.66.1 | NEWKEYS | abort | abort | abort | abort |
 
-The client rows come from `farm/ssh/dropbear-client-farm.sh ./pqdown results/client-dropbear-verified`. The responder records the bytes in both directions and whether the client sent NEWKEYS. See [responders.md](docs/responders.md) for the exact case definitions and untested cases.
+The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
 
 The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
 

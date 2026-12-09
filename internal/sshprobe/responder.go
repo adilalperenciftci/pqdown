@@ -3,7 +3,9 @@ package sshprobe
 import (
 	"bufio"
 	"crypto/ecdh"
+	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/mlkem"
 	"crypto/rand"
 	"crypto/sha256"
@@ -65,7 +67,7 @@ func validateResponderListen(address string) error {
 
 func validSSHResponderCase(testCase string) bool {
 	switch testCase {
-	case "baseline", "R1-short", "R1-long", "R3-zero", "R4-off-curve", "R4-infinity", "R6-other-length", "R8-bad-signature":
+	case "baseline", "baseline-p384", "R1-short", "R1-long", "R3-zero", "R4-off-curve", "R4-infinity", "R6-other-length", "R8-bad-signature":
 		return true
 	}
 	return false
@@ -121,10 +123,10 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 		return
 	}
 	group := KexMLKEM768X25519
-	if testCase == "R4-off-curve" || testCase == "R4-infinity" {
+	if testCase == "baseline-p384" || testCase == "R4-off-curve" || testCase == "R4-infinity" {
 		group = KexMLKEM1024P384
 	}
-	mine, err := buildKexInit([]string{group}, []string{"ssh-ed25519"})
+	mine, err := buildKexInit([]string{group}, []string{"ssh-ed25519", "ecdsa-sha2-nistp256"})
 	if err != nil || writePacket(c, mine) != nil {
 		trace.Observation = "server KEXINIT failed"
 		return
@@ -135,7 +137,7 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 		return
 	}
 	theirs, err := parseKexInit(message)
-	if err != nil || !contains(theirs.Kex, group) || !contains(theirs.HostKey, "ssh-ed25519") {
+	if err != nil || !contains(theirs.Kex, group) || (!contains(theirs.HostKey, "ssh-ed25519") && !contains(theirs.HostKey, "ecdsa-sha2-nistp256")) {
 		trace.Observation = "client did not offer the required hybrid and host key"
 		return
 	}
@@ -160,7 +162,7 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 	if group == KexMLKEM1024P384 {
 		reply, secret, err = responderP384(clientInit)
 	} else {
-		reply, secret, err = responderX25519(clientInit)
+		reply, secret, err = responderX25519(clientInit, testCase == "R3-zero")
 	}
 	if err != nil {
 		trace.Observation = "client hybrid init: " + err.Error()
@@ -181,12 +183,44 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 	case "R6-other-length":
 		reply = append(reply, make([]byte, mlkem.CiphertextSize1024+97-len(reply))...)
 	}
-	public, private, err := ed25519.GenerateKey(rand.Reader)
-	if err != nil {
-		trace.Observation = err.Error()
-		return
+	hostKeyType := ""
+	for _, candidate := range theirs.HostKey {
+		if candidate == "ssh-ed25519" || candidate == "ecdsa-sha2-nistp256" {
+			hostKeyType = candidate
+			break
+		}
 	}
-	keyBlob := appendString(appendString(nil, []byte("ssh-ed25519")), public)
+	var keyBlob []byte
+	var sign func([]byte) ([]byte, error)
+	if hostKeyType == "ssh-ed25519" {
+		public, private, keyErr := ed25519.GenerateKey(rand.Reader)
+		if keyErr != nil {
+			trace.Observation = keyErr.Error()
+			return
+		}
+		keyBlob = appendString(appendString(nil, []byte(hostKeyType)), public)
+		sign = func(hash []byte) ([]byte, error) { return ed25519.Sign(private, hash), nil }
+	} else {
+		private, keyErr := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if keyErr != nil {
+			trace.Observation = keyErr.Error()
+			return
+		}
+		public, keyErr := private.PublicKey.ECDH()
+		if keyErr != nil {
+			trace.Observation = keyErr.Error()
+			return
+		}
+		keyBlob = appendString(appendString(appendString(nil, []byte(hostKeyType)), []byte("nistp256")), public.Bytes())
+		sign = func(hash []byte) ([]byte, error) {
+			digest := sha256.Sum256(hash)
+			r, s, signErr := ecdsa.Sign(rand.Reader, private, digest[:])
+			if signErr != nil {
+				return nil, signErr
+			}
+			return appendMpint(appendMpint(nil, r.Bytes()), s.Bytes()), nil
+		}
+	}
 	var h = sha256.New()
 	if group == KexMLKEM1024P384 {
 		h = sha512.New384()
@@ -199,7 +233,12 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 	if testCase == "R8-bad-signature" {
 		exchangeHash[0] ^= 1
 	}
-	sig := appendString(appendString(nil, []byte("ssh-ed25519")), ed25519.Sign(private, exchangeHash))
+	signature, err := sign(exchangeHash)
+	if err != nil {
+		trace.Observation = err.Error()
+		return
+	}
+	sig := appendString(appendString(nil, []byte(hostKeyType)), signature)
 	out := appendString([]byte{msgKexReply}, keyBlob)
 	out = appendString(out, reply)
 	out = appendString(out, sig)
@@ -226,7 +265,7 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 	return
 }
 
-func responderX25519(init []byte) ([]byte, []byte, error) {
+func responderX25519(init []byte, zeroClassical bool) ([]byte, []byte, error) {
 	if len(init) != mlkem.EncapsulationKeySize768+32 {
 		return nil, nil, errors.New("wrong client hybrid length")
 	}
@@ -239,12 +278,21 @@ func responderX25519(init []byte) ([]byte, []byte, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	kcl, err := x25519Shared(xk, init[mlkem.EncapsulationKeySize768:])
-	if err != nil {
-		return nil, nil, err
+	var kcl []byte
+	if zeroClassical {
+		kcl = make([]byte, 32)
+	} else {
+		kcl, err = x25519Shared(xk, init[mlkem.EncapsulationKeySize768:])
+		if err != nil {
+			return nil, nil, err
+		}
 	}
 	sum := sha256.Sum256(append(kpq, kcl...))
-	return append(ciphertext, xk.PublicKey().Bytes()...), appendString(nil, sum[:]), nil
+	point := xk.PublicKey().Bytes()
+	if zeroClassical {
+		point = make([]byte, 32)
+	}
+	return append(ciphertext, point...), appendString(nil, sum[:]), nil
 }
 
 func responderP384(init []byte) ([]byte, []byte, error) {

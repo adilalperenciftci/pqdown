@@ -1,0 +1,91 @@
+fixture	version	case	expected	observed	match	observation
+dropbear-2026.94	2026.94	baseline	1	1	yes	client sent NEWKEYS
+dropbear-2026.94	2026.94	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34039->127.0.0.1:56460: read: connection reset by peer
+dropbear-2026.94	2026.94	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:39287->127.0.0.1:44508: read: connection reset by peer
+dropbear-2026.94	2026.94	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:41071->127.0.0.1:55150: read: connection reset by peer
+dropbear-2026.94	2026.94	baseline-p384	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.94	2026.94	R4-off-curve	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.94	2026.94	R4-infinity	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.94	2026.94	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:54259->127.0.0.1:57916: read: connection reset by peer
+dropbear-2026.94	2026.94	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34273->127.0.0.1:39742: read: connection reset by peer
+dropbear-2026.95	2026.95	baseline	1	1	yes	client sent NEWKEYS
+dropbear-2026.95	2026.95	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:44559->127.0.0.1:53418: read: connection reset by peer
+dropbear-2026.95	2026.95	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:60709->127.0.0.1:52230: read: connection reset by peer
+dropbear-2026.95	2026.95	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:57217->127.0.0.1:54900: read: connection reset by peer
+dropbear-2026.95	2026.95	baseline-p384	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.95	2026.95	R4-off-curve	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.95	2026.95	R4-infinity	-	not-supported	yes	method unavailable in fixture
+dropbear-2026.95	2026.95	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:44059->127.0.0.1:46384: read: connection reset by peer
+dropbear-2026.95	2026.95	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34911->127.0.0.1:52572: read: connection reset by peer
+wolfssh	1.6.0	baseline	1	1	yes	client sent NEWKEYS
+wolfssh	1.6.0	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	R3-zero	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	baseline-p384	1	1	yes	client sent NEWKEYS
+wolfssh	1.6.0	R4-off-curve	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	R4-infinity	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
+wolfssh	1.6.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:57449->127.0.0.1:50464: read: connection reset by peer
+libssh	0.12.2	baseline	1	1	yes	client sent NEWKEYS
+libssh	0.12.2	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	R3-zero	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	baseline-p384	1	1	yes	client sent NEWKEYS
+libssh	0.12.2	R4-off-curve	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	R4-infinity	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
+libssh	0.12.2	R8-bad-signature	L	L	yes	client sent NEWKEYS
+openssh	10.2p1	baseline	1	1	yes	client sent NEWKEYS
+openssh	10.2p1	R1-short	0	0	yes	client closed before NEWKEYS: EOF
+openssh	10.2p1	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:43567->127.0.0.1:32778: read: connection reset by peer
+openssh	10.2p1	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
+openssh	10.2p1	baseline-p384	-	not-supported	yes	method unavailable in fixture
+openssh	10.2p1	R4-off-curve	-	not-supported	yes	method unavailable in fixture
+openssh	10.2p1	R4-infinity	-	not-supported	yes	method unavailable in fixture
+openssh	10.2p1	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
+openssh	10.2p1	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
+paramiko	5.1.0	baseline	1	1	yes	client sent NEWKEYS
+paramiko	5.1.0	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:45673->127.0.0.1:34382: read: connection reset by peer
+paramiko	5.1.0	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:36797->127.0.0.1:38548: read: connection reset by peer
+paramiko	5.1.0	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:48603->127.0.0.1:33828: read: connection reset by peer
+paramiko	5.1.0	baseline-p384	-	not-supported	yes	method unavailable in fixture
+paramiko	5.1.0	R4-off-curve	-	not-supported	yes	method unavailable in fixture
+paramiko	5.1.0	R4-infinity	-	not-supported	yes	method unavailable in fixture
+paramiko	5.1.0	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:53511->127.0.0.1:48288: read: connection reset by peer
+paramiko	5.1.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:59339->127.0.0.1:60816: read: connection reset by peer
+asyncssh	2.24.2	baseline	1	1	yes	client sent NEWKEYS
+asyncssh	2.24.2	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	R3-zero	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	baseline-p384	1	1	yes	client sent NEWKEYS
+asyncssh	2.24.2	R4-off-curve	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	R4-infinity	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
+asyncssh	2.24.2	R8-bad-signature	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""Key exchange hash mismatch"""
+jsch	2.28.9	baseline	1	1	yes	client sent NEWKEYS
+jsch	2.28.9	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+jsch	2.28.9	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+jsch	2.28.9	R3-zero	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""java.security.InvalidKeyException: Point has small order"""
+jsch	2.28.9	baseline-p384	1	1	yes	client sent NEWKEYS
+jsch	2.28.9	R4-off-curve	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+jsch	2.28.9	R4-infinity	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+jsch	2.28.9	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+jsch	2.28.9	R8-bad-signature	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 ""com.jcraft.jsch.JSchException: verify: false"""
+mina	2.20.0	baseline	1	1	yes	client sent NEWKEYS
+mina	2.20.0	R1-short	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	R1-long	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	baseline-p384	1	1	yes	client sent NEWKEYS
+mina	2.20.0	R4-off-curve	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	R4-infinity	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
+mina	2.20.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	baseline	1	1	yes	client sent NEWKEYS
+russh	0.66.1	R1-short	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	R1-long	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	baseline-p384	1	1	yes	client sent NEWKEYS
+russh	0.66.1	R4-off-curve	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	R4-infinity	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
+russh	0.66.1	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
