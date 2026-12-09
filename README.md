@@ -1,5 +1,20 @@
 # pqdown
 
+| SSH server fixture | C1 malformed ML-KEM key | C2 length | C3 zero X25519 |
+| --- | --- | --- | --- |
+| Dropbear 2025.89 | fail | pass | pass |
+| Dropbear 2026.94 | fail | pass | pass |
+| Dropbear 2026.95 | pass | pass | pass |
+
+The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
+
+```text
+version   C1 expected  C1 observed  C2 expected  C2 observed  C3 expected  C3 observed  match
+2025.89  fail         fail         pass         pass         pass         pass         yes
+2026.94  fail         fail         pass         pass         pass         pass         yes
+2026.95  pass         pass         pass         pass         pass         pass         yes
+```
+
 ![Terminal demonstration of a failed and a passing PQ policy check](recording/demo.svg)
 
 `pqdown` checks whether a TLS or SSH server completes verified post-quantum key exchanges and which classical paths remain available.

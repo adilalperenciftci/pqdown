@@ -52,7 +52,7 @@ The last five rows test application packaging and configuration of the same TLS 
 | C3 | RFC 10042 section 2.1 incorporates [RFC 8731 section 3](https://www.rfc-editor.org/rfc/rfc8731.html#section-3): "implementations MUST check whether the computed Diffie-Hellman shared secret is the all-zero value and abort if so". | The X25519 half is all zero while the ML-KEM half remains valid. |
 | C4 | RFC 10042 section 2.1 incorporates [RFC 5656 section 4](https://www.rfc-editor.org/rfc/rfc5656.html#section-4): "All elliptic curve public keys MUST be validated after they are received." | With a valid ML-KEM-1024 half, the P-384 half is an off-curve uncompressed point or the infinity encoding. |
 
-The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one implementation, the C1 cell is withheld pending private maintainer contact. The other cells below are observations from the tested fixtures. `not-supported` means the configured build did not negotiate the method needed for that check. C5-C7 describe TLS ClientHello and HelloRetryRequest fields and have no SSH equivalent. S5 is the SSH transcript check corresponding to C8.
+The lab used released OpenSSH, Dropbear, libssh and wolfSSH servers on loopback. The cells below are observations from the tested fixtures. `not-supported` means the configured build did not negotiate the method needed for that check. C5-C7 describe TLS ClientHello and HelloRetryRequest fields and have no SSH equivalent. S5 is the SSH transcript check corresponding to C8.
 
 | Fixture and version | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 (S5) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,11 +60,14 @@ The lab used released OpenSSH, libssh and wolfSSH servers on loopback. For one i
 | OpenSSH 10.2, hybrid-only | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 | OpenSSH 10.2, classical-only | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 | OpenSSH 9.6, 9.1 and 8.9 fixtures | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
-| Dropbear 2025.89 | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
-| Dropbear 2026.94, release and main | withheld | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
+| Dropbear 2025.89 | fail | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
+| Dropbear 2026.94 | fail | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
+| Dropbear 2026.95 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | not-tested |
 | libssh 0.12.2 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | libssh 0.12.2 with OpenSSL 3.6.5, P-384 hybrid | pass | pass | not-supported | pass | not-applicable | not-applicable | not-applicable | pass |
 | wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
 
 The P-384 libssh fixture used the same 0.12.2 source as the earlier X25519 row. A separate CMake Release build linked to OpenSSL 3.6.5 at `c8bd5a57` with `WITH_SERVER=ON`, `WITH_EXAMPLES=ON` and `HAVE_MLKEM1024=1`. A valid P-384 hybrid exchange and its host-key signature verified before the C1, C2 and C4 variants ran. S5 passed on this same build using the existing X25519 hybrid and classical fallback; it does not test a P-384-specific KEXINIT change. The original system-OpenSSL build had `HAVE_MLKEM1024` undefined.
+
+Dropbear 2026.95 fixed the missing encapsulation-key validation in upstream commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The upstream note says there should be no security impact because the encapsulation key is covered by the exchange hash. The three released versions were built from their official tags and tested with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison`. The script checks each row against `farm/ssh/dropbear-expected.tsv`; it does not send a username or enter NEWKEYS. The check flags 2025.89 and 2026.94 and passes 2026.95. We did not report the issue upstream.

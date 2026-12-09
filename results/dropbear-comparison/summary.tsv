@@ -1,0 +1,4 @@
+version	C1 expected	C1 observed	C2 expected	C2 observed	C3 expected	C3 observed	match
+2025.89	fail	fail	pass	pass	pass	pass	yes
+2026.94	fail	fail	pass	pass	pass	pass	yes
+2026.95	pass	pass	pass	pass	pass	pass	yes
