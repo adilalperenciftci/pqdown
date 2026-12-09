@@ -1,0 +1,142 @@
+// Lab fixture for a host-key change during an encrypted SSH rekey.
+// Build in a separate fixture module using golang.org/x/crypto/ssh v0.59.0.
+package main
+
+import (
+    "crypto/ed25519"
+    "crypto/rand"
+    "encoding/hex"
+    "encoding/json"
+    "fmt"
+    "io"
+    "net"
+    "os"
+    "strconv"
+    "sync"
+    "sync/atomic"
+    "time"
+
+    "golang.org/x/crypto/ssh"
+)
+
+type rotatingHostKey struct {
+    first, second ssh.Signer
+    changed bool
+    signatures atomic.Int32
+}
+
+func (s *rotatingHostKey) PublicKey() ssh.PublicKey {
+    if !s.changed || s.signatures.Load() == 0 { return s.first.PublicKey() }
+    return s.second.PublicKey()
+}
+
+func (s *rotatingHostKey) Sign(random io.Reader, data []byte) (*ssh.Signature, error) {
+    if s.signatures.Add(1) == 1 || !s.changed { return s.first.Sign(random, data) }
+    return s.second.Sign(random, data)
+}
+
+type recordedConn struct {
+    net.Conn
+    mu sync.Mutex
+    client, server []byte
+}
+
+func (c *recordedConn) Read(b []byte) (int, error) {
+    n, err := c.Conn.Read(b)
+    c.mu.Lock(); c.client = append(c.client, b[:n]...); c.mu.Unlock()
+    return n, err
+}
+
+func (c *recordedConn) Write(b []byte) (int, error) {
+    n, err := c.Conn.Write(b)
+    c.mu.Lock(); c.server = append(c.server, b[:n]...); c.mu.Unlock()
+    return n, err
+}
+
+func newSigner() ssh.Signer {
+    _, key, err := ed25519.GenerateKey(rand.Reader)
+    if err != nil { panic(err) }
+    signer, err := ssh.NewSignerFromKey(key)
+    if err != nil { panic(err) }
+    return signer
+}
+
+func main() {
+    if len(os.Args) != 4 {
+        fmt.Fprintln(os.Stderr, "usage: rekey-server PORT baseline|changed FIRST_PUBLIC_KEY_PATH")
+        os.Exit(2)
+    }
+    port, err := strconv.Atoi(os.Args[1])
+    if err != nil || port < 1 || port > 65535 || (os.Args[2] != "baseline" && os.Args[2] != "changed") {
+        fmt.Fprintln(os.Stderr, "invalid port or case")
+        os.Exit(2)
+    }
+    signer := &rotatingHostKey{first: newSigner(), second: newSigner(), changed: os.Args[2] == "changed"}
+    if err := os.WriteFile(os.Args[3], ssh.MarshalAuthorizedKey(signer.first.PublicKey()), 0600); err != nil { panic(err) }
+    ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+    if err != nil { panic(err) }
+    defer ln.Close()
+    raw, err := ln.Accept()
+    if err != nil { panic(err) }
+    conn := &recordedConn{Conn: raw}
+    defer conn.Close()
+    conn.SetDeadline(time.Now().Add(12*time.Second))
+    observation := ""
+    responded := false
+    config := &ssh.ServerConfig{NoClientAuth: true, Config: ssh.Config{
+        KeyExchanges: []string{ssh.KeyExchangeMLKEM768X25519}, RekeyThreshold: 1024,
+    }}
+    config.AddHostKey(signer)
+    server, channels, requests, err := ssh.NewServerConn(conn, config)
+    if err != nil { observation = "initial handshake: " + err.Error() } else {
+        defer server.Close()
+        go ssh.DiscardRequests(requests)
+        finish := make(chan struct{})
+        defer close(finish)
+        go func() {
+            for next := range channels {
+                channel, channelRequests, err := next.Accept()
+                if err != nil { continue }
+                go func() {
+                    defer channel.Close()
+                    for {
+                        select {
+                        case request, ok := <-channelRequests:
+                            if !ok { return }
+                            request.Reply(true, nil)
+                        case <-finish:
+                            return
+                        }
+                    }
+                }()
+            }
+        }()
+        for i := 0; i < 20 && signer.signatures.Load() < 2; i++ {
+            _, _, err = server.SendRequest("pqdown-lab-padding", false, make([]byte, 512))
+            if err != nil { break }
+        }
+        deadline := time.Now().Add(3*time.Second)
+        for signer.signatures.Load() < 2 && time.Now().Before(deadline) {
+            time.Sleep(20*time.Millisecond)
+        }
+        if signer.signatures.Load() < 2 {
+            observation = fmt.Sprintf("second key exchange was not signed: send error=%v", err)
+        } else {
+            _, _, err = server.SendRequest("keepalive@openssh.com", true, nil)
+            if err != nil { observation = "client did not answer after rekey: " + err.Error() } else {
+                responded = true
+                observation = "client answered after rekey"
+            }
+        }
+    }
+    conn.mu.Lock()
+    trace := map[string]any{
+        "case": os.Args[2], "first_host_key": ssh.FingerprintSHA256(signer.first.PublicKey()),
+        "second_host_key": ssh.FingerprintSHA256(signer.second.PublicKey()),
+        "signatures": signer.signatures.Load(), "post_rekey_response": responded,
+        "observation": observation, "client_hex": hex.EncodeToString(conn.client),
+        "server_hex": hex.EncodeToString(conn.server),
+    }
+    conn.mu.Unlock()
+    if err := json.NewEncoder(os.Stdout).Encode(trace); err != nil { panic(err) }
+}

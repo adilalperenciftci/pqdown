@@ -76,7 +76,7 @@ The P-384 libssh fixture used the same 0.12.2 source as the earlier X25519 row. 
 
 Dropbear 2026.95 fixed the missing encapsulation-key validation in upstream commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The upstream note says there should be no security impact because the encapsulation key is covered by the exchange hash. The three released versions were built from their official tags and tested with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison`. The script checks each row against `farm/ssh/dropbear-expected.tsv`; it does not send a username or enter NEWKEYS. The check flags 2025.89 and 2026.94 and passes 2026.95. We did not report the issue upstream.
 
-Client-side SSH reply checks and their distinct completion rule are in [responders.md](responders.md) and [client-matrix.md](client-matrix.md).
+Client-side SSH reply checks and their distinct completion rule are in [responders.md](responders.md) and [client-matrix.md](client-matrix.md). The repeated-exchange R8 check uses the separate encrypted rekey fixture and a same-key control; its 12-row public table is [client-rekey/summary.tsv](../results/client-rekey/summary.tsv).
 
 The TLS responder and its 21-client matrix are described in [responders.md](responders.md) and [tls-client-matrix.md](tls-client-matrix.md). The TLS client cases are distinct from the server-side C1-C8 checks above: they supply a changed ServerHello or HelloRetryRequest to the client, then classify what the client actually sent.
 

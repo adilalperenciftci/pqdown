@@ -1,0 +1,50 @@
+// Lab client with a first-key pin for the repeated exchange fixture.
+package main
+
+import (
+    "fmt"
+    "net"
+    "os"
+    "time"
+
+    "golang.org/x/crypto/ssh"
+)
+
+func main() {
+    if len(os.Args) != 3 { fmt.Fprintln(os.Stderr, "usage: rekey-client PORT FIRST_PUBLIC_KEY_PATH"); os.Exit(2) }
+    wanted, _, _, _, err := ssh.ParseAuthorizedKey(mustRead(os.Args[2]))
+    if err != nil { panic(err) }
+    count := 0
+    address := "127.0.0.1:" + os.Args[1]
+    config := &ssh.ClientConfig{User: "nobody", Timeout: 8*time.Second,
+        Config: ssh.Config{KeyExchanges: []string{ssh.KeyExchangeMLKEM768X25519}},
+        HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
+            count++
+            same := string(key.Marshal()) == string(wanted.Marshal())
+            fmt.Printf("hostkey_callback=%d pinned=%t\n", count, same)
+            if !same { return fmt.Errorf("host key changed during rekey") }
+            return nil
+        },
+    }
+    raw, err := net.DialTimeout("tcp", address, 4*time.Second)
+    if err != nil { panic(err) }
+    defer raw.Close()
+    raw.SetDeadline(time.Now().Add(10*time.Second))
+    transport, channels, requests, err := ssh.NewClientConn(raw, address, config)
+    if err != nil { fmt.Println("client_stop=", err); os.Exit(1) }
+    client := ssh.NewClient(transport, channels, requests)
+    defer client.Close()
+    for i:=0; i<30; i++ {
+        _, _, err = client.SendRequest("pqdown-lab-padding", false, make([]byte, 256))
+        if err != nil { fmt.Println("client_stop=", err); os.Exit(1) }
+        time.Sleep(20*time.Millisecond)
+    }
+    fmt.Printf("callbacks=%d\n", count)
+    time.Sleep(1*time.Second)
+}
+
+func mustRead(path string) []byte {
+    data, err := os.ReadFile(path)
+    if err != nil { panic(err) }
+    return data
+}

@@ -15,7 +15,7 @@
 
 The responder sends its NEWKEYS after the reply so that a client can reveal whether it accepted the exchange. It does not decrypt later traffic. Twelve PQ-capable SSH client builds were tested. All reached NEWKEYS for their applicable valid baseline and stopped before NEWKEYS for R1, R3, R4 and R6. All twelve avoided key exchange for R5. Eleven stopped before NEWKEYS for the R8 signature variant. libssh 0.12.2 sends NEWKEYS before checking the signature, then rejects it before authentication. Its client log says `Failed to verify server hostkey signature`; the source verifies the signature in `packet_cb.c` after `hybrid_mlkem.c` sends NEWKEYS. This ordering alone is not a demonstrated security defect. `farm/ssh/client-matrix.py ./pqdown results/client-matrix` reproduces the table in the prepared lab.
 
-R2 has no noncanonical ciphertext encoding to construct for ML-KEM-768 or ML-KEM-1024; every fixed-length byte string is a ciphertext input and decapsulation uses implicit rejection. It will need a changed-ciphertext key-confirmation test, with a distinct name and a verified full handshake, before a client cell can be decided. The repeated-exchange part of SSH R8 remains untested.
+R2 has no noncanonical ciphertext encoding to construct for ML-KEM-768 or ML-KEM-1024; every fixed-length byte string is a ciphertext input and decapsulation uses implicit rejection. It will need a changed-ciphertext key-confirmation test, with a distinct name and a verified full handshake, before a client cell can be decided. The repeated-exchange part of R8 runs through the separate encrypted SSH fixture described in [client-matrix.md](client-matrix.md).
 
 ## TLS responder
 
