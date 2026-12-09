@@ -1,0 +1,6 @@
+fixture	A1	A2	A3	A4	A5	B1	B2	B3	B4	B5	B6	grade	match
+node	warn	warn	warn	pass	not-applicable	pass	error	pass	not-applicable	info	info	inconclusive	yes
+jsse	pass	pass	warn	pass	warn	pass	error	pass	warn	warn	info	inconclusive	yes
+bouncycastle	pass	pass	pass	pass	pass	pass	error	pass	not-applicable	warn	info	inconclusive	yes
+dotnet	warn	warn	warn	pass	not-applicable	pass	error	pass	not-applicable	warn	info	inconclusive	yes
+erlang	pass	warn	warn	pass	warn	pass	pass	pass	not-applicable	warn	info	mixed	yes
