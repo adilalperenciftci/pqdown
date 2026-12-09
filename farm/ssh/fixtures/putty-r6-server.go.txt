@@ -1,0 +1,129 @@
+// Lab-only SSH server for checking encrypted traffic after an overlong reply.
+// Build in a separate module using x/crypto/ssh v0.59.0 and the local R6 patch.
+package main
+
+import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net"
+	"os"
+	"strconv"
+	"sync"
+	"time"
+
+	"golang.org/x/crypto/ssh"
+)
+
+type recordedConn struct {
+	net.Conn
+	mu             sync.Mutex
+	client, server []byte
+}
+
+func (c *recordedConn) Read(b []byte) (int, error) {
+	n, err := c.Conn.Read(b)
+	c.mu.Lock()
+	c.client = append(c.client, b[:n]...)
+	c.mu.Unlock()
+	return n, err
+}
+
+func (c *recordedConn) Write(b []byte) (int, error) {
+	n, err := c.Conn.Write(b)
+	c.mu.Lock()
+	c.server = append(c.server, b[:n]...)
+	c.mu.Unlock()
+	return n, err
+}
+
+func main() {
+	if len(os.Args) != 4 {
+		fmt.Fprintln(os.Stderr, "usage: putty-r6-server PORT hybrid|classical PUBKEY_PATH")
+		os.Exit(2)
+	}
+	port, err := strconv.Atoi(os.Args[1])
+	if err != nil || port < 1 || port > 65535 || (os.Args[2] != "hybrid" && os.Args[2] != "classical") {
+		fmt.Fprintln(os.Stderr, "invalid port or key exchange")
+		os.Exit(2)
+	}
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		panic(err)
+	}
+	signer, err := ssh.NewSignerFromKey(private)
+	if err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile(os.Args[3], ssh.MarshalAuthorizedKey(signer.PublicKey()), 0600); err != nil {
+		panic(err)
+	}
+	_ = public
+	listener, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		panic(err)
+	}
+	defer listener.Close()
+	raw, err := listener.Accept()
+	if err != nil {
+		panic(err)
+	}
+	conn := &recordedConn{Conn: raw}
+	defer conn.Close()
+	conn.SetDeadline(time.Now().Add(10 * time.Second))
+	kex := ssh.KeyExchangeMLKEM768X25519
+	if os.Args[2] == "classical" {
+		kex = ssh.KeyExchangeCurve25519
+	}
+	config := &ssh.ServerConfig{NoClientAuth: true, Config: ssh.Config{KeyExchanges: []string{kex}}}
+	config.AddHostKey(signer)
+	authenticated := false
+	commandReceived := false
+	observation := ""
+	server, channels, requests, err := ssh.NewServerConn(conn, config)
+	if err != nil {
+		observation = "handshake: " + err.Error()
+	} else {
+		authenticated = true
+		defer server.Close()
+		go ssh.DiscardRequests(requests)
+		for channel := range channels {
+			if channel.ChannelType() != "session" {
+				channel.Reject(ssh.UnknownChannelType, "session only")
+				continue
+			}
+			accepted, channelRequests, acceptErr := channel.Accept()
+			if acceptErr != nil {
+				observation = acceptErr.Error()
+				break
+			}
+			for request := range channelRequests {
+				if request.Type == "exec" {
+					commandReceived = true
+					request.Reply(true, nil)
+					accepted.Write([]byte("pqdown-r6-session-ok\n"))
+					accepted.SendRequest("exit-status", false, binary.BigEndian.AppendUint32(nil, 0))
+					accepted.Close()
+					observation = "encrypted session command completed"
+					break
+				}
+				request.Reply(false, nil)
+			}
+			break
+		}
+	}
+	conn.mu.Lock()
+	trace := map[string]any{
+		"kex": os.Args[2], "trail": os.Getenv("PQDOWN_R6_TRAIL"),
+		"authenticated": authenticated, "command_received": commandReceived,
+		"observation": observation, "client_hex": hex.EncodeToString(conn.client),
+		"server_hex": hex.EncodeToString(conn.server),
+	}
+	conn.mu.Unlock()
+	if err := json.NewEncoder(os.Stdout).Encode(trace); err != nil {
+		panic(err)
+	}
+}
