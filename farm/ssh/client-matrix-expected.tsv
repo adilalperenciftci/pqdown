@@ -1,12 +1,14 @@
-# 1 = NEWKEYS, 0 = no NEWKEYS, L = NEWKEYS then verified signature rejection, - = not supported
+# 1 = NEWKEYS, 0 = no NEWKEYS, L = NEWKEYS then verified signature rejection, W = details withheld pending maintainer contact, - = not supported
 fixture	version	baseline	R1-short	R1-long	R3-zero	baseline-p384	R4-off-curve	R4-infinity	R6-other-length	R8-bad-signature
 dropbear-2026.94	2026.94	1	0	0	0	-	-	-	0	0
 dropbear-2026.95	2026.95	1	0	0	0	-	-	-	0	0
 wolfssh	1.6.0	1	0	0	0	1	0	0	0	0
 libssh	0.12.2	1	0	0	0	1	0	0	0	L
 openssh	10.2p1	1	0	0	0	-	-	-	0	0
+plink	0.83	1	0	0	0	1	0	0	W	0
 paramiko	5.1.0	1	0	0	0	-	-	-	0	0
 asyncssh	2.24.2	1	0	0	0	1	0	0	0	0
 jsch	2.28.9	1	0	0	0	1	0	0	0	0
 mina	2.20.0	1	0	0	0	1	0	0	0	0
 russh	0.66.1	1	0	0	0	1	0	0	0	0
+go-xcrypto	0.59.0	1	0	0	0	-	-	-	0	0

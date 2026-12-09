@@ -1,0 +1,5 @@
+fixture	version	C1	C2	C3	match
+go-xcrypto	0.59.0	pass	pass	pass	yes
+paramiko	5.1.0	pass	pass	pass	yes
+russh	0.66.1	pass	pass	pass	yes
+mina	2.20.0	pass	pass	pass	yes

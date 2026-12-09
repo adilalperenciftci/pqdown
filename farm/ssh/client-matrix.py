@@ -37,6 +37,8 @@ def client_command(fixture, case, port):
         return ["./examples/ssh-client", "-l", "nobody", "-p", str(port), "-o", "StrictHostKeyChecking=no", "127.0.0.1"], ROOT / "libssh/build-p384"
     if fixture == "openssh":
         return ["sudo", "-n", "docker", "run", "--rm", "--network", "host", "--name", f"pqdown-openclient-{port}", "pqdown-openssh-client:round2", "ssh", "-o", "BatchMode=yes", "-o", "PreferredAuthentications=none", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "KexAlgorithms=mlkem768x25519-sha256", "-p", str(port), "nobody@127.0.0.1", "true"], REPO
+    if fixture == "plink":
+        return ["sudo", "-n", "docker", "run", "--rm", "-i", "--network", "host", "--name", f"pqdown-plink-{port}", "pqdown-plink:0.83", "-ssh", "-P", str(port), "-l", "nobody", "127.0.0.1", "true"], REPO
     if fixture in ("paramiko", "asyncssh"):
         return [str(ROOT / "pyclients/bin/python"), str(HERE / "python-client.py"), fixture, "--port", str(port), "--group", group], REPO
     if fixture == "jsch":
@@ -51,6 +53,8 @@ def client_command(fixture, case, port):
         return ["/usr/lib/jvm/java-25-openjdk-amd64/bin/java", "-cp", cp, "MinaClient", str(port)], REPO
     if fixture == "russh":
         return [str(ROOT / "russh/target/release/examples/pqdown_client"), str(port), group], REPO
+    if fixture == "go-xcrypto":
+        return [str(ROOT / "go-ssh-client/client"), str(port)], REPO
     raise ValueError(f"unknown fixture {fixture}")
 
 
@@ -71,7 +75,7 @@ def run_one(binary, output, fixture, case, expected):
             if responder.poll() is not None:
                 raise RuntimeError("responder exited before client connection")
             try:
-                result = subprocess.run(command, cwd=cwd, capture_output=True, timeout=8, check=False)
+                result = subprocess.run(command, cwd=cwd, capture_output=True, input=b"y\n" if fixture == "plink" else None, timeout=8, check=False)
                 client_log.write_bytes(result.stdout + result.stderr)
                 timed_out = False
             except subprocess.TimeoutExpired as exc:
@@ -94,8 +98,11 @@ def run_one(binary, output, fixture, case, expected):
         has_bytes = bool(trace["client_hex"]) and bool(trace["server_hex"])
         late_reject = b"Failed to verify server hostkey signature" in client_log.read_bytes()
         observed = "L" if newkeys and late_reject else "1" if newkeys else "0"
-        matched = observed == expected and has_bytes and not timed_out
+        matched = (observed == expected or expected == "W") and has_bytes and not timed_out
         reason = trace["observation"]
+        if expected == "W":
+            observed = "withheld"
+            reason = "details withheld pending maintainer contact"
     except (IndexError, ValueError, KeyError) as exc:
         observed, matched, reason = "missing", False, str(exc)
     return observed, matched, reason
@@ -113,6 +120,9 @@ def main():
     with expected_path.open(encoding="utf-8") as file:
         reader = csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t")
         for fixture in reader:
+            selected = os.environ.get("PQDOWN_FIXTURES")
+            if selected and fixture["fixture"] not in selected.split(","):
+                continue
             for case in CASES:
                 expected = fixture[case]
                 if expected == "-":
@@ -122,13 +132,14 @@ def main():
                     observed, matched, reason = run_one(binary, output, fixture["fixture"], case, expected)
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
                     observed, matched, reason = "not-run", False, str(exc)
-                rows.append((fixture["fixture"], fixture["version"], case, expected, observed, "yes" if matched else "no", reason))
+                status = "withheld" if expected == "W" and matched else "yes" if matched else "no"
+                rows.append((fixture["fixture"], fixture["version"], case, expected, observed, status, reason))
                 print("\t".join(rows[-1][:6]), flush=True)
     with (output / "summary.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t", lineterminator="\n")
         writer.writerow(("fixture", "version", "case", "expected", "observed", "match", "observation"))
         writer.writerows(rows)
-    return 0 if all(row[5] == "yes" for row in rows) else 1
+    return 0 if all(row[5] in ("yes", "withheld") for row in rows) else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+fixture	version	port	C1	C2	C3
+go-xcrypto	0.59.0	2290	pass	pass	pass
+paramiko	5.1.0	2291	pass	pass	pass
+russh	0.66.1	2292	pass	pass	pass
+mina	2.20.0	2293	pass	pass	pass

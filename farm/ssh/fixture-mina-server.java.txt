@@ -1,0 +1,21 @@
+import java.nio.file.Path;
+import org.apache.sshd.server.SshServer;
+import org.apache.sshd.server.keyprovider.SimpleGeneratorHostKeyProvider;
+
+public final class MinaServer {
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) throw new IllegalArgumentException("port and temporary key path required");
+        int port = Integer.parseInt(args[0]);
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("invalid port");
+        SshServer server = SshServer.setUpDefaultServer();
+        server.setHost("127.0.0.1");
+        server.setPort(port);
+        SimpleGeneratorHostKeyProvider keys = new SimpleGeneratorHostKeyProvider(Path.of(args[1]));
+        keys.setAlgorithm("RSA");
+        keys.setKeySize(2048);
+        server.setKeyPairProvider(keys);
+        server.setPasswordAuthenticator((username, password, session) -> false);
+        server.start();
+        Thread.currentThread().join();
+    }
+}

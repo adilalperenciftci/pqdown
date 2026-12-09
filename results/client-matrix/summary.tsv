@@ -1,22 +1,22 @@
 fixture	version	case	expected	observed	match	observation
 dropbear-2026.94	2026.94	baseline	1	1	yes	client sent NEWKEYS
-dropbear-2026.94	2026.94	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34039->127.0.0.1:56460: read: connection reset by peer
-dropbear-2026.94	2026.94	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:39287->127.0.0.1:44508: read: connection reset by peer
-dropbear-2026.94	2026.94	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:41071->127.0.0.1:55150: read: connection reset by peer
+dropbear-2026.94	2026.94	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:59559->127.0.0.1:58120: read: connection reset by peer
+dropbear-2026.94	2026.94	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:54465->127.0.0.1:43864: read: connection reset by peer
+dropbear-2026.94	2026.94	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:60709->127.0.0.1:40578: read: connection reset by peer
 dropbear-2026.94	2026.94	baseline-p384	-	not-supported	yes	method unavailable in fixture
 dropbear-2026.94	2026.94	R4-off-curve	-	not-supported	yes	method unavailable in fixture
 dropbear-2026.94	2026.94	R4-infinity	-	not-supported	yes	method unavailable in fixture
-dropbear-2026.94	2026.94	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:54259->127.0.0.1:57916: read: connection reset by peer
-dropbear-2026.94	2026.94	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34273->127.0.0.1:39742: read: connection reset by peer
+dropbear-2026.94	2026.94	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:38377->127.0.0.1:39504: read: connection reset by peer
+dropbear-2026.94	2026.94	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:59419->127.0.0.1:57348: read: connection reset by peer
 dropbear-2026.95	2026.95	baseline	1	1	yes	client sent NEWKEYS
-dropbear-2026.95	2026.95	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:44559->127.0.0.1:53418: read: connection reset by peer
-dropbear-2026.95	2026.95	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:60709->127.0.0.1:52230: read: connection reset by peer
-dropbear-2026.95	2026.95	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:57217->127.0.0.1:54900: read: connection reset by peer
+dropbear-2026.95	2026.95	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34007->127.0.0.1:36412: read: connection reset by peer
+dropbear-2026.95	2026.95	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:49913->127.0.0.1:57990: read: connection reset by peer
+dropbear-2026.95	2026.95	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:41121->127.0.0.1:36802: read: connection reset by peer
 dropbear-2026.95	2026.95	baseline-p384	-	not-supported	yes	method unavailable in fixture
 dropbear-2026.95	2026.95	R4-off-curve	-	not-supported	yes	method unavailable in fixture
 dropbear-2026.95	2026.95	R4-infinity	-	not-supported	yes	method unavailable in fixture
-dropbear-2026.95	2026.95	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:44059->127.0.0.1:46384: read: connection reset by peer
-dropbear-2026.95	2026.95	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:34911->127.0.0.1:52572: read: connection reset by peer
+dropbear-2026.95	2026.95	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:43235->127.0.0.1:48668: read: connection reset by peer
+dropbear-2026.95	2026.95	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:42947->127.0.0.1:50452: read: connection reset by peer
 wolfssh	1.6.0	baseline	1	1	yes	client sent NEWKEYS
 wolfssh	1.6.0	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
 wolfssh	1.6.0	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
@@ -25,7 +25,7 @@ wolfssh	1.6.0	baseline-p384	1	1	yes	client sent NEWKEYS
 wolfssh	1.6.0	R4-off-curve	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
 wolfssh	1.6.0	R4-infinity	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
 wolfssh	1.6.0	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=3 """""
-wolfssh	1.6.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:57449->127.0.0.1:50464: read: connection reset by peer
+wolfssh	1.6.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:52277->127.0.0.1:34466: read: connection reset by peer
 libssh	0.12.2	baseline	1	1	yes	client sent NEWKEYS
 libssh	0.12.2	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
 libssh	0.12.2	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=11 ""Bye Bye"""
@@ -37,22 +37,31 @@ libssh	0.12.2	R6-other-length	0	0	yes	"client closed before NEWKEYS: SSH disconn
 libssh	0.12.2	R8-bad-signature	L	L	yes	client sent NEWKEYS
 openssh	10.2p1	baseline	1	1	yes	client sent NEWKEYS
 openssh	10.2p1	R1-short	0	0	yes	client closed before NEWKEYS: EOF
-openssh	10.2p1	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:43567->127.0.0.1:32778: read: connection reset by peer
+openssh	10.2p1	R1-long	0	0	yes	client closed before NEWKEYS: EOF
 openssh	10.2p1	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
 openssh	10.2p1	baseline-p384	-	not-supported	yes	method unavailable in fixture
 openssh	10.2p1	R4-off-curve	-	not-supported	yes	method unavailable in fixture
 openssh	10.2p1	R4-infinity	-	not-supported	yes	method unavailable in fixture
 openssh	10.2p1	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
-openssh	10.2p1	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
+openssh	10.2p1	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:60927->127.0.0.1:36776: read: connection reset by peer
+plink	0.83	baseline	1	1	yes	client sent NEWKEYS
+plink	0.83	R1-short	0	0	yes	client closed before NEWKEYS: EOF
+plink	0.83	R1-long	0	0	yes	client closed before NEWKEYS: EOF
+plink	0.83	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
+plink	0.83	baseline-p384	1	1	yes	client sent NEWKEYS
+plink	0.83	R4-off-curve	0	0	yes	client closed before NEWKEYS: EOF
+plink	0.83	R4-infinity	0	0	yes	client closed before NEWKEYS: EOF
+plink	0.83	R6-other-length	W	withheld	withheld	details withheld pending maintainer contact
+plink	0.83	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
 paramiko	5.1.0	baseline	1	1	yes	client sent NEWKEYS
-paramiko	5.1.0	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:45673->127.0.0.1:34382: read: connection reset by peer
-paramiko	5.1.0	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:36797->127.0.0.1:38548: read: connection reset by peer
-paramiko	5.1.0	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:48603->127.0.0.1:33828: read: connection reset by peer
+paramiko	5.1.0	R1-short	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:47531->127.0.0.1:47596: read: connection reset by peer
+paramiko	5.1.0	R1-long	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:41781->127.0.0.1:41160: read: connection reset by peer
+paramiko	5.1.0	R3-zero	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:37241->127.0.0.1:52830: read: connection reset by peer
 paramiko	5.1.0	baseline-p384	-	not-supported	yes	method unavailable in fixture
 paramiko	5.1.0	R4-off-curve	-	not-supported	yes	method unavailable in fixture
 paramiko	5.1.0	R4-infinity	-	not-supported	yes	method unavailable in fixture
-paramiko	5.1.0	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:53511->127.0.0.1:48288: read: connection reset by peer
-paramiko	5.1.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:59339->127.0.0.1:60816: read: connection reset by peer
+paramiko	5.1.0	R6-other-length	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:44941->127.0.0.1:59270: read: connection reset by peer
+paramiko	5.1.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: read tcp 127.0.0.1:45429->127.0.0.1:50308: read: connection reset by peer
 asyncssh	2.24.2	baseline	1	1	yes	client sent NEWKEYS
 asyncssh	2.24.2	R1-short	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
 asyncssh	2.24.2	R1-long	0	0	yes	"client closed before NEWKEYS: SSH disconnect reason=2 ""Invalid ECDH server public key"""
@@ -89,3 +98,12 @@ russh	0.66.1	R4-off-curve	0	0	yes	client closed before NEWKEYS: EOF
 russh	0.66.1	R4-infinity	0	0	yes	client closed before NEWKEYS: EOF
 russh	0.66.1	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
 russh	0.66.1	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
+go-xcrypto	0.59.0	baseline	1	1	yes	client sent NEWKEYS
+go-xcrypto	0.59.0	R1-short	0	0	yes	client closed before NEWKEYS: EOF
+go-xcrypto	0.59.0	R1-long	0	0	yes	client closed before NEWKEYS: EOF
+go-xcrypto	0.59.0	R3-zero	0	0	yes	client closed before NEWKEYS: EOF
+go-xcrypto	0.59.0	baseline-p384	-	not-supported	yes	method unavailable in fixture
+go-xcrypto	0.59.0	R4-off-curve	-	not-supported	yes	method unavailable in fixture
+go-xcrypto	0.59.0	R4-infinity	-	not-supported	yes	method unavailable in fixture
+go-xcrypto	0.59.0	R6-other-length	0	0	yes	client closed before NEWKEYS: EOF
+go-xcrypto	0.59.0	R8-bad-signature	0	0	yes	client closed before NEWKEYS: EOF
