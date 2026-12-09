@@ -9,6 +9,17 @@ output=$2
 cert_dir=$3
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$output"
+# The alternate-choice fixture counts connections. Reset it before this table
+# so earlier farm runs cannot change the expected baseline.
+if docker inspect pqdown-go-alternate >/dev/null 2>&1; then
+    docker restart pqdown-go-alternate >/dev/null
+elif sudo -n docker inspect pqdown-go-alternate >/dev/null 2>&1; then
+    sudo -n docker restart pqdown-go-alternate >/dev/null
+else
+    echo 'pqdown-go-alternate is unavailable; start the TLS farm first' >&2
+    exit 2
+fi
+sleep 1
 : > "$output/summary.tsv"
 printf 'protocol\tfixture\tpolicy\tgrade\terror\n' >> "$output/summary.tsv"
 for policy in baseline nsa-2026-12 cnsa-2.0; do
