@@ -1,0 +1,273 @@
+package sshprobe
+
+import (
+	"bufio"
+	"crypto/ecdh"
+	"crypto/ed25519"
+	"crypto/mlkem"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/sha512"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"strconv"
+	"time"
+)
+
+const responderBanner = "SSH-2.0-pqdown-responder"
+
+// SSHResponderTrace records the complete cleartext exchange in both directions.
+type SSHResponderTrace struct {
+	Case          string `json:"case"`
+	ClientHex     string `json:"client_hex"`
+	ServerHex     string `json:"server_hex"`
+	ClientNewKeys bool   `json:"client_newkeys"`
+	Observation   string `json:"observation"`
+}
+
+type sshRecordedConn struct {
+	net.Conn
+	client []byte
+	server []byte
+}
+
+func (c *sshRecordedConn) Read(b []byte) (int, error) {
+	n, err := c.Conn.Read(b)
+	if n > 0 {
+		c.client = append(c.client, b[:n]...)
+	}
+	return n, err
+}
+
+func (c *sshRecordedConn) Write(b []byte) (int, error) {
+	n, err := c.Conn.Write(b)
+	if n > 0 {
+		c.server = append(c.server, b[:n]...)
+	}
+	return n, err
+}
+
+func validateResponderListen(address string) error {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil || host != "127.0.0.1" {
+		return errors.New("SSH responder must listen on 127.0.0.1:PORT")
+	}
+	n, err := strconv.Atoi(port)
+	if err != nil || n < 0 || n > 65535 {
+		return errors.New("invalid responder port")
+	}
+	return nil
+}
+
+func validSSHResponderCase(testCase string) bool {
+	switch testCase {
+	case "baseline", "R1-short", "R1-long", "R3-zero", "R4-off-curve", "R4-infinity", "R6-other-length", "R8-bad-signature":
+		return true
+	}
+	return false
+}
+
+// RespondSSH serves one local client at a time. A trace is written after each connection.
+func RespondSSH(address, testCase string, output io.Writer) error {
+	if err := validateResponderListen(address); err != nil {
+		return err
+	}
+	if !validSSHResponderCase(testCase) {
+		return fmt.Errorf("unsupported SSH responder case %q", testCase)
+	}
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	encoder := json.NewEncoder(output)
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			return err
+		}
+		trace := serveSSHConnection(conn, testCase)
+		if err := encoder.Encode(trace); err != nil {
+			return err
+		}
+	}
+}
+
+func serveSSHConnection(conn net.Conn, testCase string) SSHResponderTrace {
+	c := &sshRecordedConn{Conn: conn}
+	defer c.Close()
+	return serveSSHRecorded(c, testCase)
+}
+
+func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTrace) {
+	trace.Case = testCase
+	defer func() {
+		trace.ClientHex = hex.EncodeToString(c.client)
+		trace.ServerHex = hex.EncodeToString(c.server)
+	}()
+	c.SetDeadline(time.Now().Add(6 * time.Second))
+	r := bufio.NewReader(c)
+	clientBanner, err := readBanner(r)
+	if err != nil {
+		trace.Observation = "client identification: " + err.Error()
+		return
+	}
+	if _, err = io.WriteString(c, responderBanner+"\r\n"); err != nil {
+		trace.Observation = err.Error()
+		return
+	}
+	group := KexMLKEM768X25519
+	if testCase == "R4-off-curve" || testCase == "R4-infinity" {
+		group = KexMLKEM1024P384
+	}
+	mine, err := buildKexInit([]string{group}, []string{"ssh-ed25519"})
+	if err != nil || writePacket(c, mine) != nil {
+		trace.Observation = "server KEXINIT failed"
+		return
+	}
+	message, err := readPacket(r)
+	if err != nil {
+		trace.Observation = "client KEXINIT: " + err.Error()
+		return
+	}
+	theirs, err := parseKexInit(message)
+	if err != nil || !contains(theirs.Kex, group) || !contains(theirs.HostKey, "ssh-ed25519") {
+		trace.Observation = "client did not offer the required hybrid and host key"
+		return
+	}
+	if theirs.Follows && len(theirs.Kex) > 0 && theirs.Kex[0] != group {
+		if _, err = readPacket(r); err != nil {
+			trace.Observation = "guessed client init: " + err.Error()
+			return
+		}
+	}
+	message, err = readPacket(r)
+	if err != nil || len(message) == 0 || message[0] != msgKexECDH {
+		trace.Observation = "client hybrid init not received"
+		return
+	}
+	p := parser{b: message[1:]}
+	clientInit := p.str()
+	if p.err != nil || len(p.b) != 0 {
+		trace.Observation = "malformed client hybrid init"
+		return
+	}
+	var reply, secret []byte
+	if group == KexMLKEM1024P384 {
+		reply, secret, err = responderP384(clientInit)
+	} else {
+		reply, secret, err = responderX25519(clientInit)
+	}
+	if err != nil {
+		trace.Observation = "client hybrid init: " + err.Error()
+		return
+	}
+	switch testCase {
+	case "R1-short":
+		reply = append(reply[:mlkem.CiphertextSize768-1], reply[mlkem.CiphertextSize768:]...)
+	case "R1-long":
+		reply = append(reply[:mlkem.CiphertextSize768], append([]byte{0}, reply[mlkem.CiphertextSize768:]...)...)
+	case "R3-zero":
+		clear(reply[mlkem.CiphertextSize768:])
+	case "R4-off-curve":
+		clear(reply[mlkem.CiphertextSize1024:])
+		reply[mlkem.CiphertextSize1024] = 4
+	case "R4-infinity":
+		reply = append(reply[:mlkem.CiphertextSize1024], 0)
+	case "R6-other-length":
+		reply = append(reply, make([]byte, mlkem.CiphertextSize1024+97-len(reply))...)
+	}
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		trace.Observation = err.Error()
+		return
+	}
+	keyBlob := appendString(appendString(nil, []byte("ssh-ed25519")), public)
+	var h = sha256.New()
+	if group == KexMLKEM1024P384 {
+		h = sha512.New384()
+	}
+	for _, field := range [][]byte{[]byte(clientBanner), []byte(responderBanner), theirs.Raw, mine, keyBlob, clientInit, reply} {
+		h.Write(appendString(nil, field))
+	}
+	h.Write(secret)
+	exchangeHash := h.Sum(nil)
+	if testCase == "R8-bad-signature" {
+		exchangeHash[0] ^= 1
+	}
+	sig := appendString(appendString(nil, []byte("ssh-ed25519")), ed25519.Sign(private, exchangeHash))
+	out := appendString([]byte{msgKexReply}, keyBlob)
+	out = appendString(out, reply)
+	out = appendString(out, sig)
+	if err = writePacket(c, out); err != nil {
+		trace.Observation = "server reply: " + err.Error()
+		return
+	}
+	if err = writePacket(c, []byte{21}); err != nil {
+		trace.Observation = "server NEWKEYS: " + err.Error()
+		return
+	}
+	c.SetReadDeadline(time.Now().Add(800 * time.Millisecond))
+	message, err = readPacket(r)
+	if err != nil {
+		trace.Observation = "client closed before NEWKEYS: " + err.Error()
+		return
+	}
+	trace.ClientNewKeys = len(message) > 0 && message[0] == 21
+	if trace.ClientNewKeys {
+		trace.Observation = "client sent NEWKEYS"
+	} else {
+		trace.Observation = fmt.Sprintf("client sent SSH message %d before NEWKEYS", message[0])
+	}
+	return
+}
+
+func responderX25519(init []byte) ([]byte, []byte, error) {
+	if len(init) != mlkem.EncapsulationKeySize768+32 {
+		return nil, nil, errors.New("wrong client hybrid length")
+	}
+	ek, err := mlkem.NewEncapsulationKey768(init[:mlkem.EncapsulationKeySize768])
+	if err != nil {
+		return nil, nil, err
+	}
+	kpq, ciphertext := ek.Encapsulate()
+	xk, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, nil, err
+	}
+	kcl, err := x25519Shared(xk, init[mlkem.EncapsulationKeySize768:])
+	if err != nil {
+		return nil, nil, err
+	}
+	sum := sha256.Sum256(append(kpq, kcl...))
+	return append(ciphertext, xk.PublicKey().Bytes()...), appendString(nil, sum[:]), nil
+}
+
+func responderP384(init []byte) ([]byte, []byte, error) {
+	if len(init) != mlkem.EncapsulationKeySize1024+97 {
+		return nil, nil, errors.New("wrong P-384 client hybrid length")
+	}
+	ek, err := mlkem.NewEncapsulationKey1024(init[:mlkem.EncapsulationKeySize1024])
+	if err != nil {
+		return nil, nil, err
+	}
+	kpq, ciphertext := ek.Encapsulate()
+	xk, err := ecdh.P384().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, nil, err
+	}
+	peer, err := ecdh.P384().NewPublicKey(init[mlkem.EncapsulationKeySize1024:])
+	if err != nil {
+		return nil, nil, err
+	}
+	kcl, err := xk.ECDH(peer)
+	if err != nil {
+		return nil, nil, err
+	}
+	sum := sha512.Sum384(append(kpq, kcl...))
+	return append(ciphertext, xk.PublicKey().Bytes()...), appendString(nil, sum[:]), nil
+}

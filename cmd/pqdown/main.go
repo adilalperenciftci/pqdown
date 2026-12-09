@@ -36,6 +36,9 @@ func run(args []string) int {
 	if len(args) > 0 && args[0] == "conformance" {
 		return runConformance(args[1:])
 	}
+	if len(args) > 0 && args[0] == "respond" {
+		return runRespond(args[1:])
+	}
 	if len(args) == 0 || args[0] != "tls" {
 		usage(os.Stderr)
 		return 2
@@ -235,6 +238,7 @@ func usage(w io.Writer) {
        pqdown audit --targets FILE [flags]
        pqdown conformance tls host[:port] --tests IDs [flags]
        pqdown conformance ssh host[:port] --tests C1,C2,C3,C4 [flags]
+       pqdown respond ssh --listen 127.0.0.1:PORT --case ID
        pqdown tls --explain ID
        pqdown ssh --explain ID
        pqdown --version

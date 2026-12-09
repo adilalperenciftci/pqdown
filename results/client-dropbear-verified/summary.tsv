@@ -1,0 +1,13 @@
+version	case	expected NEWKEYS	observed NEWKEYS	match
+2026.94	baseline	true	true	yes
+2026.94	R1-short	false	false	yes
+2026.94	R1-long	false	false	yes
+2026.94	R3-zero	false	false	yes
+2026.94	R6-other-length	false	false	yes
+2026.94	R8-bad-signature	false	false	yes
+2026.95	baseline	true	true	yes
+2026.95	R1-short	false	false	yes
+2026.95	R1-long	false	false	yes
+2026.95	R3-zero	false	false	yes
+2026.95	R6-other-length	false	false	yes
+2026.95	R8-bad-signature	false	false	yes

@@ -6,6 +6,13 @@
 | Dropbear 2026.94 | fail | pass | pass |
 | Dropbear 2026.95 | pass | pass | pass |
 
+| SSH client fixture | Valid baseline | R1 short/long | R3 zero | R6 other length | R8 bad signature |
+| --- | --- | --- | --- | --- | --- |
+| Dropbear 2026.94 | NEWKEYS | abort | abort | abort | abort |
+| Dropbear 2026.95 | NEWKEYS | abort | abort | abort | abort |
+
+The client rows come from `farm/ssh/dropbear-client-farm.sh ./pqdown results/client-dropbear-verified`. The responder records the bytes in both directions and whether the client sent NEWKEYS. See [responders.md](docs/responders.md) for the exact case definitions and untested cases.
+
 The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
 
 ```text
