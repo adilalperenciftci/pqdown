@@ -12,29 +12,29 @@
 
 Five more TLS server drivers were exercised on loopback: Node.js 18.19.1, OpenJDK 25 JSSE, Bouncy Castle JSSE 1.86, .NET 10 SslStream, and Erlang/OTP 28 ssl. The [checked table](results/tls-server-extra/summary.tsv) records each A1-B6 status. Several B2 or ticket-path cells are explicitly inconclusive for these short-lived fixture servers.
 
-| SSH client fixture | Valid baseline | R1 short/long | R3 zero | R5 unoffered | R6 other length | R8 bad signature |
-| --- | --- | --- | --- | --- | --- | --- |
-| Dropbear 2026.94 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| Dropbear 2026.95 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| wolfSSH 1.6.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| libssh 0.12.2 | NEWKEYS | abort | abort | no key exchange | abort | reject after NEWKEYS |
-| OpenSSH 10.2p1 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| Paramiko 5.1.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| AsyncSSH 2.24.2 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| JSch 2.28.9 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| russh 0.66.1 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| Go x/crypto/ssh 0.59.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
-| PuTTY plink 0.83 | NEWKEYS | abort | abort | no key exchange | details withheld pending maintainer contact | abort |
+| SSH client fixture | Valid baseline | R1 short/long | R3 zero | R5 unoffered | R6 other length | R8 bad signature | R8 rekey key |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Dropbear 2026.94 | NEWKEYS | abort | abort | no key exchange | abort | abort | withheld |
+| Dropbear 2026.95 | NEWKEYS | abort | abort | no key exchange | abort | abort | withheld |
+| wolfSSH 1.6.0 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| libssh 0.12.2 | NEWKEYS | abort | abort | no key exchange | abort | reject after NEWKEYS | inconclusive |
+| OpenSSH 10.2p1 | NEWKEYS | abort | abort | no key exchange | abort | abort | reject |
+| Paramiko 5.1.0 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| AsyncSSH 2.24.2 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| JSch 2.28.9 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| russh 0.66.1 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
+| Go x/crypto/ssh 0.59.0 | NEWKEYS | abort | abort | no key exchange | abort | abort | reject |
+| PuTTY plink 0.83 | NEWKEYS | abort | abort | no key exchange | details withheld pending maintainer contact | abort | reject |
 
 | TLS client group | Tested builds | Case cells | Result |
 | --- | ---: | ---: | --- |
 | Hybrid-capable libraries and tools | 16 | 240 | decided or explicitly inconclusive |
 | Classical-only first flights | 5 | 75 | capability and applicable checks recorded |
 
-The [TLS client matrix](docs/tls-client-matrix.md) records all 315 cells across 21 builds. The responder first completed a valid TLS 1.3 handshake and verified client Finished. Changed ServerHello and HelloRetryRequest cases have separate decision rules; a missing first-flight hybrid share is recorded as a capability limit. Private observations are withheld from the public table pending maintainer contact.
+The [TLS client matrix](docs/tls-client-matrix.md) records all 315 cells across 21 builds. The responder first completed a valid TLS 1.3 handshake and verified client Finished. Changed ServerHello and HelloRetryRequest cases have separate decision rules; a missing first-flight hybrid share is recorded as a capability limit. Private observations are withheld from the public table pending maintainer contact. In the prepared lab, `farm/tls-clients/run-all.py ./pqdown ../matrix ../matrix/tls-traces results/tls-client-matrix.tsv` reruns the client table.
 
-The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The additional server rows come from `farm/ssh/server-extra.py ./pqdown results/server-extra`. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
+The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The encrypted rekey rows come from `farm/ssh/rekey-matrix.py ../matrix ../matrix/rekey-traces`; its [full table](results/client-rekey/summary.tsv) retains the inconclusive reasons. The additional server rows come from `farm/ssh/server-extra.py ./pqdown results/server-extra`. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
 
 The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
 

@@ -45,7 +45,8 @@ for case in cases:
             group = os.environ.get("TLS_GROUPS", group)
             command = [arg.format(port=port, ca=ca, leaf=leaf, group=group) for arg in template]
             try:
-                client = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL, timeout=10)
+                client = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL, timeout=10,
+                                        cwd=os.environ.get("PQDOWN_CLIENT_CWD"))
                 (root / f"{case}-client.log").write_bytes(client.stdout + client.stderr)
                 exit_code = client.returncode
             except subprocess.TimeoutExpired as exc:

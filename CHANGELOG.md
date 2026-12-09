@@ -2,8 +2,9 @@
 
 ## 0.2.0
 
-- Add a loopback TLS 1.3 responder with transcript-consistent ServerHello and HelloRetryRequest cases, signed and encrypted server flights, and client Finished verification. Record 315 cells from 21 TLS client builds, including explicit inconclusive and unsupported cases.
+- Add a loopback TLS 1.3 responder with transcript-consistent ServerHello and HelloRetryRequest cases, signed and encrypted server flights, and client Finished verification. Record 315 cells from 21 TLS client builds, including explicit inconclusive and unsupported cases, with a prepared-lab rerun command.
 - Extend the SSH client matrix with PuTTY plink 0.83 and an unoffered-method check across twelve PQ-capable clients. Check capability for Erlang/OTP 28 ssh, Node ssh2 1.17.0 and TinySSH 20261101. Keep private observations outside the public repository.
+- Add an encrypted SSH rekey fixture with a same-key control and a changed-key case. Record three first-key-pinned client decisions and explicit inconclusive cells for drivers that do not reach a repeated exchange or lack a pin. Keep private observations outside the public repository.
 - Add five loopback TLS server fixtures for JSSE, BCJSSE, Node.js, .NET and Erlang; record all A1-B6 statuses, including undecidable controls.
 - Add opt-in SSH client response checks for changed hybrid replies, with loopback-only listening and bidirectional wire traces. The prepared lab covers eleven PQ-capable client builds.
 - Record Dropbear 2025.89 and 2026.94 failing the ML-KEM encapsulation-key validation check and Dropbear 2026.95 passing after upstream commit `9578b644`, with patch credit to György Bolyki.

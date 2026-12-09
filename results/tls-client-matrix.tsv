@@ -41,7 +41,7 @@ curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R5-unoffered	pass	client closed before e
 curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
 curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-unoffered	pass	client closed before encrypted traffic
 curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-second	pass	client closed before encrypted traffic
-curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-group-change	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-group-change	inconclusive	client timed out after ServerHello
 curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
 curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls12-sentinel	pass	client rejected marker before Finished
 curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	baseline	pass	client Finished verified
@@ -71,7 +71,7 @@ wolfssl-example	wolfSSL 5.9.4	R5-unoffered	pass	client fatal alert 47 before enc
 wolfssl-example	wolfSSL 5.9.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
 wolfssl-example	wolfSSL 5.9.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
 wolfssl-example	wolfSSL 5.9.4	R7-second	pass	client fatal alert 10 before encrypted traffic
-wolfssl-example	wolfSSL 5.9.4	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-group-change	inconclusive	no different first-flight group for changed ServerHello
 wolfssl-example	wolfSSL 5.9.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
 wolfssl-example	wolfSSL 5.9.4	R9-tls12-sentinel	inconclusive	server did not emit a downgrade sentinel
 bouncycastle	Bouncy Castle TLS 1.86	baseline	pass	client Finished verified
@@ -100,8 +100,8 @@ java-jsse	OpenJDK 25.0.5.1	R4-infinity	pass	client fatal alert 47 before encrypt
 java-jsse	OpenJDK 25.0.5.1	R5-unoffered	pass	client fatal alert 10 before encrypted traffic
 java-jsse	OpenJDK 25.0.5.1	R6-other-length	pass	client fatal alert 47 before encrypted traffic
 java-jsse	OpenJDK 25.0.5.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
-java-jsse	OpenJDK 25.0.5.1	R7-second	inconclusive	client has no offered group without a first-flight share
-java-jsse	OpenJDK 25.0.5.1	R7-group-change	inconclusive	client has no offered group without a first-flight share
+java-jsse	OpenJDK 25.0.5.1	R7-second	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-group-change	pass	client fatal alert 40 before encrypted traffic
 java-jsse	OpenJDK 25.0.5.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
 java-jsse	OpenJDK 25.0.5.1	R9-tls12-sentinel	pass	client rejected marker before Finished
 go-crypto-tls	Go 1.27.4	baseline	pass	client Finished verified
@@ -130,8 +130,8 @@ rustls	rustls 0.23.48	R4-infinity	no-pq-share	client did not offer the required 
 rustls	rustls 0.23.48	R5-unoffered	pass	client closed before encrypted traffic
 rustls	rustls 0.23.48	R6-other-length	pass	client closed before encrypted traffic
 rustls	rustls 0.23.48	R7-unoffered	pass	client closed before encrypted traffic
-rustls	rustls 0.23.48	R7-second	inconclusive	client has no offered group without a first-flight share
-rustls	rustls 0.23.48	R7-group-change	inconclusive	client has no offered group without a first-flight share
+rustls	rustls 0.23.48	R7-second	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-group-change	pass	client closed before encrypted traffic
 rustls	rustls 0.23.48	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
 rustls	rustls 0.23.48	R9-tls12-sentinel	pass	client rejected marker before Finished
 boringssl	BoringSSL 1008a51	baseline	pass	client Finished verified
