@@ -854,7 +854,7 @@ exit=1
 ## Private lab names and addresses
 
 ```text
-$ rg -l -i 'Administrator|BIJKRPO|Bluex|172[.]28[.]' .
+$ rg -l -i -f /srv/pqdown/matrix/verify-round2/private-identifiers.txt .
 (no output)
 exit=1
 ```
