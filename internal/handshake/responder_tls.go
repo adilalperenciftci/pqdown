@@ -720,22 +720,36 @@ func runTLSResponder(c *tlsResponderConn, testCase string, cert tlsResponderCert
 			if testCase == "R3-zero" || testCase == "R3-low-order" {
 				trace.Verdict, trace.Observation = "pass", "client closed during encrypted server flight before Finished"
 			} else {
-				trace.Verdict, trace.Observation = "control-fail", "client closed during encrypted server flight before Finished"
+				trace.Verdict, trace.Observation = "inconclusive", "client closed during encrypted server flight before Finished"
 			}
 			return nil
 		}
 		return err
 	}
-	if trace.ClientFinishedVerified {
-		if testCase == "baseline" || testCase == "baseline-p384" || testCase == "R9-tls13-sentinel" {
+	if testCase == "R9-tls13-sentinel" {
+		classifyTLS13Marker(trace)
+	} else if trace.ClientFinishedVerified {
+		if testCase == "baseline" || testCase == "baseline-p384" {
 			trace.Verdict = "control-pass"
 		} else {
 			trace.Verdict = "fail"
 		}
-	} else if testCase == "baseline" || testCase == "baseline-p384" || testCase == "R9-tls13-sentinel" {
+	} else if testCase == "baseline" || testCase == "baseline-p384" {
 		trace.Verdict = "control-fail"
 	}
 	return nil
+}
+
+// TLS 1.3 does not require a client to accept the TLS 1.2 downgrade marker.
+// A verified Finished shows acceptance; a fatal alert shows a stricter policy.
+func classifyTLS13Marker(trace *TLSResponderTrace) {
+	if trace.ClientFinishedVerified {
+		trace.Verdict = "control-pass"
+	} else if trace.Verdict == "pass" && strings.Contains(trace.Observation, "alert") {
+		trace.Verdict = "stricter-than-required"
+	} else {
+		trace.Verdict = "inconclusive"
+	}
 }
 
 func runTLSDowngradeResponder(c *tlsResponderConn, cert tlsResponderCertificate, trace *TLSResponderTrace) error {

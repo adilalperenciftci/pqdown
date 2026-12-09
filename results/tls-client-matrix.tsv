@@ -222,7 +222,7 @@ botan	Botan 3.14.1	R6-other-length	pass	client fatal alert 47 before encrypted t
 botan	Botan 3.14.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
 botan	Botan 3.14.1	R7-second	pass	client fatal alert 10 before encrypted traffic
 botan	Botan 3.14.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
-botan	Botan 3.14.1	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+botan	Botan 3.14.1	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert
 botan	Botan 3.14.1	R9-tls12-sentinel	pass	client rejected marker before Finished
 nodejs	Node.js 18.19.1	baseline	pass	client Finished verified
 nodejs	Node.js 18.19.1	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
@@ -282,7 +282,7 @@ erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R6-other-length	no-pq-share	client did no
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-second	pass	client fatal alert 10 before encrypted traffic
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-group-change	pass	client fatal alert 10 before encrypted traffic
-erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls12-sentinel	pass	client rejected marker before Finished
 chromium	Chromium 159.0.8154.6	baseline	pass	client Finished verified
 chromium	Chromium 159.0.8154.6	R1-short	pass	client fatal alert 80 before encrypted traffic

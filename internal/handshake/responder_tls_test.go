@@ -110,3 +110,23 @@ func FuzzTLSRecordInspection(f *testing.F) {
 		_ = clientAdvertisedTLS13(raw)
 	})
 }
+
+func TestClassifyTLS13Marker(t *testing.T) {
+	tests := []struct {
+		name, observation, original, want string
+		finished                          bool
+	}{
+		{"accepted", "client Finished verified", "", "control-pass", true},
+		{"fatal alert", "client plaintext alert 022f before Finished", "pass", "stricter-than-required", false},
+		{"unexplained close", "client closed", "", "inconclusive", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			trace := TLSResponderTrace{Observation: test.observation, Verdict: test.original, ClientFinishedVerified: test.finished}
+			classifyTLS13Marker(&trace)
+			if trace.Verdict != test.want {
+				t.Fatalf("got %q, want %q", trace.Verdict, test.want)
+			}
+		})
+	}
+}

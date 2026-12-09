@@ -87,12 +87,6 @@ TLS12 = {
     "firefox": "firefox-tls12",
 }
 
-WITHHELD = {
-    ("botan", "R9-tls13-sentinel"),
-    ("erlang-ssl", "R9-tls13-sentinel"),
-}
-
-
 def record(root, directory, case):
     trace = root / directory / f"{case}.jsonl"
     if not trace.exists() or trace.stat().st_size == 0:
@@ -107,14 +101,14 @@ def record(root, directory, case):
 def public_status(client, case, verdict, observation):
     if client == "boringssl" and (case == "baseline-p384" or case.startswith("R4-")):
         return "no-p384-method", "the tested bssl build rejects SecP384r1MLKEM1024 in its curves option"
-    if (client, case) in WITHHELD:
-        return "withheld", "details withheld pending maintainer contact"
     if "did not offer the required hybrid" in observation:
         return "no-pq-share", observation
     if "no offered group without a first-flight share" in observation:
         return "inconclusive", observation
     if case == "R9-tls13-sentinel" and verdict == "control-pass":
         return "pass", "TLS 1.3 handshake completed with marker"
+    if case == "R9-tls13-sentinel" and verdict in ("stricter-than-required", "control-fail") and "alert" in observation:
+        return "stricter-than-required", "client rejected marker during TLS 1.3 with a fatal alert"
     if case == "R9-tls12-sentinel" and verdict == "pass":
         return "pass", "client rejected marker before Finished"
     if case.startswith("baseline") and verdict == "control-pass":
