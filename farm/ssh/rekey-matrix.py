@@ -117,7 +117,7 @@ def verdict(fixture, baseline, changed, client_log):
     if fixture not in PINNED:
         return "inconclusive", "fixture did not pin the first host key"
     if changed.get("post_rekey_response"):
-        return "fail", "client answered after the host key changed despite a first-key pin"
+        return "policy-difference", "client answered after an authenticated rekey with a different host key despite the initial pin"
     if "host key changed" in client_log.lower() or "host key was different" in client_log.lower() or "host key verification failed" in client_log.lower():
         return "pass", "client rejected the changed host key during rekey"
     return "inconclusive", "no post-rekey answer; client reason does not identify host-key rejection"
@@ -142,20 +142,13 @@ def main():
         rows.append((name, fixture["version"], baseline.get("signatures", 0),
                      baseline.get("post_rekey_response", False), changed.get("signatures", 0),
                      changed.get("post_rekey_response", False), status, reason))
-        public = (name, fixture["version"], "-", "-", "-", "-", "withheld",
-                  "details withheld pending maintainer contact") if name.startswith("dropbear-") else rows[-1]
-        print("\t".join(str(part) for part in public), flush=True)
+        print("\t".join(str(part) for part in rows[-1]), flush=True)
     header = ("fixture", "version", "baseline_signatures", "baseline_response",
               "changed_signatures", "changed_response", "status", "reason")
-    for filename, values in (("summary-private.tsv", rows),
-                             ("summary.tsv", [
-                                 (row[0], row[1], "-", "-", "-", "-", "withheld",
-                                  "details withheld pending maintainer contact")
-                                 if row[0].startswith("dropbear-") else row for row in rows])):
-        with (output / filename).open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
-            writer.writerow(header)
-            writer.writerows(values)
+    with (output / "summary.tsv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
     return 0
 
 

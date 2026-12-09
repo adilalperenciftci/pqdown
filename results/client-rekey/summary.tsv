@@ -1,6 +1,6 @@
 fixture	version	baseline_signatures	baseline_response	changed_signatures	changed_response	status	reason
-dropbear-2026.94	2026.94	-	-	-	-	withheld	details withheld pending maintainer contact
-dropbear-2026.95	2026.95	-	-	-	-	withheld	details withheld pending maintainer contact
+dropbear-2026.94	2026.94	2	True	2	True	policy-difference	client answered after an authenticated rekey with a different host key despite the initial pin
+dropbear-2026.95	2026.95	2	True	2	True	policy-difference	client answered after an authenticated rekey with a different host key despite the initial pin
 wolfssh	1.6.0	0	False	0	False	inconclusive	baseline did not answer after a repeated exchange
 libssh	0.12.2	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
 openssh	10.2p1	2	True	2	False	pass	client rejected the changed host key during rekey

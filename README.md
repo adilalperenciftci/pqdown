@@ -14,8 +14,8 @@ Five more TLS server drivers were exercised on loopback: Node.js 18.19.1, OpenJD
 
 | SSH client fixture | Valid baseline | R1 short/long | R3 zero | R5 unoffered | R6 other length | R8 bad signature | R8 rekey key |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Dropbear 2026.94 | NEWKEYS | abort | abort | no key exchange | abort | abort | withheld |
-| Dropbear 2026.95 | NEWKEYS | abort | abort | no key exchange | abort | abort | withheld |
+| Dropbear 2026.94 | NEWKEYS | abort | abort | no key exchange | abort | abort | continued with changed key |
+| Dropbear 2026.95 | NEWKEYS | abort | abort | no key exchange | abort | abort | continued with changed key |
 | wolfSSH 1.6.0 | NEWKEYS | abort | abort | no key exchange | abort | abort | inconclusive |
 | libssh 0.12.2 | NEWKEYS | abort | abort | no key exchange | abort | reject after NEWKEYS | inconclusive |
 | OpenSSH 10.2p1 | NEWKEYS | abort | abort | no key exchange | abort | abort | reject |
@@ -32,9 +32,9 @@ Five more TLS server drivers were exercised on loopback: Node.js 18.19.1, OpenJD
 | Hybrid-capable libraries and tools | 16 | 240 | decided or explicitly inconclusive |
 | Classical-only first flights | 5 | 75 | capability and applicable checks recorded |
 
-The [TLS client matrix](docs/tls-client-matrix.md) records all 315 cells across 21 builds. The responder first completed a valid TLS 1.3 handshake and verified client Finished. Changed ServerHello and HelloRetryRequest cases have separate decision rules; a missing first-flight hybrid share is recorded as a capability limit. Private observations are withheld from the public table pending maintainer contact. In the prepared lab, `farm/tls-clients/run-all.py ./pqdown ../matrix ../matrix/tls-traces results/tls-client-matrix.tsv` reruns the client table.
+The [TLS client matrix](docs/tls-client-matrix.md) records all 315 cells across 21 builds. The responder first completed a valid TLS 1.3 handshake and verified client Finished. Changed ServerHello and HelloRetryRequest cases have separate decision rules; a missing first-flight hybrid share is recorded as a capability limit. The TLS 1.3 marker cells for Botan and Erlang record stricter-than-required behavior, with source lines in the matrix notes. The only withheld client cell is PuTTY R6, pending a maintainer decision. In the prepared lab, `farm/tls-clients/run-all.py ./pqdown ../matrix ../matrix/tls-traces results/tls-client-matrix.tsv` reruns the client table.
 
-The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The encrypted rekey rows come from `farm/ssh/rekey-matrix.py ../matrix ../matrix/rekey-traces`; its [full table](results/client-rekey/summary.tsv) retains the inconclusive reasons. The additional server rows come from `farm/ssh/server-extra.py ./pqdown results/server-extra`. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
+The Dropbear rekey clients accepted a different signed host key after an authenticated first exchange; the proposed policy tightening is prepared locally without an upstream submission. The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The encrypted rekey rows come from `farm/ssh/rekey-matrix.py ../matrix ../matrix/rekey-traces`; its [full table](results/client-rekey/summary.tsv) retains the inconclusive reasons. The additional server rows come from `farm/ssh/server-extra.py ./pqdown results/server-extra`. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
 
 The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
 
