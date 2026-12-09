@@ -1117,10 +1117,10 @@ exit=0
 ### Encrypted SSH rekey matrix
 
 ```text
-$ farm/ssh/rekey-matrix.py LAB_ROOT OUTPUT_DIRECTORY
+$ cat results/client-rekey/summary.tsv
 fixture	version	baseline_signatures	baseline_response	changed_signatures	changed_response	status	reason
-dropbear-2026.94	2026.94	-	-	-	-	withheld	details withheld pending maintainer contact
-dropbear-2026.95	2026.95	-	-	-	-	withheld	details withheld pending maintainer contact
+dropbear-2026.94	2026.94	2	True	2	True	policy-difference	client answered after an authenticated rekey with a different host key despite the initial pin
+dropbear-2026.95	2026.95	2	True	2	True	policy-difference	client answered after an authenticated rekey with a different host key despite the initial pin
 wolfssh	1.6.0	0	False	0	False	inconclusive	baseline did not answer after a repeated exchange
 libssh	0.12.2	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
 openssh	10.2p1	2	True	2	False	pass	client rejected the changed host key during rekey
@@ -1418,7 +1418,7 @@ botan	Botan 3.14.1	R6-other-length	pass	client fatal alert 47 before encrypted t
 botan	Botan 3.14.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
 botan	Botan 3.14.1	R7-second	pass	client fatal alert 10 before encrypted traffic
 botan	Botan 3.14.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
-botan	Botan 3.14.1	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+botan	Botan 3.14.1	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert
 botan	Botan 3.14.1	R9-tls12-sentinel	pass	client rejected marker before Finished
 nodejs	Node.js 18.19.1	baseline	pass	client Finished verified
 nodejs	Node.js 18.19.1	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
@@ -1478,7 +1478,7 @@ erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R6-other-length	no-pq-share	client did no
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-second	pass	client fatal alert 10 before encrypted traffic
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-group-change	pass	client fatal alert 10 before encrypted traffic
-erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert
 erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls12-sentinel	pass	client rejected marker before Finished
 chromium	Chromium 159.0.8154.6	baseline	pass	client Finished verified
 chromium	Chromium 159.0.8154.6	R1-short	pass	client fatal alert 80 before encrypted traffic
@@ -1516,13 +1516,13 @@ exit=0
 ### Six cross builds
 
 ```text
-$ sha256sum binaries-final2/*
-c8de2d525acdf43c63676a00d0f7482fae39233311960509938bbdc15f6dae8a  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-darwin-amd64
-984fee40a1abc79bbd4601c1b5e812e40ba88784c0e329b2c747e84fdce0fbd8  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-darwin-arm64
-9f797fd82ae2e4046e418f72fe559c61a158eb0d6b0f49e95bdc65d679f99d2d  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-linux-amd64
-6f3a2e4f309d1e4a6b8db53e091d1dcd7416bed6fddb4a07e0e50260fe52421b  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-linux-arm64
-42f9d6136b58ae9a88efe03771583d1455aaaac0556f7c43993b37a57a8b503b  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-windows-amd64.exe
-4273e666cead336aa4889f5a5b8bdad5a3894fb29fe3a3b66799d110faec439a  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-windows-arm64.exe
+$ python3 round3-build.py
+0db7e6104300ac39b534077e84189b9456664a8f5ea78eb18faf2d29e7da43a7  pqdown-linux-amd64
+21589596bc6f5c9fa3d8fab0f4d85c95580cb8fb99085d3ca5f2e687421ea299  pqdown-darwin-amd64
+86d2be055c9f17e9d29d5755924cf08269dabbd7629a379923467803d15fc3db  pqdown-windows-arm64.exe
+86f57352e473a29ecb1b565618b6464e6a5a24f68ab8882decd58554241960d2  pqdown-linux-arm64
+a14bb7eca80fba043ff16a8036c22890cad3b13fe2d50a6d72478a4a7e39a3a4  pqdown-darwin-arm64
+c1e4e23a27c75ad13ab1b1692e2797755ff89a40ff4e20c3b3d0298b921f9723  pqdown-windows-amd64.exe
 exit=0
 ```
 
@@ -1580,6 +1580,173 @@ The directory result is the public SSH host-key fingerprint in README.md. The tw
 
 ```text
 $ git log --format='%h %an <%ae> %s'
+720fc0b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Run the prepared TLS client matrix in one command
+707a041 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise host key changes during SSH rekey
+ecbdcd7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Check unoffered SSH key exchange methods
+9b23a65 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Keep lab identifiers out of verification notes
+26580c7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record final lab verification
+4fd0f37 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add five TLS server fixtures
+7e8fd26 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Align release notes with client matrix
+ebcb93c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Reset alternate fixture before audit table
+bc5160a Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Extend SSH client and server fixture coverage
+f5335be Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record loopback TLS client matrix
+a57c6e6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add authenticated loopback TLS client responder
+d6127bd Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record verified SSH client response matrix
+f6ed5d0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH client response checks and Dropbear fixtures
+4d916b7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document Dropbear ML-KEM validation before and after fix
+1de2749 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Include cited rules in SSH conformance JSON
+be3f1bb Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cite SSH conformance requirements
+fb49920 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record older SSH fixture applicability
+73e92a0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record transcript check on P-384 fixture
+3875d11 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise P-384 SSH hybrid validation
+6e74273 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Clarify SSH matrix applicability
+3b40645 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document SSH conformance JSON fields
+997cca3 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH hybrid conformance checks
+0bb6564 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record SSH farm expectations beside observations
+7436e98 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record final v0.2 verification
+90071cf Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add AWS-LC release to conformance farm
+059db52 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Distinguish local TLS version errors from peer rejection
+86acd3d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Read SSH audit fixture table with fifth check
+8474999 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise changed retry hello and transcript checks
+9033417 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify changed SSH KEXINIT through local relay
+dd46b39 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document audit and TLS conformance results
+a21fba6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover SSH input parsers with fuzz targets
+cf7c861 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Stop audit probing after reset signals
+7311751 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add explicit TLS key share conformance checks
+8fed898 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Compare audit pages against expected policy grades
+a860474 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record receipt of encrypted TLS handshake flight
+874e443 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Show farm-tested remediation examples
+5fc4e9f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify hybrid-only server configuration recipes
+81129fe Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Package audit as a container and composite action
+c6f4260 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise SSH checks against AsyncSSH
+f31cb2f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Report verified legacy TLS key exchange
+c4d46c4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Detect SSH after pre-identification lines
+725b115 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Evaluate inventory observations from policy data
+d7d89e8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Inventory accepted TLS signature schemes
+8cb02b3 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify ML-DSA TLS handshake signatures
+e94a170 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add certificate-chain audit fixtures
+4fc44a4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Recognize ML-DSA certificates and verified TLS groups
+f141660 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add endpoint audit command and farm runner
+e78bb1d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Correct curve inventory and policy citations
+b583f46 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Render observed endpoint inventory against named policies
+fa7eea8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add sourced audit policy profiles
+23eedfd Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Probe advertised SSH host key algorithms separately
+aa8fb86 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover upstream OpenSSH without strict key exchange
+61d9a14 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add loopback SSH server fixture farm
+5acc485 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Ignore Dropbear KEX guess marker in inventory
+fa0ce3c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH key exchange checks
+63cdc5b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update install instructions
+770f1ab Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record review verification and authorized host reports
+dfe2ede Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update reports and verified fixture matrix
+d716087 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Separate policy verdicts and bound human evidence
+f648cd0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record release verification output
+e737507 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document results and add release preparation
+9114a7d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Complete test catalog and pinned server fixtures
+b50f3cf Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise downgrade controls and session resumption
+684df7e Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add controlled group probes and Go server fixture
+e8e7d3c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add support and preference tests with reports
+9d2ba79 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify TLS 1.3 classical and hybrid handshakes
+6e08879 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add bounded TLS record and hello codecs
+a49f1b8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add named group key share encoders
+2591588 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document TLS group values and client architecture
+exit=0
+```
+
+## Round 3 checks
+
+The TLS 1.3 marker rule was corrected before this run. The two stricter cells below were observed again with the current responder. The SSH rekey table above was regenerated after opening the Dropbear policy difference. The PuTTY R6 encrypted follow-up remains in the private lab record.
+
+### Go build
+
+```text
+$ go build ./...
+(no output)
+exit=0
+```
+
+### Go race tests
+
+```text
+$ go test ./... -race
+ok  	github.com/adilalperenciftci/pqdown/cmd/pqdown	1.041s
+ok  	github.com/adilalperenciftci/pqdown/farm/auditcert	(cached)
+?   	github.com/adilalperenciftci/pqdown/farm/go-server	[no test files]
+?   	github.com/adilalperenciftci/pqdown/farm/tls-clients/fixtures	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/audit	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/catalog	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/conformance	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/groups	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/handshake	1.638s
+ok  	github.com/adilalperenciftci/pqdown/internal/intercept	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/report	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	(cached)
+?   	github.com/adilalperenciftci/pqdown/internal/target	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/wire	(cached)
+exit=0
+```
+
+### Go vet
+
+```text
+$ go vet ./...
+(no output)
+exit=0
+```
+
+### Dropbear current-main policy check
+
+```text
+$ test-dropbear-rekey.py DBCLIENT LAB_DIRECTORY
+baseline	1	signatures=2	response=True	key_mismatch=False	pass
+baseline	2	signatures=2	response=True	key_mismatch=False	pass
+baseline	3	signatures=2	response=True	key_mismatch=False	pass
+changed	1	signatures=2	response=False	key_mismatch=True	pass
+changed	2	signatures=2	response=False	key_mismatch=True	pass
+changed	3	signatures=2	response=False	key_mismatch=True	pass
+exit=0
+```
+
+### TLS 1.3 marker recheck
+
+```text
+$ run-all.py (botan-pq, erlang28)
+botan-pq	stricter-than-required	client plaintext alert 022f before Finished
+erlang28	stricter-than-required	client plaintext alert 022f before Finished
+exit=0
+```
+
+### Current leak and identity checks
+
+```text
+$ rg -n -i 'Administrator|BIJKRPO|Bluex|172\.28\.|BEGIN .* PRIVATE KEY' --glob '!*.jsonl' --glob '!VERIFY.md' .
+(no output)
+exit=1
+$ git ls-files | rg 'FINDINGS_PRIVATE|\.(key|pem)$'
+(no output)
+exit=1
+$ gitleaks dir --no-banner --no-color -f json -r REPORT .
+11:16PM INF scanned ~3166768 bytes (3.17 MB) in 730ms
+11:16PM WRN leaks found: 1
+exit=1
+dir: [('README.md', 142, 'generic-api-key')]
+$ gitleaks git --no-banner --no-color -f json -r REPORT .
+11:16PM INF 73 commits scanned.
+11:16PM INF scanned ~3390522 bytes (3.39 MB) in 839ms
+11:16PM WRN leaks found: 2
+exit=1
+git: [('README.md', 96, 'generic-api-key'), ('README.md', 96, 'generic-api-key')]
+```
+
+The scanner matches are the public SSH host-key fingerprint in README.md and two historical copies of it. The tree contains no private key or credential in these checks.
+
+### Current commit log
+
+```text
+$ git log --format='%h %an <%ae> %s'
+26d4fb6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record observed SSH rekey key policy
+39cd017 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add encrypted SSH reply length fixture
+b8c49db Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Classify TLS 1.3 downgrade markers by observed behavior
+9ae2d5a Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record final client farm and rekey verification
 720fc0b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Run the prepared TLS client matrix in one command
 707a041 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise host key changes during SSH rekey
 ecbdcd7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Check unoffered SSH key exchange methods
