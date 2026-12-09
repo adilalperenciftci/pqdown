@@ -5,6 +5,10 @@
 | Dropbear 2025.89 | fail | pass | pass |
 | Dropbear 2026.94 | fail | pass | pass |
 | Dropbear 2026.95 | pass | pass | pass |
+| Go x/crypto/ssh 0.59.0 | pass | pass | pass |
+| Paramiko 5.1.0 | pass | pass | pass |
+| russh 0.66.1 | pass | pass | pass |
+| Apache MINA SSHD 2.20.0 | pass | pass | pass |
 
 | SSH client fixture | Valid baseline | R1 short/long | R3 zero | R6 other length | R8 bad signature |
 | --- | --- | --- | --- | --- | --- |
@@ -18,8 +22,17 @@
 | JSch 2.28.9 | NEWKEYS | abort | abort | abort | abort |
 | Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | abort | abort |
 | russh 0.66.1 | NEWKEYS | abort | abort | abort | abort |
+| Go x/crypto/ssh 0.59.0 | NEWKEYS | abort | abort | abort | abort |
+| PuTTY plink 0.83 | NEWKEYS | abort | abort | details withheld pending maintainer contact | abort |
 
-The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
+| TLS client group | Tested builds | Case cells | Result |
+| --- | ---: | ---: | --- |
+| Hybrid-capable libraries and tools | 16 | 240 | decided or explicitly inconclusive |
+| Classical-only first flights | 5 | 75 | capability and applicable checks recorded |
+
+The [TLS client matrix](docs/tls-client-matrix.md) records all 315 cells across 21 builds. The responder first completed a valid TLS 1.3 handshake and verified client Finished. Changed ServerHello and HelloRetryRequest cases have separate decision rules; a missing first-flight hybrid share is recorded as a capability limit. Private observations are withheld from the public table pending maintainer contact.
+
+The client rows come from `farm/ssh/client-matrix.py ./pqdown results/client-matrix` in the prepared lab. The additional server rows come from `farm/ssh/server-extra.py ./pqdown results/server-extra`. The responder records the bytes in both directions and whether the client sent NEWKEYS. libssh sends NEWKEYS before verifying the host signature, then rejects the changed signature before authentication. P-384 results, fixture setup and untested cases are in [client-matrix.md](docs/client-matrix.md).
 
 The same C1 check flags both affected Dropbear releases and passes 2026.95. Upstream fixed the missing validation in commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The maintainer noted no expected security impact because the encapsulation key is covered by the exchange hash. This project did not report the issue upstream. Reproduce the three rows with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison` in a lab with build tools and loopback access.
 

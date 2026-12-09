@@ -67,9 +67,17 @@ The lab used released OpenSSH, Dropbear, libssh and wolfSSH servers on loopback.
 | libssh 0.12.2 with OpenSSL 3.6.5, P-384 hybrid | pass | pass | not-supported | pass | not-applicable | not-applicable | not-applicable | pass |
 | wolfSSH 1.6.0 with wolfSSL 5.9.4 | pass | pass | pass | not-supported | not-applicable | not-applicable | not-applicable | pass |
 | AsyncSSH 2.24.2, classical-only fixture | not-supported | not-supported | not-supported | not-supported | not-applicable | not-applicable | not-applicable | not-applicable |
+| Go x/crypto/ssh 0.59.0 | pass | pass | pass | not-tested | not-applicable | not-applicable | not-applicable | not-tested |
+| Paramiko 5.1.0 | pass | pass | pass | not-tested | not-applicable | not-applicable | not-applicable | not-tested |
+| russh 0.66.1 | pass | pass | pass | not-tested | not-applicable | not-applicable | not-applicable | not-tested |
+| Apache MINA SSHD 2.20.0 | pass | pass | pass | not-tested | not-applicable | not-applicable | not-applicable | not-tested |
 
 The P-384 libssh fixture used the same 0.12.2 source as the earlier X25519 row. A separate CMake Release build linked to OpenSSL 3.6.5 at `c8bd5a57` with `WITH_SERVER=ON`, `WITH_EXAMPLES=ON` and `HAVE_MLKEM1024=1`. A valid P-384 hybrid exchange and its host-key signature verified before the C1, C2 and C4 variants ran. S5 passed on this same build using the existing X25519 hybrid and classical fallback; it does not test a P-384-specific KEXINIT change. The original system-OpenSSL build had `HAVE_MLKEM1024` undefined.
 
 Dropbear 2026.95 fixed the missing encapsulation-key validation in upstream commit `9578b644` ("Validate mlkem key before encapsulating"), with a patch credited to György Bolyki. The upstream note says there should be no security impact because the encapsulation key is covered by the exchange hash. The three released versions were built from their official tags and tested with `farm/ssh/dropbear-compare.sh ./pqdown results/dropbear-comparison`. The script checks each row against `farm/ssh/dropbear-expected.tsv`; it does not send a username or enter NEWKEYS. The check flags 2025.89 and 2026.94 and passes 2026.95. We did not report the issue upstream.
 
 Client-side SSH reply checks and their distinct completion rule are in [responders.md](responders.md) and [client-matrix.md](client-matrix.md).
+
+The TLS responder and its 21-client matrix are described in [responders.md](responders.md) and [tls-client-matrix.md](tls-client-matrix.md). The TLS client cases are distinct from the server-side C1-C8 checks above: they supply a changed ServerHello or HelloRetryRequest to the client, then classify what the client actually sent.
+
+The four additional server rows use released source builds in the prepared lab and are reproduced by `farm/ssh/server-extra.py ./pqdown results/server-extra`. Each valid hybrid baseline completed and verified the server's host-key signature before the changed inputs were sent. Go x/crypto/ssh used 0.59.0 in a separate fixture module. Paramiko used 5.1.0. russh used 0.66.1. MINA used 2.20.0 with a temporary RSA host key. Their raw JSON and the expected summary are in `results/server-extra/` and `farm/ssh/server-extra-expected.tsv`. No username or authentication request was sent.

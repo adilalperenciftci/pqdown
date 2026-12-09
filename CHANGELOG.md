@@ -2,6 +2,11 @@
 
 ## 0.2.0
 
+- Add a loopback TLS 1.3 responder with transcript-consistent ServerHello and HelloRetryRequest cases, signed and encrypted server flights, and client Finished verification. Record 315 cells from 21 TLS client builds, including explicit inconclusive and unsupported cases.
+- Extend the SSH client matrix with PuTTY plink 0.83 and check capability for Erlang/OTP 28 ssh, Node ssh2 1.17.0 and TinySSH 20261101. Keep private observations outside the public repository.
+- Add opt-in SSH client response checks for changed hybrid replies, with loopback-only listening and bidirectional wire traces. The prepared lab covers eleven PQ-capable client builds.
+- Record Dropbear 2025.89 and 2026.94 failing the ML-KEM encapsulation-key validation check and Dropbear 2026.95 passing after upstream commit `9578b644`, with patch credit to György Bolyki.
+- Extend the SSH server conformance fixtures with Go x/crypto/ssh 0.59.0 and Paramiko 5.1.0.
 - Add `pqdown ssh` with checks S1-S5: advertised key exchange algorithms, a verified mlkem768x25519-sha256 exchange, the classical-only client path, strict key exchange, and a changed KEXINIT transcript check.
 - Add `--host-key` to pin an SSH host key fingerprint.
 - Add `pqdown audit` with TLS and SSH endpoint inventories, three sourced policies, human and JSON reports, SARIF, target files, and fixture-tested configuration examples.
