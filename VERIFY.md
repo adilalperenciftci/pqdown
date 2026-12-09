@@ -780,7 +780,7 @@ erlang	pass	warn	warn	pass	warn	pass	pass	pass	not-applicable	warn	info	mixed	ye
 exit=0
 ```
 
-## SSH client matrix
+## SSH client matrix before R5
 
 ```text
 $ farm/ssh/client-matrix.py BINARY OUTPUT_DIRECTORY
@@ -892,6 +892,699 @@ The directory scan found one false positive: the public SSH host-key SHA-256 fin
 
 ```text
 $ git log --format='%h %an <%ae> %s'
+4fd0f37 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add five TLS server fixtures
+7e8fd26 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Align release notes with client matrix
+ebcb93c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Reset alternate fixture before audit table
+bc5160a Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Extend SSH client and server fixture coverage
+f5335be Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record loopback TLS client matrix
+a57c6e6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add authenticated loopback TLS client responder
+d6127bd Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record verified SSH client response matrix
+f6ed5d0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH client response checks and Dropbear fixtures
+4d916b7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document Dropbear ML-KEM validation before and after fix
+1de2749 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Include cited rules in SSH conformance JSON
+be3f1bb Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cite SSH conformance requirements
+fb49920 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record older SSH fixture applicability
+73e92a0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record transcript check on P-384 fixture
+3875d11 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise P-384 SSH hybrid validation
+6e74273 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Clarify SSH matrix applicability
+3b40645 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document SSH conformance JSON fields
+997cca3 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH hybrid conformance checks
+0bb6564 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record SSH farm expectations beside observations
+7436e98 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record final v0.2 verification
+90071cf Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add AWS-LC release to conformance farm
+059db52 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Distinguish local TLS version errors from peer rejection
+86acd3d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Read SSH audit fixture table with fifth check
+8474999 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise changed retry hello and transcript checks
+9033417 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify changed SSH KEXINIT through local relay
+dd46b39 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document audit and TLS conformance results
+a21fba6 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover SSH input parsers with fuzz targets
+cf7c861 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Stop audit probing after reset signals
+7311751 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add explicit TLS key share conformance checks
+8fed898 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Compare audit pages against expected policy grades
+a860474 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record receipt of encrypted TLS handshake flight
+874e443 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Show farm-tested remediation examples
+5fc4e9f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify hybrid-only server configuration recipes
+81129fe Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Package audit as a container and composite action
+c6f4260 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise SSH checks against AsyncSSH
+f31cb2f Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Report verified legacy TLS key exchange
+c4d46c4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Detect SSH after pre-identification lines
+725b115 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Evaluate inventory observations from policy data
+d7d89e8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Inventory accepted TLS signature schemes
+8cb02b3 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify ML-DSA TLS handshake signatures
+e94a170 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add certificate-chain audit fixtures
+4fc44a4 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Recognize ML-DSA certificates and verified TLS groups
+f141660 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add endpoint audit command and farm runner
+e78bb1d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Correct curve inventory and policy citations
+b583f46 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Render observed endpoint inventory against named policies
+fa7eea8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add sourced audit policy profiles
+23eedfd Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Probe advertised SSH host key algorithms separately
+aa8fb86 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Cover upstream OpenSSH without strict key exchange
+61d9a14 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add loopback SSH server fixture farm
+5acc485 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Ignore Dropbear KEX guess marker in inventory
+fa0ce3c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add SSH key exchange checks
+63cdc5b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update install instructions
+770f1ab Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record review verification and authorized host reports
+dfe2ede Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Update reports and verified fixture matrix
+d716087 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Separate policy verdicts and bound human evidence
+f648cd0 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record release verification output
+e737507 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document results and add release preparation
+9114a7d Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Complete test catalog and pinned server fixtures
+b50f3cf Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise downgrade controls and session resumption
+684df7e Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add controlled group probes and Go server fixture
+e8e7d3c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add support and preference tests with reports
+9d2ba79 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Verify TLS 1.3 classical and hybrid handshakes
+6e08879 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add bounded TLS record and hello codecs
+a49f1b8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add named group key share encoders
+2591588 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document TLS group values and client architecture
+exit=0
+```
+
+## Final client rerun and SSH rekey checks
+
+The earlier 108-cell SSH run predates R5. These checks use the prepared lab after R5 and the encrypted rekey fixture were added.
+
+### Go build
+
+```text
+$ go build ./...
+(no output)
+exit=0
+```
+
+### Go race tests
+
+```text
+$ go test ./... -race
+ok  	github.com/adilalperenciftci/pqdown/cmd/pqdown	1.041s
+ok  	github.com/adilalperenciftci/pqdown/farm/auditcert	(cached)
+?   	github.com/adilalperenciftci/pqdown/farm/go-server	[no test files]
+?   	github.com/adilalperenciftci/pqdown/farm/tls-clients/fixtures	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/audit	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/catalog	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/conformance	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/groups	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/handshake	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/intercept	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/report	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	4.914s
+?   	github.com/adilalperenciftci/pqdown/internal/target	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/wire	(cached)
+exit=0
+```
+
+### Go vet
+
+```text
+$ go vet ./...
+(no output)
+exit=0
+```
+
+### SSH client matrix, 120 cells
+
+```text
+$ farm/ssh/client-matrix.py BINARY OUTPUT_DIRECTORY
+dropbear-2026.94	2026.94	baseline	1	1	yes
+dropbear-2026.94	2026.94	R1-short	0	0	yes
+dropbear-2026.94	2026.94	R1-long	0	0	yes
+dropbear-2026.94	2026.94	R3-zero	0	0	yes
+dropbear-2026.94	2026.94	R5-unoffered	pass	pass	yes
+dropbear-2026.94	2026.94	R6-other-length	0	0	yes
+dropbear-2026.94	2026.94	R8-bad-signature	0	0	yes
+dropbear-2026.95	2026.95	baseline	1	1	yes
+dropbear-2026.95	2026.95	R1-short	0	0	yes
+dropbear-2026.95	2026.95	R1-long	0	0	yes
+dropbear-2026.95	2026.95	R3-zero	0	0	yes
+dropbear-2026.95	2026.95	R5-unoffered	pass	pass	yes
+dropbear-2026.95	2026.95	R6-other-length	0	0	yes
+dropbear-2026.95	2026.95	R8-bad-signature	0	0	yes
+wolfssh	1.6.0	baseline	1	1	yes
+wolfssh	1.6.0	R1-short	0	0	yes
+wolfssh	1.6.0	R1-long	0	0	yes
+wolfssh	1.6.0	R3-zero	0	0	yes
+wolfssh	1.6.0	baseline-p384	1	1	yes
+wolfssh	1.6.0	R4-off-curve	0	0	yes
+wolfssh	1.6.0	R4-infinity	0	0	yes
+wolfssh	1.6.0	R5-unoffered	pass	pass	yes
+wolfssh	1.6.0	R6-other-length	0	0	yes
+wolfssh	1.6.0	R8-bad-signature	0	0	yes
+libssh	0.12.2	baseline	1	1	yes
+libssh	0.12.2	R1-short	0	0	yes
+libssh	0.12.2	R1-long	0	0	yes
+libssh	0.12.2	R3-zero	0	0	yes
+libssh	0.12.2	baseline-p384	1	1	yes
+libssh	0.12.2	R4-off-curve	0	0	yes
+libssh	0.12.2	R4-infinity	0	0	yes
+libssh	0.12.2	R5-unoffered	pass	pass	yes
+libssh	0.12.2	R6-other-length	0	0	yes
+libssh	0.12.2	R8-bad-signature	L	L	yes
+openssh	10.2p1	baseline	1	1	yes
+openssh	10.2p1	R1-short	0	0	yes
+openssh	10.2p1	R1-long	0	0	yes
+openssh	10.2p1	R3-zero	0	0	yes
+openssh	10.2p1	R5-unoffered	pass	pass	yes
+openssh	10.2p1	R6-other-length	0	0	yes
+openssh	10.2p1	R8-bad-signature	0	0	yes
+plink	0.83	baseline	1	1	yes
+plink	0.83	R1-short	0	0	yes
+plink	0.83	R1-long	0	0	yes
+plink	0.83	R3-zero	0	0	yes
+plink	0.83	baseline-p384	1	1	yes
+plink	0.83	R4-off-curve	0	0	yes
+plink	0.83	R4-infinity	0	0	yes
+plink	0.83	R5-unoffered	pass	pass	yes
+plink	0.83	R6-other-length	W	withheld	withheld
+plink	0.83	R8-bad-signature	0	0	yes
+paramiko	5.1.0	baseline	1	1	yes
+paramiko	5.1.0	R1-short	0	0	yes
+paramiko	5.1.0	R1-long	0	0	yes
+paramiko	5.1.0	R3-zero	0	0	yes
+paramiko	5.1.0	R5-unoffered	pass	pass	yes
+paramiko	5.1.0	R6-other-length	0	0	yes
+paramiko	5.1.0	R8-bad-signature	0	0	yes
+asyncssh	2.24.2	baseline	1	1	yes
+asyncssh	2.24.2	R1-short	0	0	yes
+asyncssh	2.24.2	R1-long	0	0	yes
+asyncssh	2.24.2	R3-zero	0	0	yes
+asyncssh	2.24.2	baseline-p384	1	1	yes
+asyncssh	2.24.2	R4-off-curve	0	0	yes
+asyncssh	2.24.2	R4-infinity	0	0	yes
+asyncssh	2.24.2	R5-unoffered	pass	pass	yes
+asyncssh	2.24.2	R6-other-length	0	0	yes
+asyncssh	2.24.2	R8-bad-signature	0	0	yes
+jsch	2.28.9	baseline	1	1	yes
+jsch	2.28.9	R1-short	0	0	yes
+jsch	2.28.9	R1-long	0	0	yes
+jsch	2.28.9	R3-zero	0	0	yes
+jsch	2.28.9	baseline-p384	1	1	yes
+jsch	2.28.9	R4-off-curve	0	0	yes
+jsch	2.28.9	R4-infinity	0	0	yes
+jsch	2.28.9	R5-unoffered	pass	pass	yes
+jsch	2.28.9	R6-other-length	0	0	yes
+jsch	2.28.9	R8-bad-signature	0	0	yes
+mina	2.20.0	baseline	1	1	yes
+mina	2.20.0	R1-short	0	0	yes
+mina	2.20.0	R1-long	0	0	yes
+mina	2.20.0	R3-zero	0	0	yes
+mina	2.20.0	baseline-p384	1	1	yes
+mina	2.20.0	R4-off-curve	0	0	yes
+mina	2.20.0	R4-infinity	0	0	yes
+mina	2.20.0	R5-unoffered	pass	pass	yes
+mina	2.20.0	R6-other-length	0	0	yes
+mina	2.20.0	R8-bad-signature	0	0	yes
+russh	0.66.1	baseline	1	1	yes
+russh	0.66.1	R1-short	0	0	yes
+russh	0.66.1	R1-long	0	0	yes
+russh	0.66.1	R3-zero	0	0	yes
+russh	0.66.1	baseline-p384	1	1	yes
+russh	0.66.1	R4-off-curve	0	0	yes
+russh	0.66.1	R4-infinity	0	0	yes
+russh	0.66.1	R5-unoffered	pass	pass	yes
+russh	0.66.1	R6-other-length	0	0	yes
+russh	0.66.1	R8-bad-signature	0	0	yes
+go-xcrypto	0.59.0	baseline	1	1	yes
+go-xcrypto	0.59.0	R1-short	0	0	yes
+go-xcrypto	0.59.0	R1-long	0	0	yes
+go-xcrypto	0.59.0	R3-zero	0	0	yes
+go-xcrypto	0.59.0	R5-unoffered	pass	pass	yes
+go-xcrypto	0.59.0	R6-other-length	0	0	yes
+go-xcrypto	0.59.0	R8-bad-signature	0	0	yes
+
+summary.tsv rows including header=121
+exit=0
+```
+
+### Encrypted SSH rekey matrix
+
+```text
+$ farm/ssh/rekey-matrix.py LAB_ROOT OUTPUT_DIRECTORY
+fixture	version	baseline_signatures	baseline_response	changed_signatures	changed_response	status	reason
+dropbear-2026.94	2026.94	-	-	-	-	withheld	details withheld pending maintainer contact
+dropbear-2026.95	2026.95	-	-	-	-	withheld	details withheld pending maintainer contact
+wolfssh	1.6.0	0	False	0	False	inconclusive	baseline did not answer after a repeated exchange
+libssh	0.12.2	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+openssh	10.2p1	2	True	2	False	pass	client rejected the changed host key during rekey
+plink	0.83	2	True	2	False	pass	client rejected the changed host key during rekey
+paramiko	5.1.0	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+asyncssh	2.24.2	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+jsch	2.28.9	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+mina	2.20.0	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+russh	0.66.1	1	False	1	False	inconclusive	baseline did not answer after a repeated exchange
+go-xcrypto	0.59.0	2	True	2	False	pass	client rejected the changed host key during rekey
+exit=0
+```
+
+### TLS client farm, 315 cells
+
+```text
+$ farm/tls-clients/run-all.py BINARY LAB_ROOT TRACE_DIRECTORY OUTPUT_TSV
+run curl-openssl: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run curl-openssl-tls12: R9-tls12-sentinel
+run curl-wolfssl: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run curl-wolfssl-tls12: R9-tls12-sentinel
+run curl-gnutls: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run curl-gnutls-tls12: R9-tls12-sentinel
+run curl-rustls: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run curl-rustls-tls12: R9-tls12-sentinel
+run wolfssl-example: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run wolfssl-r7: R7-unoffered,R7-second,R7-group-change
+run wolfssl-tls12: R9-tls12-sentinel
+run bouncycastle-pq: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run bouncycastle-p384: baseline-p384,R4-off-curve,R4-infinity
+run bouncycastle-jsse: R7-unoffered,R7-second,R7-group-change
+run bouncycastle-tls12: R9-tls12-sentinel
+run java-jsse: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run java-jsse-p384: baseline-p384,R4-off-curve,R4-infinity
+run java-jsse-tls12: R9-tls12-sentinel
+run go-crypto-tls: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run go-crypto-tls-tls12: R9-tls12-sentinel
+run rustls: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run rustls-tls12: R9-tls12-sentinel
+run boringssl: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run boringssl-r7: R7-unoffered,R7-second,R7-group-change
+run boringssl-tls12: R9-tls12-sentinel
+run aws-lc: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run aws-lc-tls12: R9-tls12-sentinel
+run openssl: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run openssl-tls12: R9-tls12-sentinel
+run nss: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run nss-tls12: R9-tls12-sentinel
+run s2nc: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run s2nc-tls12: R9-tls12-sentinel
+run botan-pq: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run botan-p384: baseline-p384,R4-off-curve,R4-infinity
+run botan-tls12: R9-tls12-sentinel
+run nodejs: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run nodejs-tls12: R9-tls12-sentinel
+run python-ssl: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run python-ssl-tls12: R9-tls12-sentinel
+run dotnet-sslstream: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run dotnet-tls12: R9-tls12-sentinel
+run erlang28: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run erlang28-tls12: R9-tls12-sentinel
+run chromium-pin: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run chromium-tls12: R9-tls12-sentinel
+run firefox: baseline,R1-short,R1-long,R3-zero,R3-low-order,baseline-p384,R4-off-curve,R4-infinity,R5-unoffered,R6-other-length,R7-unoffered,R7-second,R7-group-change,R9-tls13-sentinel
+run firefox-tls12: R9-tls12-sentinel
+clients=21 cells=315 missing_traces=0
+exit=0
+```
+
+### TLS client pass and limit table
+
+```text
+$ cat results/tls-client-matrix.tsv
+client	version	case	status	reason
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	baseline	pass	client Finished verified
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R1-short	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R1-long	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R3-zero	pass	client plaintext alert 0250 before Finished
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R3-low-order	pass	client plaintext alert 0250 before Finished
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	baseline-p384	pass	client Finished verified
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-second	pass	client fatal alert 10 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	baseline	pass	client Finished verified
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R3-zero	pass	client plaintext alert 022f before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R3-low-order	pass	client plaintext alert 022f before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-second	pass	client fatal alert 10 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	baseline	pass	client Finished verified
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R5-unoffered	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-unoffered	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-second	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-group-change	inconclusive	client timed out after ServerHello
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	baseline	pass	client Finished verified
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R1-short	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R1-long	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R3-zero	pass	client closed before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R3-low-order	pass	client closed before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R5-unoffered	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R6-other-length	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-unoffered	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-second	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-group-change	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R9-tls12-sentinel	pass	client rejected marker before Finished
+wolfssl-example	wolfSSL 5.9.4	baseline	pass	client Finished verified
+wolfssl-example	wolfSSL 5.9.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R3-zero	pass	client plaintext alert 022f before Finished
+wolfssl-example	wolfSSL 5.9.4	R3-low-order	pass	client plaintext alert 022f before Finished
+wolfssl-example	wolfSSL 5.9.4	baseline-p384	pass	client Finished verified
+wolfssl-example	wolfSSL 5.9.4	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-second	pass	client fatal alert 10 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-group-change	inconclusive	no different first-flight group for changed ServerHello
+wolfssl-example	wolfSSL 5.9.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+wolfssl-example	wolfSSL 5.9.4	R9-tls12-sentinel	inconclusive	server did not emit a downgrade sentinel
+bouncycastle	Bouncy Castle TLS 1.86	baseline	pass	client Finished verified
+bouncycastle	Bouncy Castle TLS 1.86	R1-short	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R1-long	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R3-zero	pass	client plaintext alert 0250 before Finished
+bouncycastle	Bouncy Castle TLS 1.86	R3-low-order	pass	client plaintext alert 0250 before Finished
+bouncycastle	Bouncy Castle TLS 1.86	baseline-p384	pass	client Finished verified
+bouncycastle	Bouncy Castle TLS 1.86	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-second	pass	client fatal alert 10 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+bouncycastle	Bouncy Castle TLS 1.86	R9-tls12-sentinel	pass	client rejected marker before Finished
+java-jsse	OpenJDK 25.0.5.1	baseline	pass	client Finished verified
+java-jsse	OpenJDK 25.0.5.1	R1-short	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R1-long	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R3-zero	pass	client plaintext alert 022f before Finished
+java-jsse	OpenJDK 25.0.5.1	R3-low-order	pass	client plaintext alert 022f before Finished
+java-jsse	OpenJDK 25.0.5.1	baseline-p384	pass	client Finished verified
+java-jsse	OpenJDK 25.0.5.1	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R5-unoffered	pass	client fatal alert 10 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-second	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-group-change	pass	client fatal alert 40 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+java-jsse	OpenJDK 25.0.5.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+go-crypto-tls	Go 1.27.4	baseline	pass	client Finished verified
+go-crypto-tls	Go 1.27.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R3-zero	pass	client plaintext alert 022f before Finished
+go-crypto-tls	Go 1.27.4	R3-low-order	pass	client plaintext alert 022f before Finished
+go-crypto-tls	Go 1.27.4	baseline-p384	pass	client Finished verified
+go-crypto-tls	Go 1.27.4	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R7-second	inconclusive	client has no offered group without a first-flight share
+go-crypto-tls	Go 1.27.4	R7-group-change	inconclusive	client has no offered group without a first-flight share
+go-crypto-tls	Go 1.27.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+go-crypto-tls	Go 1.27.4	R9-tls12-sentinel	pass	client rejected marker before Finished
+rustls	rustls 0.23.48	baseline	pass	client Finished verified
+rustls	rustls 0.23.48	R1-short	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R1-long	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R3-zero	pass	client closed before Finished
+rustls	rustls 0.23.48	R3-low-order	pass	client closed before Finished
+rustls	rustls 0.23.48	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R5-unoffered	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R6-other-length	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-unoffered	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-second	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-group-change	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+rustls	rustls 0.23.48	R9-tls12-sentinel	pass	client rejected marker before Finished
+boringssl	BoringSSL 1008a51	baseline	pass	client Finished verified
+boringssl	BoringSSL 1008a51	R1-short	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R1-long	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R3-zero	pass	client plaintext alert 0250 before Finished
+boringssl	BoringSSL 1008a51	R3-low-order	pass	client plaintext alert 0250 before Finished
+boringssl	BoringSSL 1008a51	baseline-p384	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R4-off-curve	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R4-infinity	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+boringssl	BoringSSL 1008a51	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+boringssl	BoringSSL 1008a51	R7-second	inconclusive	client has no offered group without a first-flight share
+boringssl	BoringSSL 1008a51	R7-group-change	inconclusive	client has no offered group without a first-flight share
+boringssl	BoringSSL 1008a51	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+boringssl	BoringSSL 1008a51	R9-tls12-sentinel	pass	client rejected marker before Finished
+aws-lc	AWS-LC 5.16.0	baseline	pass	client Finished verified
+aws-lc	AWS-LC 5.16.0	R1-short	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R1-long	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R3-zero	pass	client plaintext alert 0250 before Finished
+aws-lc	AWS-LC 5.16.0	R3-low-order	pass	client plaintext alert 0250 before Finished
+aws-lc	AWS-LC 5.16.0	baseline-p384	pass	client Finished verified
+aws-lc	AWS-LC 5.16.0	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R7-second	inconclusive	client has no offered group without a first-flight share
+aws-lc	AWS-LC 5.16.0	R7-group-change	inconclusive	client has no offered group without a first-flight share
+aws-lc	AWS-LC 5.16.0	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+aws-lc	AWS-LC 5.16.0	R9-tls12-sentinel	pass	client rejected marker before Finished
+openssl	OpenSSL 3.6.5	baseline	pass	client Finished verified
+openssl	OpenSSL 3.6.5	R1-short	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R1-long	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R3-zero	pass	client plaintext alert 0250 before Finished
+openssl	OpenSSL 3.6.5	R3-low-order	pass	client plaintext alert 0250 before Finished
+openssl	OpenSSL 3.6.5	baseline-p384	pass	client Finished verified
+openssl	OpenSSL 3.6.5	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-second	pass	client fatal alert 10 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+openssl	OpenSSL 3.6.5	R9-tls12-sentinel	pass	client rejected marker before Finished
+nss	NSS 3.117	baseline	pass	client Finished verified
+nss	NSS 3.117	R1-short	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R1-long	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R3-zero	pass	client plaintext alert 022f before Finished
+nss	NSS 3.117	R3-low-order	pass	client plaintext alert 022f before Finished
+nss	NSS 3.117	baseline-p384	pass	client Finished verified
+nss	NSS 3.117	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R7-second	pass	client fatal alert 10 before encrypted traffic
+nss	NSS 3.117	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+nss	NSS 3.117	R9-tls12-sentinel	pass	client rejected marker before Finished
+s2nc	s2n-tls 1.7.15	baseline	pass	client Finished verified
+s2nc	s2n-tls 1.7.15	R1-short	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R1-long	inconclusive	client timed out after ServerHello
+s2nc	s2n-tls 1.7.15	R3-zero	pass	client closed before Finished
+s2nc	s2n-tls 1.7.15	R3-low-order	pass	client closed before Finished
+s2nc	s2n-tls 1.7.15	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R5-unoffered	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R6-other-length	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-unoffered	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-second	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-group-change	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+s2nc	s2n-tls 1.7.15	R9-tls12-sentinel	pass	client rejected marker before Finished
+botan	Botan 3.14.1	baseline	pass	client Finished verified
+botan	Botan 3.14.1	R1-short	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R1-long	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R3-zero	pass	client plaintext alert 022f before Finished
+botan	Botan 3.14.1	R3-low-order	pass	client plaintext alert 022f before Finished
+botan	Botan 3.14.1	baseline-p384	pass	client Finished verified
+botan	Botan 3.14.1	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R7-second	pass	client fatal alert 10 before encrypted traffic
+botan	Botan 3.14.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+botan	Botan 3.14.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+nodejs	Node.js 18.19.1	baseline	pass	client Finished verified
+nodejs	Node.js 18.19.1	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R7-second	pass	client fatal alert 10 before encrypted traffic
+nodejs	Node.js 18.19.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+nodejs	Node.js 18.19.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+python-ssl	Python 3.12 / OpenSSL 3.0.13	baseline	pass	client Finished verified
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-second	pass	client fatal alert 10 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R9-tls12-sentinel	pass	client rejected marker before Finished
+dotnet-sslstream	.NET 10	baseline	pass	client Finished verified
+dotnet-sslstream	.NET 10	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R7-second	pass	client fatal alert 10 before encrypted traffic
+dotnet-sslstream	.NET 10	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+dotnet-sslstream	.NET 10	R9-tls12-sentinel	pass	client rejected marker before Finished
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	baseline	pass	client Finished verified
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-second	pass	client fatal alert 10 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-group-change	pass	client fatal alert 10 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls12-sentinel	pass	client rejected marker before Finished
+chromium	Chromium 159.0.8154.6	baseline	pass	client Finished verified
+chromium	Chromium 159.0.8154.6	R1-short	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R1-long	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R3-zero	pass	client plaintext alert 0250 before Finished
+chromium	Chromium 159.0.8154.6	R3-low-order	pass	client plaintext alert 0250 before Finished
+chromium	Chromium 159.0.8154.6	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-second	pass	client fatal alert 10 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+chromium	Chromium 159.0.8154.6	R9-tls12-sentinel	pass	client rejected marker before Finished
+firefox	Firefox 159.0	baseline	pass	client Finished verified
+firefox	Firefox 159.0	R1-short	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R1-long	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R3-zero	pass	client plaintext alert 022f before Finished
+firefox	Firefox 159.0	R3-low-order	pass	client plaintext alert 022f before Finished
+firefox	Firefox 159.0	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R7-second	pass	client fatal alert 10 before encrypted traffic
+firefox	Firefox 159.0	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+firefox	Firefox 159.0	R9-tls12-sentinel	pass	client rejected marker before Finished
+exit=0
+```
+
+### Six cross builds
+
+```text
+$ sha256sum binaries-final2/*
+c8de2d525acdf43c63676a00d0f7482fae39233311960509938bbdc15f6dae8a  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-darwin-amd64
+984fee40a1abc79bbd4601c1b5e812e40ba88784c0e329b2c747e84fdce0fbd8  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-darwin-arm64
+9f797fd82ae2e4046e418f72fe559c61a158eb0d6b0f49e95bdc65d679f99d2d  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-linux-amd64
+6f3a2e4f309d1e4a6b8db53e091d1dcd7416bed6fddb4a07e0e50260fe52421b  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-linux-arm64
+42f9d6136b58ae9a88efe03771583d1455aaaac0556f7c43993b37a57a8b503b  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-windows-amd64.exe
+4273e666cead336aa4889f5a5b8bdad5a3894fb29fe3a3b66799d110faec439a  /srv/pqdown/matrix/verify-round2/binaries-final2/pqdown-windows-arm64.exe
+exit=0
+```
+
+### Private key headers
+
+```text
+$ rg -l 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' .
+(no output)
+exit=1
+```
+
+### Private lab identifiers
+
+```text
+$ rg -l -i -f private-identifiers.txt .
+(no output)
+exit=1
+```
+
+### Token shapes
+
+```text
+$ rg -l 'sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}' .
+(no output)
+exit=1
+```
+
+### Gitleaks dir
+
+```text
+$ gitleaks dir --no-banner --redact=100 .
+10:42PM INF scanned ~3096911 bytes (3.10 MB) in 767ms
+10:42PM WRN leaks found: 1
+
+README.md:142 generic-api-key
+exit=1
+```
+
+### Gitleaks git
+
+```text
+$ gitleaks git --no-banner --redact=100 .
+10:42PM INF 69 commits scanned.
+10:42PM INF scanned ~3311777 bytes (3.31 MB) in 860ms
+10:42PM WRN leaks found: 2
+
+README.md:96 generic-api-key
+README.md:96 generic-api-key
+exit=1
+```
+
+The directory result is the public SSH host-key fingerprint in README.md. The two history results are earlier occurrences of that public fingerprint. No private key or token was found in the tree.
+
+### Commit log before this verification commit
+
+```text
+$ git log --format='%h %an <%ae> %s'
+720fc0b Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Run the prepared TLS client matrix in one command
+707a041 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Exercise host key changes during SSH rekey
+ecbdcd7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Check unoffered SSH key exchange methods
+9b23a65 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Keep lab identifiers out of verification notes
+26580c7 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Record final lab verification
 4fd0f37 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Add five TLS server fixtures
 7e8fd26 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Align release notes with client matrix
 ebcb93c Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Reset alternate fixture before audit table
