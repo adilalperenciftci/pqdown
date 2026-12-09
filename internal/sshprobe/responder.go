@@ -10,6 +10,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/sha512"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -21,6 +22,7 @@ import (
 )
 
 const responderBanner = "SSH-2.0-pqdown-responder"
+const unofferedKex = "pqdown-unoffered@localhost"
 
 // SSHResponderTrace records the complete cleartext exchange in both directions.
 type SSHResponderTrace struct {
@@ -28,6 +30,7 @@ type SSHResponderTrace struct {
 	ClientHex     string `json:"client_hex"`
 	ServerHex     string `json:"server_hex"`
 	ClientNewKeys bool   `json:"client_newkeys"`
+	Verdict       string `json:"verdict,omitempty"`
 	Observation   string `json:"observation"`
 }
 
@@ -67,7 +70,7 @@ func validateResponderListen(address string) error {
 
 func validSSHResponderCase(testCase string) bool {
 	switch testCase {
-	case "baseline", "baseline-p384", "R1-short", "R1-long", "R3-zero", "R4-off-curve", "R4-infinity", "R6-other-length", "R8-bad-signature":
+	case "baseline", "baseline-p384", "R1-short", "R1-long", "R3-zero", "R4-off-curve", "R4-infinity", "R5-unoffered", "R6-other-length", "R8-bad-signature":
 		return true
 	}
 	return false
@@ -126,17 +129,29 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 	if testCase == "baseline-p384" || testCase == "R4-off-curve" || testCase == "R4-infinity" {
 		group = KexMLKEM1024P384
 	}
-	mine, err := buildKexInit([]string{group}, []string{"ssh-ed25519", "ecdsa-sha2-nistp256"})
+	advertised := group
+	if testCase == "R5-unoffered" {
+		advertised = unofferedKex
+	}
+	mine, err := buildKexInit([]string{advertised}, []string{"ssh-ed25519", "ecdsa-sha2-nistp256"})
 	if err != nil || writePacket(c, mine) != nil {
 		trace.Observation = "server KEXINIT failed"
 		return
 	}
 	message, err := readPacket(r)
 	if err != nil {
+		if testCase == "R5-unoffered" && errors.Is(err, io.EOF) {
+			trace.Verdict = "pass"
+			trace.Observation = "client closed after server KEXINIT without key exchange"
+			return
+		}
 		trace.Observation = "client KEXINIT: " + err.Error()
 		return
 	}
 	theirs, err := parseKexInit(message)
+	if err == nil && testCase == "R5-unoffered" {
+		return observeUnsharedKex(c, r, theirs, trace)
+	}
 	if err != nil || !contains(theirs.Kex, group) || (!contains(theirs.HostKey, "ssh-ed25519") && !contains(theirs.HostKey, "ecdsa-sha2-nistp256")) {
 		trace.Observation = "client did not offer the required hybrid and host key"
 		return
@@ -263,6 +278,56 @@ func serveSSHRecorded(c *sshRecordedConn, testCase string) (trace SSHResponderTr
 		trace.Observation = fmt.Sprintf("client sent SSH message %d before NEWKEYS", message[0])
 	}
 	return
+}
+
+func observeUnsharedKex(c *sshRecordedConn, r *bufio.Reader, theirs KexInit, trace SSHResponderTrace) SSHResponderTrace {
+	if contains(theirs.Kex, unofferedKex) {
+		trace.Verdict = "inconclusive"
+		trace.Observation = "client offered the test-only method"
+		return trace
+	}
+	c.SetReadDeadline(time.Now().Add(1500 * time.Millisecond))
+	for guessed := theirs.Follows; ; guessed = false {
+		message, err := readPacket(r)
+		if err != nil {
+			var disconnect *Disconnect
+			if errors.As(err, &disconnect) || errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) {
+				trace.Verdict = "pass"
+				trace.Observation = "client stopped without a negotiated method"
+			} else if timeout, ok := err.(net.Error); ok && timeout.Timeout() {
+				out := binary.BigEndian.AppendUint32([]byte{msgDisconnect}, 3)
+				out = appendString(appendString(out, []byte("no common key exchange")), nil)
+				if writePacket(c, out) != nil {
+					trace.Verdict = "inconclusive"
+					trace.Observation = "server disconnect could not be sent"
+				} else {
+					trace.Verdict = "pass"
+					trace.Observation = "client sent no key exchange before server disconnect"
+				}
+			} else {
+				trace.Verdict = "inconclusive"
+				trace.Observation = "client read ended: " + err.Error()
+			}
+			return trace
+		}
+		if len(message) == 0 {
+			trace.Verdict = "inconclusive"
+			trace.Observation = "empty SSH message"
+			return trace
+		}
+		if guessed && message[0] == msgKexECDH {
+			continue
+		}
+		if message[0] == 1 {
+			trace.Verdict = "pass"
+			trace.Observation = "client disconnected without a negotiated method"
+		} else {
+			trace.Verdict = "fail"
+			trace.ClientNewKeys = message[0] == 21
+			trace.Observation = fmt.Sprintf("client sent SSH message %d without a negotiated method", message[0])
+		}
+		return trace
+	}
 }
 
 func responderX25519(init []byte, zeroClassical bool) ([]byte, []byte, error) {

@@ -8,7 +8,7 @@ Remaining work after the v0.2 code:
 - Parser-stress probes for fragmentation and oversized certificate chains.
 - A QUIC target adapter.
 - TLS client coverage for alternate key-share layouts and browser trust stores beyond the temporary lab root or leaf-key pin.
-- SSH response checks for changed ML-KEM ciphertext key confirmation, unoffered method negotiation, and host-key continuity across repeated exchanges.
+- SSH response checks for changed ML-KEM ciphertext key confirmation and host-key continuity across repeated exchanges.
 - Additional SSH and TLS client implementations and server fixtures.
 - A library API.
 - More server implementations and deployment configurations in the fixture farm.

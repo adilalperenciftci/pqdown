@@ -16,7 +16,7 @@ REPO = HERE.parent.parent
 ROOT = pathlib.Path(os.environ.get("PQDOWN_MATRIX_ROOT", REPO.parent / "matrix"))
 CASES = (
     "baseline", "R1-short", "R1-long", "R3-zero", "baseline-p384",
-    "R4-off-curve", "R4-infinity", "R6-other-length", "R8-bad-signature",
+    "R4-off-curve", "R4-infinity", "R5-unoffered", "R6-other-length", "R8-bad-signature",
 )
 
 
@@ -97,7 +97,7 @@ def run_one(binary, output, fixture, case, expected):
         newkeys = bool(trace["client_newkeys"])
         has_bytes = bool(trace["client_hex"]) and bool(trace["server_hex"])
         late_reject = b"Failed to verify server hostkey signature" in client_log.read_bytes()
-        observed = "L" if newkeys and late_reject else "1" if newkeys else "0"
+        observed = trace.get("verdict", "inconclusive") if case == "R5-unoffered" else "L" if newkeys and late_reject else "1" if newkeys else "0"
         matched = (observed == expected or expected == "W") and has_bytes and not timed_out
         reason = trace["observation"]
         if expected == "W":
@@ -123,7 +123,8 @@ def main():
             selected = os.environ.get("PQDOWN_FIXTURES")
             if selected and fixture["fixture"] not in selected.split(","):
                 continue
-            for case in CASES:
+            cases = os.environ.get("PQDOWN_CASES", "").split(",") if os.environ.get("PQDOWN_CASES") else CASES
+            for case in cases:
                 expected = fixture[case]
                 if expected == "-":
                     rows.append((fixture["fixture"], fixture["version"], case, expected, "not-supported", "yes", "method unavailable in fixture"))

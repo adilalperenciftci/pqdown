@@ -12,20 +12,20 @@
 
 Five more TLS server drivers were exercised on loopback: Node.js 18.19.1, OpenJDK 25 JSSE, Bouncy Castle JSSE 1.86, .NET 10 SslStream, and Erlang/OTP 28 ssl. The [checked table](results/tls-server-extra/summary.tsv) records each A1-B6 status. Several B2 or ticket-path cells are explicitly inconclusive for these short-lived fixture servers.
 
-| SSH client fixture | Valid baseline | R1 short/long | R3 zero | R6 other length | R8 bad signature |
-| --- | --- | --- | --- | --- | --- |
-| Dropbear 2026.94 | NEWKEYS | abort | abort | abort | abort |
-| Dropbear 2026.95 | NEWKEYS | abort | abort | abort | abort |
-| wolfSSH 1.6.0 | NEWKEYS | abort | abort | abort | abort |
-| libssh 0.12.2 | NEWKEYS | abort | abort | abort | reject after NEWKEYS |
-| OpenSSH 10.2p1 | NEWKEYS | abort | abort | abort | abort |
-| Paramiko 5.1.0 | NEWKEYS | abort | abort | abort | abort |
-| AsyncSSH 2.24.2 | NEWKEYS | abort | abort | abort | abort |
-| JSch 2.28.9 | NEWKEYS | abort | abort | abort | abort |
-| Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | abort | abort |
-| russh 0.66.1 | NEWKEYS | abort | abort | abort | abort |
-| Go x/crypto/ssh 0.59.0 | NEWKEYS | abort | abort | abort | abort |
-| PuTTY plink 0.83 | NEWKEYS | abort | abort | details withheld pending maintainer contact | abort |
+| SSH client fixture | Valid baseline | R1 short/long | R3 zero | R5 unoffered | R6 other length | R8 bad signature |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dropbear 2026.94 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| Dropbear 2026.95 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| wolfSSH 1.6.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| libssh 0.12.2 | NEWKEYS | abort | abort | no key exchange | abort | reject after NEWKEYS |
+| OpenSSH 10.2p1 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| Paramiko 5.1.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| AsyncSSH 2.24.2 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| JSch 2.28.9 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| Apache MINA SSHD 2.20.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| russh 0.66.1 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| Go x/crypto/ssh 0.59.0 | NEWKEYS | abort | abort | no key exchange | abort | abort |
+| PuTTY plink 0.83 | NEWKEYS | abort | abort | no key exchange | details withheld pending maintainer contact | abort |
 
 | TLS client group | Tested builds | Case cells | Result |
 | --- | ---: | ---: | --- |

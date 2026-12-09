@@ -1,12 +1,14 @@
 package sshprobe
 
 import (
+	"bufio"
 	"bytes"
 	"crypto/ecdh"
 	"crypto/mlkem"
 	"crypto/rand"
 	"crypto/sha256"
 	"errors"
+	"io"
 	"net"
 	"testing"
 	"time"
@@ -36,6 +38,66 @@ func TestResponderR3UsesZeroClassicalSecret(t *testing.T) {
 	}
 	if !bytes.Equal(reply[mlkem.CiphertextSize768:], make([]byte, 32)) {
 		t.Fatal("R3 reply has a nonzero X25519 half")
+	}
+}
+
+func TestResponderR5DetectsUnsharedKeyExchange(t *testing.T) {
+	client, server := net.Pipe()
+	defer client.Close()
+	defer server.Close()
+	recorded := &sshRecordedConn{Conn: server}
+	result := make(chan SSHResponderTrace, 1)
+	go func() {
+		result <- observeUnsharedKex(recorded, bufio.NewReader(recorded), KexInit{Kex: []string{KexMLKEM768X25519}}, SSHResponderTrace{})
+	}()
+	if err := writePacket(client, []byte{msgKexECDH, 0}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case trace := <-result:
+		if trace.Verdict != "fail" {
+			t.Fatalf("unsolicited key exchange verdict=%s: %s", trace.Verdict, trace.Observation)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("responder did not classify the client packet")
+	}
+}
+
+func TestResponderR5EarlyClientClose(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	result := make(chan SSHResponderTrace, 1)
+	go func() {
+		conn, err := listener.Accept()
+		if err == nil {
+			result <- serveSSHConnection(conn, "R5-unoffered")
+		}
+	}()
+	client, err := net.Dial("tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.WriteString(client, "SSH-2.0-test\r\n"); err != nil {
+		t.Fatal(err)
+	}
+	r := bufio.NewReader(client)
+	if _, err := readBanner(r); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readPacket(r); err != nil {
+		t.Fatal(err)
+	}
+	client.Close()
+	select {
+	case trace := <-result:
+		if trace.Verdict != "pass" || trace.ClientNewKeys {
+			t.Fatalf("early close verdict=%s: %s", trace.Verdict, trace.Observation)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("responder did not classify early close")
 	}
 }
 
@@ -114,5 +176,34 @@ func TestResponderListenLoopbackOnly(t *testing.T) {
 	}
 	if err := validateResponderListen("127.0.0.1:0"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestResponderR5RejectsUnsharedMethod(t *testing.T) {
+	if !validSSHResponderCase("R5-unoffered") {
+		t.Fatal("R5 case is unavailable")
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	result := make(chan SSHResponderTrace, 1)
+	go func() {
+		conn, err := listener.Accept()
+		if err == nil {
+			result <- serveSSHConnection(conn, "R5-unoffered")
+		}
+	}()
+	if _, err := Kex(listener.Addr().String(), 3*time.Second, []string{KexMLKEM768X25519}); err == nil {
+		t.Fatal("client accepted an unshared method")
+	}
+	select {
+	case trace := <-result:
+		if trace.Verdict != "pass" || trace.ClientHex == "" || trace.ServerHex == "" {
+			t.Fatalf("R5 verdict=%s observation=%s client_bytes=%d server_bytes=%d", trace.Verdict, trace.Observation, len(trace.ClientHex)/2, len(trace.ServerHex)/2)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("responder did not finish")
 	}
 }
