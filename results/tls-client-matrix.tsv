@@ -1,0 +1,316 @@
+client	version	case	status	reason
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	baseline	pass	client Finished verified
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R1-short	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R1-long	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R3-zero	pass	client plaintext alert 0250 before Finished
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R3-low-order	pass	client plaintext alert 0250 before Finished
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	baseline-p384	pass	client Finished verified
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-second	pass	client fatal alert 10 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-openssl	curl 8.18.0 / OpenSSL 3.5.5	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	baseline	pass	client Finished verified
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R3-zero	pass	client plaintext alert 022f before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R3-low-order	pass	client plaintext alert 022f before Finished
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-second	pass	client fatal alert 10 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-wolfssl	curl 8.18.0 / wolfSSL 5.9.4	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	baseline	pass	client Finished verified
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R5-unoffered	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-unoffered	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-second	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R7-group-change	pass	client closed before encrypted traffic
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-gnutls	curl 8.18.0 / GnuTLS 3.8.12	R9-tls12-sentinel	pass	client rejected marker before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	baseline	pass	client Finished verified
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R1-short	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R1-long	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R3-zero	pass	client closed before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R3-low-order	pass	client closed before Finished
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R5-unoffered	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R6-other-length	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-unoffered	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-second	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R7-group-change	pass	client closed before encrypted traffic
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+curl-rustls	curl 8.18.0 / rustls-ffi 0.15.7	R9-tls12-sentinel	pass	client rejected marker before Finished
+wolfssl-example	wolfSSL 5.9.4	baseline	pass	client Finished verified
+wolfssl-example	wolfSSL 5.9.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R3-zero	pass	client plaintext alert 022f before Finished
+wolfssl-example	wolfSSL 5.9.4	R3-low-order	pass	client plaintext alert 022f before Finished
+wolfssl-example	wolfSSL 5.9.4	baseline-p384	pass	client Finished verified
+wolfssl-example	wolfSSL 5.9.4	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-second	pass	client fatal alert 10 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+wolfssl-example	wolfSSL 5.9.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+wolfssl-example	wolfSSL 5.9.4	R9-tls12-sentinel	inconclusive	server did not emit a downgrade sentinel
+bouncycastle	Bouncy Castle TLS 1.86	baseline	pass	client Finished verified
+bouncycastle	Bouncy Castle TLS 1.86	R1-short	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R1-long	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R3-zero	pass	client plaintext alert 0250 before Finished
+bouncycastle	Bouncy Castle TLS 1.86	R3-low-order	pass	client plaintext alert 0250 before Finished
+bouncycastle	Bouncy Castle TLS 1.86	baseline-p384	pass	client Finished verified
+bouncycastle	Bouncy Castle TLS 1.86	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-second	pass	client fatal alert 10 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+bouncycastle	Bouncy Castle TLS 1.86	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+bouncycastle	Bouncy Castle TLS 1.86	R9-tls12-sentinel	pass	client rejected marker before Finished
+java-jsse	OpenJDK 25.0.5.1	baseline	pass	client Finished verified
+java-jsse	OpenJDK 25.0.5.1	R1-short	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R1-long	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R3-zero	pass	client plaintext alert 022f before Finished
+java-jsse	OpenJDK 25.0.5.1	R3-low-order	pass	client plaintext alert 022f before Finished
+java-jsse	OpenJDK 25.0.5.1	baseline-p384	pass	client Finished verified
+java-jsse	OpenJDK 25.0.5.1	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R5-unoffered	pass	client fatal alert 10 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+java-jsse	OpenJDK 25.0.5.1	R7-second	inconclusive	client has no offered group without a first-flight share
+java-jsse	OpenJDK 25.0.5.1	R7-group-change	inconclusive	client has no offered group without a first-flight share
+java-jsse	OpenJDK 25.0.5.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+java-jsse	OpenJDK 25.0.5.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+go-crypto-tls	Go 1.27.4	baseline	pass	client Finished verified
+go-crypto-tls	Go 1.27.4	R1-short	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R1-long	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R3-zero	pass	client plaintext alert 022f before Finished
+go-crypto-tls	Go 1.27.4	R3-low-order	pass	client plaintext alert 022f before Finished
+go-crypto-tls	Go 1.27.4	baseline-p384	pass	client Finished verified
+go-crypto-tls	Go 1.27.4	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+go-crypto-tls	Go 1.27.4	R7-second	inconclusive	client has no offered group without a first-flight share
+go-crypto-tls	Go 1.27.4	R7-group-change	inconclusive	client has no offered group without a first-flight share
+go-crypto-tls	Go 1.27.4	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+go-crypto-tls	Go 1.27.4	R9-tls12-sentinel	pass	client rejected marker before Finished
+rustls	rustls 0.23.48	baseline	pass	client Finished verified
+rustls	rustls 0.23.48	R1-short	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R1-long	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R3-zero	pass	client closed before Finished
+rustls	rustls 0.23.48	R3-low-order	pass	client closed before Finished
+rustls	rustls 0.23.48	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+rustls	rustls 0.23.48	R5-unoffered	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R6-other-length	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-unoffered	pass	client closed before encrypted traffic
+rustls	rustls 0.23.48	R7-second	inconclusive	client has no offered group without a first-flight share
+rustls	rustls 0.23.48	R7-group-change	inconclusive	client has no offered group without a first-flight share
+rustls	rustls 0.23.48	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+rustls	rustls 0.23.48	R9-tls12-sentinel	pass	client rejected marker before Finished
+boringssl	BoringSSL 1008a51	baseline	pass	client Finished verified
+boringssl	BoringSSL 1008a51	R1-short	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R1-long	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R3-zero	pass	client plaintext alert 0250 before Finished
+boringssl	BoringSSL 1008a51	R3-low-order	pass	client plaintext alert 0250 before Finished
+boringssl	BoringSSL 1008a51	baseline-p384	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R4-off-curve	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R4-infinity	no-p384-method	the tested bssl build rejects SecP384r1MLKEM1024 in its curves option
+boringssl	BoringSSL 1008a51	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+boringssl	BoringSSL 1008a51	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+boringssl	BoringSSL 1008a51	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+boringssl	BoringSSL 1008a51	R7-second	inconclusive	client has no offered group without a first-flight share
+boringssl	BoringSSL 1008a51	R7-group-change	inconclusive	client has no offered group without a first-flight share
+boringssl	BoringSSL 1008a51	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+boringssl	BoringSSL 1008a51	R9-tls12-sentinel	pass	client rejected marker before Finished
+aws-lc	AWS-LC 5.16.0	baseline	pass	client Finished verified
+aws-lc	AWS-LC 5.16.0	R1-short	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R1-long	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R3-zero	pass	client plaintext alert 0250 before Finished
+aws-lc	AWS-LC 5.16.0	R3-low-order	pass	client plaintext alert 0250 before Finished
+aws-lc	AWS-LC 5.16.0	baseline-p384	pass	client Finished verified
+aws-lc	AWS-LC 5.16.0	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+aws-lc	AWS-LC 5.16.0	R7-second	inconclusive	client has no offered group without a first-flight share
+aws-lc	AWS-LC 5.16.0	R7-group-change	inconclusive	client has no offered group without a first-flight share
+aws-lc	AWS-LC 5.16.0	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+aws-lc	AWS-LC 5.16.0	R9-tls12-sentinel	pass	client rejected marker before Finished
+openssl	OpenSSL 3.6.5	baseline	pass	client Finished verified
+openssl	OpenSSL 3.6.5	R1-short	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R1-long	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R3-zero	pass	client plaintext alert 0250 before Finished
+openssl	OpenSSL 3.6.5	R3-low-order	pass	client plaintext alert 0250 before Finished
+openssl	OpenSSL 3.6.5	baseline-p384	pass	client Finished verified
+openssl	OpenSSL 3.6.5	R4-off-curve	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R4-infinity	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-second	pass	client fatal alert 10 before encrypted traffic
+openssl	OpenSSL 3.6.5	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+openssl	OpenSSL 3.6.5	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+openssl	OpenSSL 3.6.5	R9-tls12-sentinel	pass	client rejected marker before Finished
+nss	NSS 3.117	baseline	pass	client Finished verified
+nss	NSS 3.117	R1-short	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R1-long	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R3-zero	pass	client plaintext alert 022f before Finished
+nss	NSS 3.117	R3-low-order	pass	client plaintext alert 022f before Finished
+nss	NSS 3.117	baseline-p384	pass	client Finished verified
+nss	NSS 3.117	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R7-second	pass	client fatal alert 10 before encrypted traffic
+nss	NSS 3.117	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+nss	NSS 3.117	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+nss	NSS 3.117	R9-tls12-sentinel	pass	client rejected marker before Finished
+s2nc	s2n-tls 1.7.15	baseline	pass	client Finished verified
+s2nc	s2n-tls 1.7.15	R1-short	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R1-long	inconclusive	client timed out after ServerHello
+s2nc	s2n-tls 1.7.15	R3-zero	pass	client closed before Finished
+s2nc	s2n-tls 1.7.15	R3-low-order	pass	client closed before Finished
+s2nc	s2n-tls 1.7.15	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+s2nc	s2n-tls 1.7.15	R5-unoffered	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R6-other-length	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-unoffered	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-second	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R7-group-change	pass	client closed before encrypted traffic
+s2nc	s2n-tls 1.7.15	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+s2nc	s2n-tls 1.7.15	R9-tls12-sentinel	pass	client rejected marker before Finished
+botan	Botan 3.14.1	baseline	pass	client Finished verified
+botan	Botan 3.14.1	R1-short	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R1-long	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R3-zero	pass	client plaintext alert 022f before Finished
+botan	Botan 3.14.1	R3-low-order	pass	client plaintext alert 022f before Finished
+botan	Botan 3.14.1	baseline-p384	pass	client Finished verified
+botan	Botan 3.14.1	R4-off-curve	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R4-infinity	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R7-second	pass	client fatal alert 10 before encrypted traffic
+botan	Botan 3.14.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+botan	Botan 3.14.1	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+botan	Botan 3.14.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+nodejs	Node.js 18.19.1	baseline	pass	client Finished verified
+nodejs	Node.js 18.19.1	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+nodejs	Node.js 18.19.1	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R7-second	pass	client fatal alert 10 before encrypted traffic
+nodejs	Node.js 18.19.1	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+nodejs	Node.js 18.19.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+nodejs	Node.js 18.19.1	R9-tls12-sentinel	pass	client rejected marker before Finished
+python-ssl	Python 3.12 / OpenSSL 3.0.13	baseline	pass	client Finished verified
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-second	pass	client fatal alert 10 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+python-ssl	Python 3.12 / OpenSSL 3.0.13	R9-tls12-sentinel	pass	client rejected marker before Finished
+dotnet-sslstream	.NET 10	baseline	pass	client Finished verified
+dotnet-sslstream	.NET 10	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+dotnet-sslstream	.NET 10	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R7-second	pass	client fatal alert 10 before encrypted traffic
+dotnet-sslstream	.NET 10	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+dotnet-sslstream	.NET 10	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+dotnet-sslstream	.NET 10	R9-tls12-sentinel	pass	client rejected marker before Finished
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	baseline	pass	client Finished verified
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-second	pass	client fatal alert 10 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R7-group-change	pass	client fatal alert 10 before encrypted traffic
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls13-sentinel	withheld	details withheld pending maintainer contact
+erlang-ssl	Erlang/OTP 28, SSL 11.6.0.8	R9-tls12-sentinel	pass	client rejected marker before Finished
+chromium	Chromium 159.0.8154.6	baseline	pass	client Finished verified
+chromium	Chromium 159.0.8154.6	R1-short	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R1-long	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R3-zero	pass	client plaintext alert 0250 before Finished
+chromium	Chromium 159.0.8154.6	R3-low-order	pass	client plaintext alert 0250 before Finished
+chromium	Chromium 159.0.8154.6	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+chromium	Chromium 159.0.8154.6	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R6-other-length	pass	client fatal alert 80 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-second	pass	client fatal alert 10 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+chromium	Chromium 159.0.8154.6	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+chromium	Chromium 159.0.8154.6	R9-tls12-sentinel	pass	client rejected marker before Finished
+firefox	Firefox 159.0	baseline	pass	client Finished verified
+firefox	Firefox 159.0	R1-short	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R1-long	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R3-zero	pass	client plaintext alert 022f before Finished
+firefox	Firefox 159.0	R3-low-order	pass	client plaintext alert 022f before Finished
+firefox	Firefox 159.0	baseline-p384	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R4-off-curve	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R4-infinity	no-pq-share	client did not offer the required hybrid with a first-flight share
+firefox	Firefox 159.0	R5-unoffered	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R6-other-length	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R7-unoffered	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R7-second	pass	client fatal alert 10 before encrypted traffic
+firefox	Firefox 159.0	R7-group-change	pass	client fatal alert 47 before encrypted traffic
+firefox	Firefox 159.0	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker
+firefox	Firefox 159.0	R9-tls12-sentinel	pass	client rejected marker before Finished
