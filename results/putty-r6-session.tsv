@@ -1,0 +1,19 @@
+kex	trail	run	reply_public_length	appended_bytes	authenticated	command_received	client_saw_output	client_exit	status	observation
+hybrid	none	1	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	none	2	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	none	3	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	1	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	2	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	3	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	1	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	2	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	3	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	1	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	2	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	3	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	1	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	2	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	3	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	1	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	2	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	3	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed

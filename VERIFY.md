@@ -780,15 +780,6 @@ erlang	pass	warn	warn	pass	warn	pass	pass	pass	not-applicable	warn	info	mixed	ye
 exit=0
 ```
 
-## SSH client matrix before R5
-
-```text
-$ farm/ssh/client-matrix.py BINARY OUTPUT_DIRECTORY
-rows=108 matched=107 withheld=1
-plink	0.83	R6-other-length	W	withheld	withheld	details withheld pending maintainer contact
-exit=0
-```
-
 ## TLS client matrix
 
 ```text
@@ -1053,7 +1044,7 @@ plink	0.83	baseline-p384	1	1	yes
 plink	0.83	R4-off-curve	0	0	yes
 plink	0.83	R4-infinity	0	0	yes
 plink	0.83	R5-unoffered	pass	pass	yes
-plink	0.83	R6-other-length	W	withheld	withheld
+plink	0.83	R6-other-length	1	1	yes
 plink	0.83	R8-bad-signature	0	0	yes
 paramiko	5.1.0	baseline	1	1	yes
 paramiko	5.1.0	R1-short	0	0	yes
@@ -1109,8 +1100,33 @@ go-xcrypto	0.59.0	R3-zero	0	0	yes
 go-xcrypto	0.59.0	R5-unoffered	pass	pass	yes
 go-xcrypto	0.59.0	R6-other-length	0	0	yes
 go-xcrypto	0.59.0	R8-bad-signature	0	0	yes
+rows=120 matched=120
+exit=0
+```
 
-summary.tsv rows including header=121
+### PuTTY R6 encrypted session confirmation
+
+```text
+$ farm/ssh/putty-r6-verify.py LAB_ROOT OUTPUT_DIRECTORY
+kex	trail	run	reply_public_length	appended_bytes	authenticated	command_received	client_saw_output	client_exit	status	observation
+hybrid	none	1	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	none	2	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	none	3	1120	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	1	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	2	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	zeros	3	1665	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	1	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	2	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+hybrid	a5	3	1665	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	1	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	2	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	none	3	32	none	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	1	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	2	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	zeros	3	577	00 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	1	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	2	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
+classical	a5	3	577	a5 x 545	True	True	True	0	encrypted-session-complete	encrypted session command completed
 exit=0
 ```
 
@@ -1818,3 +1834,37 @@ a49f1b8 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.co
 2591588 Adil Alperen Ciftci <134228585+adilalperenciftci@users.noreply.github.com> Document TLS group values and client architecture
 exit=0
 ```
+
+### Round 4 build and publication checks
+
+```text
+$ go build ./...
+(no output)
+exit=0
+$ go test ./... -race
+ok  	github.com/adilalperenciftci/pqdown/cmd/pqdown	(cached)
+ok  	github.com/adilalperenciftci/pqdown/farm/auditcert	(cached)
+?   	github.com/adilalperenciftci/pqdown/farm/go-server	[no test files]
+?   	github.com/adilalperenciftci/pqdown/farm/tls-clients/fixtures	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/audit	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/catalog	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/conformance	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/groups	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/handshake	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/intercept	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/report	(cached)
+ok  	github.com/adilalperenciftci/pqdown/internal/sshprobe	(cached)
+?   	github.com/adilalperenciftci/pqdown/internal/target	[no test files]
+ok  	github.com/adilalperenciftci/pqdown/internal/wire	(cached)
+exit=0
+$ python3 -m py_compile farm/ssh/client-matrix.py farm/ssh/putty-r6-verify.py
+(no output)
+exit=0
+$ gitleaks dir --no-banner --no-color -f json -r REPORT .
+6:01AM INF scanned ~3182176 bytes (3.18 MB) in 595ms
+6:01AM WRN leaks found: 1
+exit=1
+README.md:142 generic-api-key (public SSH host-key fingerprint)
+```
+
+The redaction-term scan returned no matches in the current tree. The client matrix rerun matched all 120 cells, and the separate encrypted PuTTY table has 18 completed sessions.

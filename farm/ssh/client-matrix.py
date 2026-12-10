@@ -98,11 +98,10 @@ def run_one(binary, output, fixture, case, expected):
         has_bytes = bool(trace["client_hex"]) and bool(trace["server_hex"])
         late_reject = b"Failed to verify server hostkey signature" in client_log.read_bytes()
         observed = trace.get("verdict", "inconclusive") if case == "R5-unoffered" else "L" if newkeys and late_reject else "1" if newkeys else "0"
-        matched = (observed == expected or expected == "W") and has_bytes and not timed_out
+        matched = observed == expected and has_bytes and not timed_out
         reason = trace["observation"]
-        if expected == "W":
-            observed = "withheld"
-            reason = "details withheld pending maintainer contact"
+        if fixture == "plink" and case == "R6-other-length" and matched:
+            reason = "NEWKEYS; encrypted session completed in separate fixture (encoding leniency)"
     except (IndexError, ValueError, KeyError) as exc:
         observed, matched, reason = "missing", False, str(exc)
     return observed, matched, reason
@@ -133,14 +132,14 @@ def main():
                     observed, matched, reason = run_one(binary, output, fixture["fixture"], case, expected)
                 except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
                     observed, matched, reason = "not-run", False, str(exc)
-                status = "withheld" if expected == "W" and matched else "yes" if matched else "no"
+                status = "yes" if matched else "no"
                 rows.append((fixture["fixture"], fixture["version"], case, expected, observed, status, reason))
                 print("\t".join(rows[-1][:6]), flush=True)
     with (output / "summary.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t", lineterminator="\n")
         writer.writerow(("fixture", "version", "case", "expected", "observed", "match", "observation"))
         writer.writerows(rows)
-    return 0 if all(row[5] in ("yes", "withheld") for row in rows) else 1
+    return 0 if all(row[5] == "yes" for row in rows) else 1
 
 
 if __name__ == "__main__":
