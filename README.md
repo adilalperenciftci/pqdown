@@ -1,5 +1,28 @@
 # pqdown
 
+pqdown records which post-quantum key exchanges a TLS or SSH server completes.
+It also reports classical fallback. Test only systems you own or have permission to assess.
+
+Install from a checkout with Go 1.27 or newer.
+
+```sh
+go install ./cmd/pqdown
+```
+
+Three excerpts from the [captured TLS reports](#captured-reports) and [SSH report](#ssh).
+
+| Local fixture | Recorded output |
+| --- | --- |
+| TLS on 8450 | `A1  pass           Supported key exchange groups` |
+| TLS on 8461 | `A1: No PQ group completed` |
+| SSH on 2222 | `S3  warn           Classical-only client` |
+
+`pqdown --version` prints the build version. Audit returns 0 for pass or mixed,
+1 for a policy failure and 2 for invalid input or an inconclusive result.
+For multiple reports, the highest exit code wins. See [JSON fields](docs/json.md).
+
+## fixture results
+
 | SSH server fixture | C1 malformed ML-KEM key | C2 length | C3 zero X25519 |
 | --- | --- | --- | --- |
 | Dropbear 2025.89 | fail | pass | pass |
@@ -47,17 +70,13 @@ version   C1 expected  C1 observed  C2 expected  C2 observed  C3 expected  C3 ob
 
 ![Terminal demonstration of a failed and a passing PQ policy check](recording/demo.svg)
 
-`pqdown` checks whether a TLS or SSH server completes verified post-quantum key exchanges and which classical paths remain available.
-
-## install
-
-Use a prebuilt release binary for your operating system when the v0.2.0 release is available. With Go 1.27 or newer, install with `go install github.com/adilalperenciftci/pqdown/cmd/pqdown@latest`, or build this checkout with `CGO_ENABLED=0 go build -o pqdown ./cmd/pqdown`.
+## usage
 
 Run `pqdown tls host:port`, `pqdown ssh host:port`, or `pqdown audit host:port`. Audit inventories key exchange, certificate or SSH host keys, and protocol fallback under a named policy. `--require-pq` applies a strict path policy in the TLS and SSH checks; `--json` retains handshake evidence. Use `--ca-file` for a private TLS trust root. `--insecure` skips certificate chain verification while keeping handshake signature and Finished checks; it marks every result and the grade.
 
 ## captured reports
 
-These complete reports came from local container fixtures. The commands were run from the directory containing each generated root certificate.
+These reports came from local container fixtures. The commands were run from the directory containing each generated root certificate.
 
 PQ-enabled server:
 
@@ -139,7 +158,7 @@ S3  warn           Classical-only client
 S4  pass           Strict key exchange
 S5  pass           Changed KEXINIT transcript
 Grade: mixed (host key not pinned)
-S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key SHA256:QX/UjUAqKT8V9CbZiXZ/WvJrkx0yQjUWjCDjW8EY9c4 signed the exchange hash
+S3: curve25519-sha256 completed without a PQ KEM; ssh-ed25519 host key [fingerprint omitted] signed the exchange hash
   Reproduce: pqdown ssh 127.0.0.1:2222 --tests S3
 ```
 
