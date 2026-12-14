@@ -1,5 +1,26 @@
 # Continuous integration
 
+## Saved audit action
+
+The [root action](../action.yml) reads `pqdown.json` from the workspace on a Linux runner.
+Use trusted audit files. The action reads the grade in each page and uploads
+current findings to GitHub code scanning. Review the contents before uploading.
+Use `with.audit-file` for another path. The input can be a page or an array.
+
+Give the job `contents: read`, `actions: read` and `security-events: write`.
+After checkout and preparation of the JSON file, add this step.
+
+```yaml
+- uses: adilalperenciftci/pqdown@main
+```
+
+Pin a reviewed commit for repeatable runs. A failure or an inconclusive page
+fails the job after upload. Invalid input stops the job before upload.
+The [example workflow](../.github/workflows/report.yml) uses a synthetic passing
+page and the local checkout. This action makes no connections to audit targets.
+
+## Repository checks
+
 Run `go build ./...`, `go test ./... -race`, `go vet ./...`, `staticcheck ./...`, and `govulncheck ./...` after a change. The repository workflow builds and checks the Go packages without starting network targets. Parser fuzz tests can be run with `go test ./internal/wire -fuzz Fuzz -fuzztime 1m` in a dedicated job.
 
 The container farm uses only servers started by the operator. Build images from the pinned Dockerfiles, start the fixture configurations, and run `farm/run.sh BINARY CERT_DIRECTORY OUTPUT_DIRECTORY`. Its `fixtures.tsv` file maps each local port to a certificate, selected tests, and policy mode. `farm/summarize.py` prints a per-test status table; exit codes for individual fixtures are in `exits.tsv`. Keep certificates and private keys outside the repository.

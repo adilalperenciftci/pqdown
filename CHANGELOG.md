@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Upload saved audit findings to GitHub code scanning with the [root action](docs/ci.md#saved-audit-action).
+
 - Compare saved audits with [pqreport](docs/report.md). Export a standalone HTML report or a JSON summary. Reuse the audit SARIF format for current findings.
 - Generate the [compatibility matrix](docs/static-matrix.md) from committed fixture results.
 

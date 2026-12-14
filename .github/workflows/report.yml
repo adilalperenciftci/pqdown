@@ -1,0 +1,24 @@
+name: saved audit example
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'action.yml'
+      - 'cmd/pqreport/**'
+      - '.github/workflows/report.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare a synthetic passing audit
+        run: cp cmd/pqreport/testdata/pass.json pqdown.json
+      - uses: ./

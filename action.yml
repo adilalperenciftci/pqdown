@@ -1,0 +1,36 @@
+name: pqdown audit report
+description: Check saved audit grades and upload the current findings to code scanning
+inputs:
+  audit-file:
+    description: Path to a saved pqdown audit JSON page or array
+    default: pqdown.json
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: '1.27.4'
+        cache: false
+    - name: Read audit grades
+      id: report
+      shell: bash
+      env:
+        AUDIT_FILE: ${{ inputs.audit-file }}
+      run: |
+        dir=$(mktemp -d "$RUNNER_TEMP/pqreport.XXXXXXXX")
+        (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqreport" ./cmd/pqreport)
+        status=0
+        "$dir/pqreport" --format sarif -- "$AUDIT_FILE" > "$dir/results.sarif" || status=$?
+        test -s "$dir/results.sarif"
+        echo "sarif=$dir/results.sarif" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+    - uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.report.outputs.sarif }}
+        category: pqdown-saved-audit
+    - name: Check audit status
+      shell: bash
+      env:
+        STATUS: ${{ steps.report.outputs.status }}
+      run: exit "$STATUS"

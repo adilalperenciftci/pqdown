@@ -9,3 +9,4 @@
 - Build the static matrix from the result tables. Link each cell to its committed source. Use the UTC commit date for rows without measurement times and label it on the page.
 - Keep SSH expectation matches distinct from protocol judgments. Preserve observations and unsupported cases in the source tables.
 - Publish only the generated index on the Pages branch. Run the same renderer twice in CI and compare bytes before retaining the weekly artifact.
+- The root action consumes a saved audit. Preserve the exit status until SARIF upload finishes. Use a synthetic passing page in the example to avoid publishing test alerts.

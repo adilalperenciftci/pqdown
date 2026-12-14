@@ -93,6 +93,16 @@ func TestSARIF(t *testing.T) {
 	}
 }
 
+func TestActionExample(t *testing.T) {
+	var out bytes.Buffer
+	if code := run([]string{"--format", "sarif", "--", "testdata/pass.json"}, &out, os.Stderr); code != 0 {
+		t.Fatal(code)
+	}
+	if !json.Valid(out.Bytes()) || !strings.Contains(out.String(), `"results": []`) {
+		t.Fatal(out.String())
+	}
+}
+
 func TestBadInput(t *testing.T) {
 	p := sample("one:443", "pass")
 	path := save(t, p)

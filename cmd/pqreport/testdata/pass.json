@@ -1,0 +1,31 @@
+{
+  "schema_version": "1",
+  "tool_version": "0.2.0",
+  "target": "example.test:443",
+  "protocol": "tls",
+  "time": "2026-12-14T00:00:00Z",
+  "policy": {
+    "name": "baseline",
+    "date": "2026-07",
+    "source_url": "https://www.rfc-editor.org/rfc/rfc9954.html#section-1.4",
+    "quotes": [
+      "Hybrid-aware client, hybrid-aware server: These parties should establish a hybrid shared secret."
+    ],
+    "warn_without_pq": true,
+    "warn_classical_preferred": true,
+    "inventory_algorithms": [],
+    "require_kex": [],
+    "require_auth": [],
+    "min_tls_version": ""
+  },
+  "inventory": {
+    "accepted_pq": [
+      "X25519MLKEM768"
+    ],
+    "accepted_classical": [],
+    "preferred": "X25519MLKEM768",
+    "accepted_signature_schemes": "not enumerated"
+  },
+  "findings": [],
+  "grade": "pass"
+}
