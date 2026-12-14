@@ -1,0 +1,37 @@
+name: matrix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'results/**'
+      - 'tools/matrix.*'
+      - 'tools/test_matrix.py'
+      - 'farm/tls-servers/README.md'
+      - '.github/workflows/matrix.yml'
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B tools/test_matrix.py
+      - name: Render saved results
+        run: |
+          mkdir site
+          python3 tools/matrix.py > site/index.html
+          python3 tools/matrix.py | cmp site/index.html -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matrix
+          path: site/index.html
+          if-no-files-found: error

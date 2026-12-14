@@ -24,6 +24,9 @@ Use [pqreport](docs/report.md) to compare saved audit files offline.
 
 ## fixture results
 
+The [compatibility matrix](https://adilalperenciftci.github.io/pqdown/) links each recorded case to its source row.
+See [how to rebuild the page](docs/static-matrix.md).
+
 | SSH server fixture | C1 malformed ML-KEM key | C2 length | C3 zero X25519 |
 | --- | --- | --- | --- |
 | Dropbear 2025.89 | fail | pass | pass |

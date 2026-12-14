@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Compare saved audits with [pqreport](docs/report.md). Export a standalone HTML report or a JSON summary. Reuse the audit SARIF format for current findings.
+- Generate the [compatibility matrix](docs/static-matrix.md) from committed fixture results.
 
 ## 0.2.0
 
