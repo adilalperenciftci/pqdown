@@ -1,0 +1,6 @@
+# Roadmap
+
+- Extend the weekly live matrix from Go TLS A1 to the recorded TLS and SSH client and server builds. Keep each result tied to the tested version, UTC date and a container rerun command. The current saved rows stay on the site until each driver is repeatable in CI.
+- Run the macOS arm64 and Windows arm64 release binaries on native systems. The release checks currently verify their SHA-256 values; Windows amd64, Linux amd64 and Linux arm64 have runtime checks.
+- Fill the remaining s2n-tls cells and SSH R2 client cases after the fixture drivers produce decisive traces. Keep absent measurements marked as such.
+- Add a farm-tested CNSA 2.0 configuration recipe when a server fixture completes the required key exchange and authentication checks. The report currently states when no tested example is available.

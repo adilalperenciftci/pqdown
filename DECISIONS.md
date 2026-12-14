@@ -2,8 +2,14 @@
 
 ## 2026-12-14
 
+- Refresh one Go TLS A1 row from the current Go 1.27 container each week. Commit the tested version, UTC date and result; the Pages renderer reads only that committed row. Extend the live set after this job has passed end to end.
+- Match full version tags in release workflows so the moving `v0` action ref does not create a second release or image.
+- Keep the saved audit mode in the root action and add a live single-target mode. Upload SARIF before returning the original audit status so policy failures remain visible in code scanning.
+- Start fleet scans on loopback only unless the operator supplies an allowed CIDR. Resolve each name before probing and dial the checked address to keep DNS changes from expanding the scan scope.
+- Reuse the existing audit probes and evaluate each inventory under the selected policies. The rate flag limits target starts; the per-target interval continues to limit connections within one audit.
+- Publish the existing minimal Dockerfile to GHCR on version tags. Run `--version` from the built image before pushing it.
 - Treat Windows TCP abort and reset errors as a client close in the TLS responder. Go exposes Winsock errors separately from its portable `syscall` constants; the R3 client tests now give the same result on Windows and Linux.
-- The README quotes three local reports verbatim. It uses the checkout as the install source while the repository has no release tag.
+- The README quotes three local reports verbatim. Install from the tagged release now that v0.2.0 is published.
 - The SSH transcript omits the public fixture fingerprint. Gitleaks excludes only the two historical README lines verified against the original commits. No file or rule is disabled.
 - Keep saved audit reporting in a separate command. Reuse the audit page, exit codes and SARIF writer so a saved grade keeps its meaning.
 - Match snapshots by exact target, protocol and dated policy. Keep missing or inconclusive observations out of the improvement count.

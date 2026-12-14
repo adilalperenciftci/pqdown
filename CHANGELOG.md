@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
-- Upload saved audit findings to GitHub code scanning with the [root action](docs/ci.md#saved-audit-action).
+- Refresh a Go TLS server A1 row weekly from the current Go 1.27 container and render its tested version and date in the matrix.
+- Audit an authorized live target from the root action and upload its SARIF findings before applying the exit code.
+- Add bounded fleet scans with JSON, SARIF and standalone HTML reports, policy counts and baseline comparisons.
+- Publish a tagged container image to GHCR after a local image smoke check in CI.
+- Upload saved audit findings to GitHub code scanning with the [root action](docs/ci.md#audit-action).
 
 - Compare saved audits with [pqreport](docs/report.md). Export a standalone HTML report or a JSON summary. Reuse the audit SARIF format for current findings.
 - Generate the [compatibility matrix](docs/static-matrix.md) from committed fixture results. Publish changed pages and check the served file against the build artifact.

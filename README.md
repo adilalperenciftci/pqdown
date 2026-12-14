@@ -3,10 +3,10 @@
 pqdown records which post-quantum key exchanges a TLS or SSH server completes.
 It also reports classical fallback. Test only systems you own or have permission to assess.
 
-Install from a checkout with Go 1.27 or newer.
+Install with Go 1.27 or newer.
 
 ```sh
-go install ./cmd/pqdown
+go install github.com/adilalperenciftci/pqdown/cmd/pqdown@v0.3.0
 ```
 
 Three excerpts from the [captured TLS reports](#captured-reports) and [SSH report](#ssh).
@@ -21,6 +21,13 @@ Three excerpts from the [captured TLS reports](#captured-reports) and [SSH repor
 1 for a policy failure and 2 for invalid input or an inconclusive result.
 For multiple reports, the highest exit code wins. See [JSON fields](docs/json.md).
 Use [pqreport](docs/report.md) to compare saved audit files offline.
+
+`pqdown scan` reads a target file and writes JSON, SARIF or a standalone HTML report.
+It compares a new scan with `--baseline previous.json`. See [fleet scans](docs/scan.md).
+A scan of 500 local TLS endpoints with 32 workers and 100 target starts per second
+finished in 9.75 seconds. Sampled peak scanner memory was 58 MiB. The run wrote
+1,500 policy records and returned 1 because 500 CNSA 2.0 records failed. See the
+[farm setup and measurement](docs/scan.md#local-500-target-check).
 
 ## fixture results
 
