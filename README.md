@@ -20,6 +20,7 @@ Three excerpts from the [captured TLS reports](#captured-reports) and [SSH repor
 `pqdown --version` prints the build version. Audit returns 0 for pass or mixed,
 1 for a policy failure and 2 for invalid input or an inconclusive result.
 For multiple reports, the highest exit code wins. See [JSON fields](docs/json.md).
+Use [pqreport](docs/report.md) to compare saved audit files offline.
 
 ## fixture results
 

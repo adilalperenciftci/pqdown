@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Compare saved audits with [pqreport](docs/report.md). Export a standalone HTML report or a JSON summary. Reuse the audit SARIF format for current findings.
+
 ## 0.2.0
 
 - Add a loopback TLS 1.3 responder with transcript-consistent ServerHello and HelloRetryRequest cases, signed and encrypted server flights, and client Finished verification. Record 315 cells from 21 TLS client builds, including explicit inconclusive and unsupported cases, with a prepared-lab rerun command. Classify Botan and Erlang TLS 1.3 marker rejection as stricter-than-required behavior.

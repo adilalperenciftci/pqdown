@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>pqdown · Audit report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(14px,4vw,48px);max-width:68rem;font:1rem/1.5 system-ui,sans-serif;color:#182e3c;background:#f5f7f8;overflow-wrap:anywhere}
+header{border-top:5px solid #147665;padding-top:1rem}
+h1,h2,h3,p{margin:0 0 .55rem}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:-.035em}
+h2{margin-top:2rem;font-size:1.25rem}
+h3{font-size:1.06rem}
+small,summary{color:#415a68}
+summary{cursor:pointer}
+section,article{background:white;border:1px solid #d5dfe4;padding:1rem;margin:.7rem 0;border-radius:6px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr));gap:.6rem;margin:0}
+dt,small{font-size:.87rem}
+dd{margin:0;font-size:1.5rem;font-weight:650}
+.pass,.improved{color:#126654}
+.fail,.regressed{color:#a12830}
+.mixed{color:#855300}
+.inconclusive{color:#495a79}
+article{border-left:4px solid currentColor}
+article>div{color:#182e3c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#edf2f4}
+ul{padding-left:1.2rem}
+</style>
+<header><small>pqdown / Saved audit</small><h1>Policy results</h1></header>
+{{range .Policies}}<section><h3>{{.Policy}} <small>{{.Date}}</small></h3>
+<dl>{{range $grade,$n := .Counts}}<div class="{{$grade}}"><dt>{{$grade}}</dt><dd>{{$n}}</dd></div>{{end}}</dl></section>{{end}}
+{{define "item"}}
+<article class="{{.Grade}}"><div>
+<h3>{{.Target}} <small>{{or .Protocol "unknown protocol"}} · {{.Policy.Name}} / {{.Policy.Date}}</small></h3>
+<p>{{if .Previous}}{{.Previous}} → {{end}}<strong class="{{.Grade}}">{{.Grade}}</strong>
+{{if .Change}} · <b class="{{.Change}}">{{.Change}}</b>{{end}}</p>
+<small>{{.Time.UTC.Format "2006-01-02 15:04:05 UTC"}}</small>
+{{if .Error}}<p>{{.Error}}</p>{{end}}
+{{range .Findings}}<p><b>{{.Level}}</b> · {{.Observation}} {{.Change}}</p>{{end}}
+{{if .Remediation}}<details><summary>Configuration examples from this audit</summary>
+{{range .Remediation}}<p>{{.Server}} {{.Version}} · {{.Fixture}}</p><pre>{{.Config}}</pre>{{end}}</details>
+{{else if ne .Grade "pass"}}<p>No configuration example recorded.</p>{{end}}
+</div></article>
+{{end}}
+<h2>Needs review</h2>
+{{$review := false}}{{range .Rows}}{{if ne .Grade "pass"}}{{$review = true}}{{template "item" .}}{{end}}{{end}}
+{{if not $review}}<p>All current records passed.</p>{{end}}
+<h2>Passed</h2>
+{{$passed := false}}{{range .Rows}}{{if eq .Grade "pass"}}{{$passed = true}}{{template "item" .}}{{end}}{{end}}
+{{if not $passed}}<p>No current records passed.</p>{{end}}
+{{if .Removed}}<h2>Missing from the current files</h2><ul>
+{{range .Removed}}<li>{{.Target}} · {{or .Protocol "unknown protocol"}} · {{.Policy.Name}} / {{.Policy.Date}} · previously {{.Grade}}</li>{{end}}
+</ul>{{end}}
+</html>
