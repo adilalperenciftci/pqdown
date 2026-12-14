@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>pqdown scan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:70rem;padding:clamp(12px,4vw,40px);font:1rem/1.5 system-ui,sans-serif;background:#f5f7f8;color:#182e3c;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:.4rem 0}
+h1{font-size:clamp(1.6rem,5vw,2.4rem)}
+h2{margin-top:1.7rem;font-size:1.3rem}
+section,article{background:white;border:1px solid #d5dfe4;border-radius:5px;padding:1rem;margin:.7rem 0;min-width:0}
+article{border-left:4px solid #526777}
+article.fail{border-left-color:#a12830}
+article.mixed{border-left-color:#855300}
+article.pass{border-left-color:#126654}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr));gap:.5rem;margin:.5rem 0}
+dt{font-size:.85rem}dd{margin:0;font-size:1.4rem;font-weight:650}
+small{color:#415a68}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f4;padding:.8rem}
+ul{padding-left:1.2rem}li{margin:.4rem 0}
+</style>
+<h1>Fleet scan</h1><p><small>{{.Time.Format "2006-01-02 15:04:05 UTC"}}</small></p>
+<h2>Policy summary</h2>
+{{range .Summary}}<section><h3>{{.Policy}}</h3><dl><div><dt>pass</dt><dd>{{.Pass}}</dd></div><div><dt>mixed</dt><dd>{{.Mixed}}</dd></div><div><dt>fail</dt><dd>{{.Fail}}</dd></div><div><dt>inconclusive</dt><dd>{{.Inconclusive}}</dd></div></dl></section>{{end}}
+{{if .Changes}}<h2>Changes from baseline</h2><ul>{{range .Changes}}<li>{{.Target}} · {{.Protocol}} · {{.Policy}}: {{if .Before}}{{.Before}} → {{end}}{{if .After}}{{.After}} · {{end}}{{.Status}}</li>{{end}}</ul>{{end}}
+<h2>Needs review</h2>
+{{$review := false}}{{range .Pages}}{{if ne .Grade "pass"}}{{$review = true}}<article class="{{.Grade}}"><h3>{{.Target}} <small>{{.Protocol}} · {{.Policy.Name}}</small></h3><p>{{.Grade}}</p>{{if .Error}}<p>{{.Error}}</p>{{end}}{{range .Findings}}<p>{{.Observation}} {{.Change}}</p>{{end}}{{if .Remediation}}{{range .Remediation}}<p>{{.Server}} {{.Version}} · {{.Fixture}}</p><pre>{{.Config}}</pre>{{end}}{{else}}<p>No tested configuration example recorded.</p>{{end}}</article>{{end}}{{end}}
+{{if not $review}}<p>All targets passed.</p>{{end}}
+<h2>Passed</h2>
+{{$passed := false}}{{range .Pages}}{{if eq .Grade "pass"}}{{$passed = true}}<article class="pass"><h3>{{.Target}} <small>{{.Protocol}} · {{.Policy.Name}}</small></h3><p>pass</p></article>{{end}}{{end}}
+{{if not $passed}}<p>No passing targets.</p>{{end}}
+</html>

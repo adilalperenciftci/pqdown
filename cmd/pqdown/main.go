@@ -33,6 +33,9 @@ func run(args []string) int {
 	if len(args) > 0 && args[0] == "audit" {
 		return runAudit(args[1:])
 	}
+	if len(args) > 0 && args[0] == "scan" {
+		return runScan(args[1:])
+	}
 	if len(args) > 0 && args[0] == "conformance" {
 		return runConformance(args[1:])
 	}
@@ -236,6 +239,7 @@ func usage(w io.Writer) {
        pqdown ssh host[:port] [flags]
        pqdown audit host[:port] [flags]
        pqdown audit --targets FILE [flags]
+       pqdown scan --targets FILE [flags]
        pqdown conformance tls host[:port] --tests IDs [flags]
        pqdown conformance ssh host[:port] --tests C1,C2,C3,C4 [flags]
        pqdown respond ssh --listen 127.0.0.1:PORT --case ID
