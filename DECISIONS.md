@@ -12,3 +12,4 @@
 - The root action consumes a saved audit. Preserve the exit status until SARIF upload finishes. Use a synthetic passing page in the example to avoid publishing test alerts.
 - Keep the 0.1.0 TLS configurations in a separate archive on the matrix page. Read their recorded results directly from docs/matrix.md and skip cases the fixture did not select.
 - Generate a link and an offline render command for each build. Reject ambiguous build IDs so links cannot combine results from different versions.
+- Give only the publication job write access. It checks the served bytes even on unchanged runs so a failed deployment can recover without another commit.

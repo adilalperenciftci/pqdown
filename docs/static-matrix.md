@@ -34,6 +34,11 @@ The renderer checks the TLS summary against the corresponding JSON files.
 The archive reads fixture versions and results from the [older TLS table](matrix.md).
 It skips unselected cells marked with a dash. Failures include policy decisions.
 
-The weekly job rebuilds the page from committed data. It does not install new
-client versions or refresh measurements. Review the expected coverage in
-`tools/test_matrix.py` when adding cases.
+The [matrix workflow](../.github/workflows/matrix.yml) runs on relevant pushes
+and on Mondays at 06:17 UTC. It renders the committed data twice and compares
+the output. A separate job on main commits a changed index to `gh-pages`.
+If the public page differs, the job requests a Pages build. It compares the
+served file with the artifact before reporting success.
+
+The workflow does not install new client versions or refresh measurements.
+Review the expected coverage in `tools/test_matrix.py` when adding cases.

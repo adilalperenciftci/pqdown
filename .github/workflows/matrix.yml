@@ -8,6 +8,7 @@ on:
       - 'tools/matrix.*'
       - 'tools/test_matrix.py'
       - 'farm/tls-servers/README.md'
+      - 'docs/matrix.md'
       - '.github/workflows/matrix.yml'
   schedule:
     - cron: '17 6 * * 1'
@@ -15,6 +16,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: matrix-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   render:
@@ -35,3 +40,51 @@ jobs:
           name: matrix
           path: site/index.html
           if-no-files-found: error
+
+  publish:
+    needs: render
+    if: github.repository == 'adilalperenciftci/pqdown' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: matrix
+          path: generated
+      - name: Publish changed results
+        run: |
+          test -s generated/index.html
+          if cmp -s generated/index.html index.html; then
+            echo "Matrix unchanged"
+            exit 0
+          fi
+          cp generated/index.html index.html
+          git config user.name 'Adil Alperen Ciftci'
+          git config user.email '134228585+adilalperenciftci@users.noreply.github.com'
+          git add -- index.html
+          git commit -m "Update the matrix from ${GITHUB_SHA:0:7}"
+          git push origin HEAD:gh-pages
+      - name: Check the published page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://adilalperenciftci.github.io/pqdown/"
+          matches() {
+            curl --max-time 15 -fsS "$url?build=$(git rev-parse HEAD)&check=$1" -o "$RUNNER_TEMP/public.html" &&
+              cmp -s generated/index.html "$RUNNER_TEMP/public.html"
+          }
+          if ! matches 0; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            for attempt in {1..24}; do
+              sleep 10
+              if matches "$attempt"; then break; fi
+            done
+          fi
+          cmp generated/index.html "$RUNNER_TEMP/public.html"
+          sha256sum generated/index.html
