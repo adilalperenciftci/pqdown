@@ -13,6 +13,8 @@ h2{margin:1.7rem 0 .6rem;font-size:1.25rem}
 nav{display:flex;gap:.7rem 1.5rem;flex-wrap:wrap}
 a{color:#145f85;text-underline-offset:.15rem}
 details{border-bottom:1px solid #ccd9dd;background:white}
+details:target{outline:2px solid #157663;scroll-margin-top:1rem}
+.command{margin:.7rem;font-size:.9rem}
 summary{cursor:pointer;font-weight:600;padding:.75rem}
 summary:hover,details[open] summary{background:#e5f1ef}
 span,small{font-weight:400;color:#435b6a}
@@ -26,16 +28,18 @@ th:last-child{width:8rem}
 .inconclusive,.warn,.observation{color:#855300}
 @media(max-width:540px){table{font-size:.82rem}th:last-child{width:5.9rem}td,th{padding:.3rem}summary span{display:block}}
 </style>
-<header><small>pqdown / 523 recorded cells</small><h1>Compatibility matrix</h1></header>
+<header><small>pqdown / 689 recorded cells</small><h1>Compatibility matrix</h1></header>
 <nav>
 <a href="#tls-clients">TLS clients (21)</a>
 <a href="#ssh-clients">SSH clients (12)</a>
 <a href="#tls-servers">TLS servers (5)</a>
 <a href="#ssh-servers">SSH servers (7)</a>
-</nav><p>Dates show the UTC commit date of each source row. TLS server dates use the report timestamp. SSH match means the result met the fixture expectation. Select a date to see the source.</p>
+<a href="#archived-tls-fixtures">Archived TLS fixtures (16)</a>
+</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses report timestamps. SSH match means the result met the fixture expectation. Select a date to see the source.</p>
 <code>python tools/matrix.py &gt; index.html</code>
 <h2 id="tls-clients">TLS clients</h2>
-<details><summary>aws-lc <span>AWS-LC 5.16.0</span> · 15 cases</summary>
+<details id="tls-clients-aws-lc-aws-lc-5-16-0"><summary>aws-lc <span>AWS-LC 5.16.0</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-aws-lc-aws-lc-5-16-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-aws-lc-aws-lc-5-16-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L152">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 80 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L153">2026-12-09</a></td></tr>
@@ -53,7 +57,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L165">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L166">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>boringssl <span>BoringSSL 1008a51</span> · 15 cases</summary>
+<details id="tls-clients-boringssl-boringssl-1008a51"><summary>boringssl <span>BoringSSL 1008a51</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-boringssl-boringssl-1008a51">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-boringssl-boringssl-1008a51 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L137">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 80 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L138">2026-12-09</a></td></tr>
@@ -71,7 +76,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L150">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L151">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>botan <span>Botan 3.14.1</span> · 15 cases</summary>
+<details id="tls-clients-botan-botan-3-14-1"><summary>botan <span>Botan 3.14.1</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-botan-botan-3-14-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-botan-botan-3-14-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L212">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L213">2026-12-09</a></td></tr>
@@ -89,7 +95,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="stricter-than-required">stricter-than-required</b><small>client rejected marker during TLS 1.3 with a fatal alert</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L225">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L226">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>bouncycastle <span>Bouncy Castle TLS 1.86</span> · 15 cases</summary>
+<details id="tls-clients-bouncycastle-bouncy-castle-tls-1-86"><summary>bouncycastle <span>Bouncy Castle TLS 1.86</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-bouncycastle-bouncy-castle-tls-1-86">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-bouncycastle-bouncy-castle-tls-1-86 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L77">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L78">2026-12-09</a></td></tr>
@@ -107,7 +114,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L90">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L91">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>chromium <span>Chromium 159.0.8154.6</span> · 15 cases</summary>
+<details id="tls-clients-chromium-chromium-159-0-8154-6"><summary>chromium <span>Chromium 159.0.8154.6</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-chromium-chromium-159-0-8154-6">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-chromium-chromium-159-0-8154-6 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L287">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 80 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L288">2026-12-09</a></td></tr>
@@ -125,7 +133,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L300">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L301">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>curl-gnutls <span>curl 8.18.0 / GnuTLS 3.8.12</span> · 15 cases</summary>
+<details id="tls-clients-curl-gnutls-curl-8-18-0-gnutls-3-8-12"><summary>curl-gnutls <span>curl 8.18.0 / GnuTLS 3.8.12</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-curl-gnutls-curl-8-18-0-gnutls-3-8-12">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-curl-gnutls-curl-8-18-0-gnutls-3-8-12 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L32">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="no-pq-share">no-pq-share</b><small>client did not offer the required hybrid with a first-flight share</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L33">2026-12-09</a></td></tr>
@@ -143,7 +152,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L45">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L46">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>curl-openssl <span>curl 8.18.0 / OpenSSL 3.5.5</span> · 15 cases</summary>
+<details id="tls-clients-curl-openssl-curl-8-18-0-openssl-3-5-5"><summary>curl-openssl <span>curl 8.18.0 / OpenSSL 3.5.5</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-curl-openssl-curl-8-18-0-openssl-3-5-5">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-curl-openssl-curl-8-18-0-openssl-3-5-5 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 80 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L3">2026-12-09</a></td></tr>
@@ -161,7 +171,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L15">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L16">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>curl-rustls <span>curl 8.18.0 / rustls-ffi 0.15.7</span> · 15 cases</summary>
+<details id="tls-clients-curl-rustls-curl-8-18-0-rustls-ffi-0-15-7"><summary>curl-rustls <span>curl 8.18.0 / rustls-ffi 0.15.7</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-curl-rustls-curl-8-18-0-rustls-ffi-0-15-7">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-curl-rustls-curl-8-18-0-rustls-ffi-0-15-7 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L47">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client closed before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L48">2026-12-09</a></td></tr>
@@ -179,7 +190,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L60">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L61">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>curl-wolfssl <span>curl 8.18.0 / wolfSSL 5.9.4</span> · 15 cases</summary>
+<details id="tls-clients-curl-wolfssl-curl-8-18-0-wolfssl-5-9-4"><summary>curl-wolfssl <span>curl 8.18.0 / wolfSSL 5.9.4</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-curl-wolfssl-curl-8-18-0-wolfssl-5-9-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-curl-wolfssl-curl-8-18-0-wolfssl-5-9-4 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L17">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L18">2026-12-09</a></td></tr>
@@ -197,7 +209,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L30">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L31">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>dotnet-sslstream <span>.NET 10</span> · 15 cases</summary>
+<details id="tls-clients-dotnet-sslstream-net-10"><summary>dotnet-sslstream <span>.NET 10</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-dotnet-sslstream-net-10">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-dotnet-sslstream-net-10 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L257">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="no-pq-share">no-pq-share</b><small>client did not offer the required hybrid with a first-flight share</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L258">2026-12-09</a></td></tr>
@@ -215,7 +228,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L270">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L271">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>erlang-ssl <span>Erlang/OTP 28, SSL 11.6.0.8</span> · 15 cases</summary>
+<details id="tls-clients-erlang-ssl-erlang-otp-28-ssl-11-6-0-8"><summary>erlang-ssl <span>Erlang/OTP 28, SSL 11.6.0.8</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-erlang-ssl-erlang-otp-28-ssl-11-6-0-8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-erlang-ssl-erlang-otp-28-ssl-11-6-0-8 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L272">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="no-pq-share">no-pq-share</b><small>client did not offer the required hybrid with a first-flight share</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L273">2026-12-09</a></td></tr>
@@ -233,7 +247,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="stricter-than-required">stricter-than-required</b><small>client rejected marker during TLS 1.3 with a fatal alert</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L285">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L286">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>firefox <span>Firefox 159.0</span> · 15 cases</summary>
+<details id="tls-clients-firefox-firefox-159-0"><summary>firefox <span>Firefox 159.0</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-firefox-firefox-159-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-firefox-firefox-159-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L302">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L303">2026-12-09</a></td></tr>
@@ -251,7 +266,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L315">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L316">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>go-crypto-tls <span>Go 1.27.4</span> · 15 cases</summary>
+<details id="tls-clients-go-crypto-tls-go-1-27-4"><summary>go-crypto-tls <span>Go 1.27.4</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-go-crypto-tls-go-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-go-crypto-tls-go-1-27-4 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L107">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L108">2026-12-09</a></td></tr>
@@ -269,7 +285,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L120">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L121">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>java-jsse <span>OpenJDK 25.0.5.1</span> · 15 cases</summary>
+<details id="tls-clients-java-jsse-openjdk-25-0-5-1"><summary>java-jsse <span>OpenJDK 25.0.5.1</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-java-jsse-openjdk-25-0-5-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-java-jsse-openjdk-25-0-5-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L92">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L93">2026-12-09</a></td></tr>
@@ -287,7 +304,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L105">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L106">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>nodejs <span>Node.js 18.19.1</span> · 15 cases</summary>
+<details id="tls-clients-nodejs-node-js-18-19-1"><summary>nodejs <span>Node.js 18.19.1</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-nodejs-node-js-18-19-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-nodejs-node-js-18-19-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L227">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="no-pq-share">no-pq-share</b><small>client did not offer the required hybrid with a first-flight share</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L228">2026-12-09</a></td></tr>
@@ -305,7 +323,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L240">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L241">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>nss <span>NSS 3.117</span> · 15 cases</summary>
+<details id="tls-clients-nss-nss-3-117"><summary>nss <span>NSS 3.117</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-nss-nss-3-117">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-nss-nss-3-117 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L182">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L183">2026-12-09</a></td></tr>
@@ -323,7 +342,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L195">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L196">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>openssl <span>OpenSSL 3.6.5</span> · 15 cases</summary>
+<details id="tls-clients-openssl-openssl-3-6-5"><summary>openssl <span>OpenSSL 3.6.5</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-openssl-openssl-3-6-5">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-openssl-openssl-3-6-5 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L167">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 80 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L168">2026-12-09</a></td></tr>
@@ -341,7 +361,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L180">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L181">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>python-ssl <span>Python 3.12 / OpenSSL 3.0.13</span> · 15 cases</summary>
+<details id="tls-clients-python-ssl-python-3-12-openssl-3-0-13"><summary>python-ssl <span>Python 3.12 / OpenSSL 3.0.13</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-python-ssl-python-3-12-openssl-3-0-13">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-python-ssl-python-3-12-openssl-3-0-13 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L242">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="no-pq-share">no-pq-share</b><small>client did not offer the required hybrid with a first-flight share</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L243">2026-12-09</a></td></tr>
@@ -359,7 +380,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L255">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L256">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>rustls <span>rustls 0.23.48</span> · 15 cases</summary>
+<details id="tls-clients-rustls-rustls-0-23-48"><summary>rustls <span>rustls 0.23.48</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-rustls-rustls-0-23-48">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-rustls-rustls-0-23-48 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L122">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client closed before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L123">2026-12-09</a></td></tr>
@@ -377,7 +399,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L135">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L136">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>s2nc <span>s2n-tls 1.7.15</span> · 15 cases</summary>
+<details id="tls-clients-s2nc-s2n-tls-1-7-15"><summary>s2nc <span>s2n-tls 1.7.15</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-s2nc-s2n-tls-1-7-15">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-s2nc-s2n-tls-1-7-15 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L197">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client closed before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L198">2026-12-09</a></td></tr>
@@ -395,7 +418,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L210">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="pass">pass</b><small>client rejected marker before Finished</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L211">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>wolfssl-example <span>wolfSSL 5.9.4</span> · 15 cases</summary>
+<details id="tls-clients-wolfssl-example-wolfssl-5-9-4"><summary>wolfssl-example <span>wolfSSL 5.9.4</span> · 15 cases</summary>
+<p class="command"><a href="#tls-clients-wolfssl-example-wolfssl-5-9-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-wolfssl-example-wolfssl-5-9-4 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="pass">pass</b><small>client Finished verified</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L62">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="pass">pass</b><small>client fatal alert 47 before encrypted traffic</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L63">2026-12-09</a></td></tr>
@@ -414,7 +438,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="inconclusive">inconclusive</b><small>server did not emit a downgrade sentinel</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L76">2026-12-09</a></td></tr>
 </tbody></table></details>
 <h2 id="ssh-clients">SSH clients</h2>
-<details><summary>asyncssh <span>2.24.2</span> · 11 cases</summary>
+<details id="ssh-clients-asyncssh-2-24-2"><summary>asyncssh <span>2.24.2</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-asyncssh-2-24-2">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-asyncssh-2-24-2 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L72">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L73">2026-12-09</a></td></tr>
@@ -428,7 +453,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L81">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L9">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>dropbear-2026.94 <span>2026.94</span> · 11 cases</summary>
+<details id="ssh-clients-dropbear-2026-94-2026-94"><summary>dropbear-2026.94 <span>2026.94</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-dropbear-2026-94-2026-94">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-dropbear-2026-94-2026-94 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L3">2026-12-10</a></td></tr>
@@ -442,7 +468,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L11">2026-12-10</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="policy-difference">policy-difference</b><small>client answered after an authenticated rekey with a different host key despite the initial pin</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L2">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>dropbear-2026.95 <span>2026.95</span> · 11 cases</summary>
+<details id="ssh-clients-dropbear-2026-95-2026-95"><summary>dropbear-2026.95 <span>2026.95</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-dropbear-2026-95-2026-95">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-dropbear-2026-95-2026-95 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L12">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L13">2026-12-10</a></td></tr>
@@ -456,7 +483,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L21">2026-12-10</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="policy-difference">policy-difference</b><small>client answered after an authenticated rekey with a different host key despite the initial pin</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L3">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>go-xcrypto <span>0.59.0</span> · 11 cases</summary>
+<details id="ssh-clients-go-xcrypto-0-59-0"><summary>go-xcrypto <span>0.59.0</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-go-xcrypto-0-59-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-go-xcrypto-0-59-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L112">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L113">2026-12-09</a></td></tr>
@@ -470,7 +498,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L121">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="pass">pass</b><small>client rejected the changed host key during rekey</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L13">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>jsch <span>2.28.9</span> · 11 cases</summary>
+<details id="ssh-clients-jsch-2-28-9"><summary>jsch <span>2.28.9</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-jsch-2-28-9">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-jsch-2-28-9 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L82">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L83">2026-12-09</a></td></tr>
@@ -484,7 +513,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L91">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L10">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>libssh <span>0.12.2</span> · 11 cases</summary>
+<details id="ssh-clients-libssh-0-12-2"><summary>libssh <span>0.12.2</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-libssh-0-12-2">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-libssh-0-12-2 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L32">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L33">2026-12-09</a></td></tr>
@@ -498,7 +528,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="observation">observation</b><small>client sent NEWKEYS</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L41">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L5">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>mina <span>2.20.0</span> · 11 cases</summary>
+<details id="ssh-clients-mina-2-20-0"><summary>mina <span>2.20.0</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-mina-2-20-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-mina-2-20-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L92">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L93">2026-12-09</a></td></tr>
@@ -512,7 +543,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L101">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L11">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>openssh <span>10.2p1</span> · 11 cases</summary>
+<details id="ssh-clients-openssh-10-2p1"><summary>openssh <span>10.2p1</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-openssh-10-2p1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-openssh-10-2p1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L42">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L43">2026-12-09</a></td></tr>
@@ -526,7 +558,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L51">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="pass">pass</b><small>client rejected the changed host key during rekey</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L6">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>paramiko <span>5.1.0</span> · 11 cases</summary>
+<details id="ssh-clients-paramiko-5-1-0"><summary>paramiko <span>5.1.0</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-paramiko-5-1-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-paramiko-5-1-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L62">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L63">2026-12-10</a></td></tr>
@@ -540,7 +573,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L71">2026-12-10</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L8">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>plink <span>0.83</span> · 11 cases</summary>
+<details id="ssh-clients-plink-0-83"><summary>plink <span>0.83</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-plink-0-83">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-plink-0-83 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L52">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L53">2026-12-09</a></td></tr>
@@ -554,7 +588,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L61">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="pass">pass</b><small>client rejected the changed host key during rekey</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L7">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>russh <span>0.66.1</span> · 11 cases</summary>
+<details id="ssh-clients-russh-0-66-1"><summary>russh <span>0.66.1</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-russh-0-66-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-russh-0-66-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L102">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L103">2026-12-09</a></td></tr>
@@ -568,7 +603,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L111">2026-12-09</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L12">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>wolfssh <span>1.6.0</span> · 11 cases</summary>
+<details id="ssh-clients-wolfssh-1-6-0"><summary>wolfssh <span>1.6.0</span> · 11 cases</summary>
+<p class="command"><a href="#ssh-clients-wolfssh-1-6-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-wolfssh-1-6-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">baseline</th><td><b class="match">match</b><small>expected 1, observed 1</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L22">2026-12-09</a></td></tr>
 <tr><th scope="row">R1-short</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L23">2026-12-09</a></td></tr>
@@ -583,7 +619,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L4">2026-12-09</a></td></tr>
 </tbody></table></details>
 <h2 id="tls-servers">TLS servers</h2>
-<details><summary>bouncycastle <span>Bouncy Castle JSSE 1.86</span> · 11 cases</summary>
+<details id="tls-servers-bouncycastle-bouncy-castle-jsse-1-86"><summary>bouncycastle <span>Bouncy Castle JSSE 1.86</span> · 11 cases</summary>
+<p class="command"><a href="#tls-servers-bouncycastle-bouncy-castle-jsse-1-86">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-bouncycastle-bouncy-castle-jsse-1-86 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
@@ -597,7 +634,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>dotnet <span>.NET 10</span> · 11 cases</summary>
+<details id="tls-servers-dotnet-net-10"><summary>dotnet <span>.NET 10</span> · 11 cases</summary>
+<p class="command"><a href="#tls-servers-dotnet-net-10">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-dotnet-net-10 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 <tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
@@ -611,7 +649,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>erlang <span>Erlang/OTP 28</span> · 11 cases</summary>
+<details id="tls-servers-erlang-erlang-otp-28"><summary>erlang <span>Erlang/OTP 28</span> · 11 cases</summary>
+<p class="command"><a href="#tls-servers-erlang-erlang-otp-28">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-erlang-erlang-otp-28 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L6">2026-12-09</a></td></tr>
 <tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L6">2026-12-09</a></td></tr>
@@ -625,7 +664,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L6">2026-12-09</a></td></tr>
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L6">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>jsse <span>OpenJDK 25.0.5.1</span> · 11 cases</summary>
+<details id="tls-servers-jsse-openjdk-25-0-5-1"><summary>jsse <span>OpenJDK 25.0.5.1</span> · 11 cases</summary>
+<p class="command"><a href="#tls-servers-jsse-openjdk-25-0-5-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-jsse-openjdk-25-0-5-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
@@ -639,7 +679,8 @@ th:last-child{width:8rem}
 <tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>node <span>Node.js 18.19.1</span> · 11 cases</summary>
+<details id="tls-servers-node-node-js-18-19-1"><summary>node <span>Node.js 18.19.1</span> · 11 cases</summary>
+<p class="command"><a href="#tls-servers-node-node-js-18-19-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-node-node-js-18-19-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
@@ -654,46 +695,285 @@ th:last-child{width:8rem}
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 </tbody></table></details>
 <h2 id="ssh-servers">SSH servers</h2>
-<details><summary>Dropbear <span>2025.89</span> · 3 cases</summary>
+<details id="ssh-servers-dropbear-2025-89"><summary>Dropbear <span>2025.89</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-dropbear-2025-89">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-dropbear-2025-89 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L2">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>Dropbear <span>2026.94</span> · 3 cases</summary>
+<details id="ssh-servers-dropbear-2026-94"><summary>Dropbear <span>2026.94</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-dropbear-2026-94">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-dropbear-2026-94 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L3">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>Dropbear <span>2026.95</span> · 3 cases</summary>
+<details id="ssh-servers-dropbear-2026-95"><summary>Dropbear <span>2026.95</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-dropbear-2026-95">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-dropbear-2026-95 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>go-xcrypto <span>0.59.0</span> · 3 cases</summary>
+<details id="ssh-servers-go-xcrypto-0-59-0"><summary>go-xcrypto <span>0.59.0</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-go-xcrypto-0-59-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-go-xcrypto-0-59-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>mina <span>2.20.0</span> · 3 cases</summary>
+<details id="ssh-servers-mina-2-20-0"><summary>mina <span>2.20.0</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-mina-2-20-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-mina-2-20-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L5">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>paramiko <span>5.1.0</span> · 3 cases</summary>
+<details id="ssh-servers-paramiko-5-1-0"><summary>paramiko <span>5.1.0</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-paramiko-5-1-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-paramiko-5-1-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L3">2026-12-09</a></td></tr>
 </tbody></table></details>
-<details><summary>russh <span>0.66.1</span> · 3 cases</summary>
+<details id="ssh-servers-russh-0-66-1"><summary>russh <span>0.66.1</span> · 3 cases</summary>
+<p class="command"><a href="#ssh-servers-russh-0-66-1">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-russh-0-66-1 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
+</tbody></table></details>
+<h2 id="archived-tls-fixtures">Archived TLS fixtures</h2>
+<p>pqdown 0.1.0. A failure can reflect a local policy. Only recorded cases are shown.</p>
+<details id="archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed"><summary>boringssl-classic <span>1008a51a02ec2201d94231580b76781de5dd4eed</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L28">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-boringssl-pq-1008a51a02ec2201d94231580b76781de5dd4eed"><summary>boringssl-pq <span>1008a51a02ec2201d94231580b76781de5dd4eed</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-boringssl-pq-1008a51a02ec2201d94231580b76781de5dd4eed">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-boringssl-pq-1008a51a02ec2201d94231580b76781de5dd4eed &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L27">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-alternate-1-27-4"><summary>go-alternate <span>1.27.4</span> · 1 case</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-alternate-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-alternate-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A4</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L20">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-classic-1-27-4"><summary>go-classic <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-classic-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-classic-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L18">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-noresumption-1-27-4"><summary>go-noresumption <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-noresumption-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-noresumption-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L21">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-only-1-27-4"><summary>go-only <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-only-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-only-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L19">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-pq-1-27-4"><summary>go-pq <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-pq-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-pq-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L16">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-pq-strict-1-27-4"><summary>go-pq-strict <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-pq-strict-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-pq-strict-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L17">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-go-tls12-1-27-4"><summary>go-tls12 <span>1.27.4</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-go-tls12-1-27-4">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-go-tls12-1-27-4 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L22">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-nginx-classic-1-30-8-with-openssl-3-5-9"><summary>nginx-classic <span>1.30.8 with OpenSSL 3.5.9</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-nginx-classic-1-30-8-with-openssl-3-5-9">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-nginx-classic-1-30-8-with-openssl-3-5-9 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L30">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-nginx-pq-1-30-8-with-openssl-3-5-9"><summary>nginx-pq <span>1.30.8 with OpenSSL 3.5.9</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-nginx-pq-1-30-8-with-openssl-3-5-9">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-nginx-pq-1-30-8-with-openssl-3-5-9 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L29">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-nginx-tls12-1-30-8-with-openssl-3-5-9"><summary>nginx-tls12 <span>1.30.8 with OpenSSL 3.5.9</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-nginx-tls12-1-30-8-with-openssl-3-5-9">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-nginx-tls12-1-30-8-with-openssl-3-5-9 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L31">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-openssl-allowed-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8"><summary>openssl-allowed <span>3.6.5 (c8bd5a57108599ac650bbae77fcabe3109dab2e8)</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-openssl-allowed-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-openssl-allowed-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L25">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-openssl-classic-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8"><summary>openssl-classic <span>3.6.5 (c8bd5a57108599ac650bbae77fcabe3109dab2e8)</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-openssl-classic-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-openssl-classic-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="not-applicable">not-applicable</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L24">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-openssl-pq-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8"><summary>openssl-pq <span>3.6.5 (c8bd5a57108599ac650bbae77fcabe3109dab2e8)</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-openssl-pq-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-openssl-pq-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L23">2026-12-04</a></td></tr>
+</tbody></table></details>
+<details id="archived-tls-fixtures-openssl-tls12-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8"><summary>openssl-tls12 <span>3.6.5 (c8bd5a57108599ac650bbae77fcabe3109dab2e8)</span> · 11 cases</summary>
+<p class="command"><a href="#archived-tls-fixtures-openssl-tls12-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-openssl-tls12-3-6-5-c8bd5a57108599ac650bbae77fcabe3109dab2e8 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">A2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">A3</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">A4</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">A5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B4</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B5</th><td><b class="warn">warn</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
+<tr><th scope="row">B6</th><td><b class="fail">fail</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/dfe2edebc3a100bc1fd837ce5078ac2c0ca19ce5/docs/matrix.md#L26">2026-12-04</a></td></tr>
 </tbody></table></details>
 </html>
