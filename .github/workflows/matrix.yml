@@ -74,17 +74,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          url="https://adilalperenciftci.github.io/pqdown/"
-          matches() {
-            curl --max-time 15 -fsS "$url?build=$(git rev-parse HEAD)&check=$1" -o "$RUNNER_TEMP/public.html" &&
-              cmp -s generated/index.html "$RUNNER_TEMP/public.html"
-          }
-          if ! matches 0; then
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-            for attempt in {1..24}; do
-              sleep 10
-              if matches "$attempt"; then break; fi
-            done
-          fi
-          cmp generated/index.html "$RUNNER_TEMP/public.html"
-          sha256sum generated/index.html
+          url="https://adilalperenciftci.github.io/pqdown/?build=$(git rev-parse HEAD)"
+          for attempt in {0..35}; do
+            if curl --max-time 15 -fsS "$url&check=$attempt" -o "$RUNNER_TEMP/public.html" &&
+                cmp -s generated/index.html "$RUNNER_TEMP/public.html"; then
+              sha256sum generated/index.html
+              exit 0
+            fi
+            if [ "$attempt" = 12 ]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            fi
+            sleep 10
+          done
+          echo "Published matrix differs from the artifact" >&2
+          exit 1

@@ -37,8 +37,9 @@ It skips unselected cells marked with a dash. Failures include policy decisions.
 The [matrix workflow](../.github/workflows/matrix.yml) runs on relevant pushes
 and on Mondays at 06:17 UTC. It renders the committed data twice and compares
 the output. A separate job on main commits a changed index to `gh-pages`.
-If the public page differs, the job requests a Pages build. It compares the
-served file with the artifact before reporting success.
+The job checks the served file against the artifact. It allows two minutes
+for an automatic deployment before requesting a Pages build. A persistent
+mismatch fails the job.
 
 The workflow does not install new client versions or refresh measurements.
 Review the expected coverage in `tools/test_matrix.py` when adding cases.

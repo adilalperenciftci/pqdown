@@ -13,3 +13,4 @@
 - Keep the 0.1.0 TLS configurations in a separate archive on the matrix page. Read their recorded results directly from docs/matrix.md and skip cases the fixture did not select.
 - Generate a link and an offline render command for each build. Reject ambiguous build IDs so links cannot combine results from different versions.
 - Give only the publication job write access. It checks the served bytes even on unchanged runs so a failed deployment can recover without another commit.
+- Wait two minutes before requesting a Pages build. The first publication triggered overlapping builds for d67cd9c and GitHub cancelled one.
