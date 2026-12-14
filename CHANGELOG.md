@@ -9,6 +9,7 @@
 
 ## 0.2.0
 
+- Classify Windows TCP aborts and resets as client closes in TLS responder tests.
 - Add a loopback TLS 1.3 responder with transcript-consistent ServerHello and HelloRetryRequest cases, signed and encrypted server flights, and client Finished verification. Record 315 cells from 21 TLS client builds, including explicit inconclusive and unsupported cases, with a prepared-lab rerun command. Classify Botan and Erlang TLS 1.3 marker rejection as stricter-than-required behavior.
 - Extend the SSH client matrix to twelve PQ-capable clients. Record the PuTTY plink 0.83 R6 observation in the [client table](results/client-matrix/summary.tsv). Check capability for Erlang/OTP 28 ssh, Node ssh2 1.17.0 and TinySSH 20261101.
 - Add an encrypted SSH rekey fixture with a same-key control and a changed-key case. Record three first-key-pinned client rejections, a Dropbear policy difference and explicit inconclusive cells for drivers that do not reach a repeated exchange or lack a pin.

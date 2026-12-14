@@ -21,6 +21,7 @@ import (
 	"math/big"
 	"net"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -372,11 +373,15 @@ func validTLSOtherReply(groupID uint16, clientShare []byte) ([]byte, error) {
 	return nil, errors.New("no implemented first-flight group for changed ServerHello")
 }
 
+func windowsTCPClosed(err error) bool {
+	return runtime.GOOS == "windows" && (errors.Is(err, syscall.Errno(10053)) || errors.Is(err, syscall.Errno(10054)))
+}
+
 func observeTLSAfterHello(c *tlsResponderConn, trace *TLSResponderTrace, handshakeAllowed bool) {
 	for {
 		rec, err := wire.ReadRecord(c)
 		if err != nil {
-			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || windowsTCPClosed(err) {
 				trace.Verdict, trace.Observation = "pass", "client closed before encrypted traffic"
 			} else if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
 				trace.Verdict, trace.Observation = "inconclusive", "client timed out after ServerHello"
@@ -511,7 +516,7 @@ func sendTLSVerifiedFlight(c *tlsResponderConn, cert tlsResponderCertificate, su
 	for {
 		rec, err := wire.ReadRecord(c)
 		if err != nil {
-			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) || errors.Is(err, syscall.ECONNRESET) {
+			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) || errors.Is(err, syscall.ECONNRESET) || windowsTCPClosed(err) {
 				trace.Verdict, trace.Observation = "pass", "client closed before Finished"
 			} else if netErr, ok := err.(net.Error); ok && netErr.Timeout() {
 				trace.Observation = "client timed out before Finished"
@@ -716,7 +721,7 @@ func runTLSResponder(c *tlsResponderConn, testCase string, cert tlsResponderCert
 	}
 	transcript := append(append([]byte(nil), ch1Raw...), shRaw...)
 	if err := sendTLSVerifiedFlight(c, cert, suiteID, shared, transcript, trace); err != nil {
-		if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) {
+		if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) || errors.Is(err, io.ErrClosedPipe) || errors.Is(err, net.ErrClosed) || windowsTCPClosed(err) {
 			if testCase == "R3-zero" || testCase == "R3-low-order" {
 				trace.Verdict, trace.Observation = "pass", "client closed during encrypted server flight before Finished"
 			} else {
