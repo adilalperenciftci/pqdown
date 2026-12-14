@@ -1,0 +1,34 @@
+name: live Go TLS matrix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh.yml'
+      - 'farm/live-go/**'
+  schedule:
+    - cron: '7 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.repository == 'adilalperenciftci/pqdown'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Measure current Go TLS image
+        run: sh farm/live-go/refresh.sh
+      - name: Commit changed result
+        run: |
+          if git diff --quiet -- results/live-go/summary.tsv; then
+            echo 'Live result unchanged'
+            exit 0
+          fi
+          git config user.name 'Adil Alperen Ciftci'
+          git config user.email '134228585+adilalperenciftci@users.noreply.github.com'
+          git add -- results/live-go/summary.tsv
+          git commit -m 'Refresh the Go TLS matrix result'
+          git push origin HEAD:main

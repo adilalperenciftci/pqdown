@@ -122,6 +122,10 @@ def cells():
                 raise ValueError(f"{name}: inconsistent {case} status")
             yield "TLS servers", name, versions[name], case, r[case], "", data["time"][:10], path, line
 
+    path = RESULTS / "live-go/summary.tsv"
+    for r, _, line in source(path):
+        yield "TLS servers", r["fixture"], r["version"], r["case"], r["status"], r["reproduce"], r["tested_at"], path, line
+
     for folder in ("server-extra", "dropbear-comparison"):
         path = RESULTS / folder / "summary.tsv"
         for r, date, line in source(path):
@@ -157,7 +161,7 @@ def render(records, selected=None):
     for section, builds in groups.items():
         anchor = section.lower().replace(" ", "-")
         rows.append(f'<a href="#{anchor}">{section} ({len(builds)})</a>')
-    rows.append("</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses report timestamps. "
+    rows.append("</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses measured dates. "
                 "SSH match means the result met the fixture expectation. Select a date to see the source.</p>")
     rows.append('<code>python tools/matrix.py &gt; index.html</code>')
     for section, builds in groups.items():

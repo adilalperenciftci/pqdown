@@ -1,0 +1,2 @@
+fixture	version	case	status	tested_at	reproduce
+Go crypto/tls	1.27.5	A1	pass	2026-12-14	sh farm/live-go/refresh.sh

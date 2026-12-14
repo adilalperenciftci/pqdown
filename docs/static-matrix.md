@@ -41,5 +41,9 @@ The job checks the served file against the artifact. It allows two minutes
 for an automatic deployment before requesting a Pages build. A persistent
 mismatch fails the job.
 
-The workflow does not install new client versions or refresh measurements.
-Review the expected coverage in `tools/test_matrix.py` when adding cases.
+The [live Go workflow](../.github/workflows/refresh.yml) pulls the current Go
+1.27 container each Monday, runs A1 against its TLS server on 127.0.0.1, and
+commits the measured version, date and status when the row changes. The matrix
+workflow publishes that row from the committed TSV. Other client and server
+rows still use saved results. Review the expected coverage in
+`tools/test_matrix.py` when adding cases.
