@@ -13,6 +13,15 @@ date links to the source row at a fixed revision. The TLS server reports
 supply UTC timestamps. Other rows show when the row entered Git. Rebuilding
 the page leaves those dates unchanged.
 
+Each build includes a link and a command to render its saved rows in isolation.
+For example, the alternating Go fixture has a single recorded case.
+
+```sh
+python tools/matrix.py --build archived-tls-fixtures-go-alternate-1-27-4 > build.html
+```
+
+The command reads the same checkout as the full page. It runs no network tests.
+
 The generator reads [TLS clients](../results/tls-client-matrix.tsv),
 [SSH clients](../results/client-matrix/summary.tsv) and [SSH rekey](../results/client-rekey/summary.tsv).
 SSH match compares the expected and observed fixture behavior. An unsupported
@@ -22,7 +31,8 @@ Server rows come from [TLS](../results/tls-server-extra/summary.tsv),
 [SSH](../results/server-extra/summary.tsv) and the [version comparison](../results/dropbear-comparison/summary.tsv).
 The TLS driver versions come from the [fixture notes](../farm/tls-servers/README.md).
 The renderer checks the TLS summary against the corresponding JSON files.
-The [older TLS fixture table](matrix.md) remains separate.
+The archive reads fixture versions and results from the [older TLS table](matrix.md).
+It skips unselected cells marked with a dash. Failures include policy decisions.
 
 The weekly job rebuilds the page from committed data. It does not install new
 client versions or refresh measurements. Review the expected coverage in

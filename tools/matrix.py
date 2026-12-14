@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Render the recorded fixture results from a full checkout."""
 
+import argparse
 import csv
 import datetime
 import json
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 from collections import defaultdict
@@ -72,6 +74,29 @@ def ssh_result(row):
     return "match", f'expected {row["expected"]}, observed {observed}'
 
 
+def archived_tls():
+    path = ROOT / "docs/matrix.md"
+    versions = {}
+    cases = []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for line, (text, date) in enumerate(zip(lines, recorded(path), strict=True), 1):
+        if not text.startswith("|") or text.startswith("| ---"):
+            continue
+        name, *fields = [field.strip().replace("`", "") for field in text.strip("|").split("|")]
+        if name == "Stack":
+            continue
+        if name == "fixture":
+            cases = fields[:-2]
+            continue
+        if not cases:
+            versions[name.split()[0].lower()] = fields[0]
+            continue
+        version = versions[name.split("-")[0]]
+        for case, status in zip(cases, fields[:-2], strict=True):
+            if status != "-":
+                yield "Archived TLS fixtures", name, version, case, status, "", date, path, line
+
+
 def cells():
     path = RESULTS / "tls-client-matrix.tsv"
     for r, date, line in source(path):
@@ -104,29 +129,49 @@ def cells():
                 status = r[case] if "fixture" in r else r[case + " observed"]
                 yield "SSH servers", r.get("fixture", "Dropbear"), r["version"], case, status, "", date, path, line
 
+    yield from archived_tls()
 
-def render(records):
+
+def build_id(section, name, version):
+    return re.sub("[^a-z0-9]+", "-", f"{section}-{name}-{version}".lower()).strip("-")
+
+
+def render(records, selected=None):
     groups = defaultdict(lambda: defaultdict(dict))
+    builds_by_id = {}
     for section, name, version, case, status, note, date, path, line in records:
+        key = build_id(section, name, version)
+        if selected and selected != key:
+            continue
+        build = (section, name, version)
+        if builds_by_id.setdefault(key, build) != build:
+            raise ValueError(f"ambiguous build ID {key}")
         cases = groups[section][name, version]
         if case in cases or not all((name, version, case, status, date)):
             raise ValueError(f"{path}:{line}: invalid or duplicate cell for {name} {version} {case}")
         cases[case] = status, note, date, path, line
     if not groups:
-        raise ValueError("empty matrix")
+        raise ValueError(f"unknown build {selected}" if selected else "empty matrix")
     total = sum(len(cases) for builds in groups.values() for cases in builds.values())
     rows = [f"<header><small>pqdown / {total} recorded cells</small><h1>Compatibility matrix</h1></header>", "<nav>"]
     for section, builds in groups.items():
         anchor = section.lower().replace(" ", "-")
         rows.append(f'<a href="#{anchor}">{section} ({len(builds)})</a>')
-    rows.append("</nav><p>Dates show the UTC commit date of each source row. TLS server dates use the report timestamp. "
+    rows.append("</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses report timestamps. "
                 "SSH match means the result met the fixture expectation. Select a date to see the source.</p>")
     rows.append('<code>python tools/matrix.py &gt; index.html</code>')
     for section, builds in groups.items():
         anchor = section.lower().replace(" ", "-")
         rows.append(f'<h2 id="{anchor}">{section}</h2>')
+        if section == "Archived TLS fixtures":
+            rows.append("<p>pqdown 0.1.0. A failure can reflect a local policy. Only recorded cases are shown.</p>")
         for (name, version), cases in sorted(builds.items()):
-            rows.append(f'<details><summary>{escape(name)} <span>{escape(version)}</span> · {len(cases)} cases</summary>')
+            key = build_id(section, name, version)
+            count = "1 case" if len(cases) == 1 else f"{len(cases)} cases"
+            opened = " open" if selected else ""
+            rows.append(f'<details id="{key}"{opened}><summary>{escape(name)} <span>{escape(version)}</span> · {count}</summary>')
+            command = shlex.join(["python", "tools/matrix.py", "--build", key])
+            rows.append(f'<p class="command"><a href="#{key}">Link</a> · Render saved rows<br><code>{escape(command)} &gt; build.html</code></p>')
             rows.append('<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>')
             for case, (status, note, date, path, line) in cases.items():
                 href = f"{URL}/{revision(path)}/{path.relative_to(ROOT).as_posix()}#L{line}"
@@ -138,5 +183,12 @@ def render(records):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build", help="render a single build by its page ID")
+    args = parser.parse_args()
     template = pathlib.Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    sys.stdout.buffer.write(template.replace("<!-- matrix -->", render(cells())).encode("utf-8"))
+    try:
+        body = render(cells(), args.build)
+    except ValueError as err:
+        parser.error(str(err))
+    sys.stdout.buffer.write(template.replace("<!-- matrix -->", body).encode("utf-8"))
