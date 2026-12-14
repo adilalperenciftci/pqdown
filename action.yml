@@ -1,9 +1,21 @@
-name: pqdown audit report
-description: Check saved audit grades and upload the current findings to code scanning
+name: pqdown audit
+description: Audit an endpoint or a saved report and upload findings to code scanning
 inputs:
   audit-file:
     description: Path to a saved pqdown audit JSON page or array
     default: pqdown.json
+    required: false
+  target:
+    description: Authorized host:port to audit now; takes precedence over audit-file
+    default: ''
+    required: false
+  policy:
+    description: Policy for a live audit
+    default: baseline
+    required: false
+  ca-file:
+    description: Additional PEM trust root for a live TLS audit
+    default: ''
     required: false
 runs:
   using: composite
@@ -12,23 +24,33 @@ runs:
       with:
         go-version: '1.27.4'
         cache: false
-    - name: Read audit grades
+    - name: Audit target or read saved grades
       id: report
       shell: bash
       env:
         AUDIT_FILE: ${{ inputs.audit-file }}
+        TARGET: ${{ inputs.target }}
+        POLICY: ${{ inputs.policy }}
+        CA_FILE: ${{ inputs.ca-file }}
       run: |
         dir=$(mktemp -d "$RUNNER_TEMP/pqreport.XXXXXXXX")
-        (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqreport" ./cmd/pqreport)
         status=0
-        "$dir/pqreport" --format sarif -- "$AUDIT_FILE" > "$dir/results.sarif" || status=$?
+        if [ -n "$TARGET" ]; then
+          (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqdown" ./cmd/pqdown)
+          args=(audit "$TARGET" --policy "$POLICY" --sarif)
+          if [ -n "$CA_FILE" ]; then args+=(--ca-file "$CA_FILE"); fi
+          "$dir/pqdown" "${args[@]}" > "$dir/results.sarif" || status=$?
+        else
+          (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqreport" ./cmd/pqreport)
+          "$dir/pqreport" --format sarif -- "$AUDIT_FILE" > "$dir/results.sarif" || status=$?
+        fi
         test -s "$dir/results.sarif"
         echo "sarif=$dir/results.sarif" >> "$GITHUB_OUTPUT"
         echo "status=$status" >> "$GITHUB_OUTPUT"
     - uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.report.outputs.sarif }}
-        category: pqdown-saved-audit
+        category: pqdown-audit
     - name: Check audit status
       shell: bash
       env:

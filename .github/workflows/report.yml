@@ -1,11 +1,13 @@
-name: saved audit example
+name: audit action example
 
 on:
   push:
     branches: [main]
     paths:
       - 'action.yml'
+      - 'cmd/pqdown/**'
       - 'cmd/pqreport/**'
+      - 'farm/auditcert/**'
       - '.github/workflows/report.yml'
   workflow_dispatch:
 
@@ -19,6 +21,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare a synthetic passing audit
-        run: cp cmd/pqreport/testdata/pass.json pqdown.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Start local TLS fixture
+        run: |
+          CGO_ENABLED=0 go build -o auditcert ./farm/auditcert
+          docker build -t pqdown-audit-fixture -f farm/auditcert/Dockerfile .
+          docker run -d --rm --name pqdown-audit-fixture -p 127.0.0.1:8472:8472 \
+            -v "$RUNNER_TEMP:/out" pqdown-audit-fixture --root-out /out/root.pem --port 8472
+          for attempt in {1..30}; do
+            if test -s "$RUNNER_TEMP/root.pem"; then exit 0; fi
+            sleep 1
+          done
+          exit 1
       - uses: ./
+        with:
+          target: localhost:8472
+          ca-file: ${{ runner.temp }}/root.pem
