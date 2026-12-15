@@ -19,25 +19,13 @@ docker run --rm --name pqdown-matrix-openssl-build -v "$root:/src:ro" -v "$temp:
 docker run -d --name pqdown-matrix-openssl -p 127.0.0.1:18444:8443 -v "$temp:/out:ro" \
   pqdown-matrix-openssl openssl s_server -accept 8443 -cert /out/cert.pem -key /out/key.pem \
   -tls1_3 -groups X25519MLKEM768 -quiet >/dev/null
+ready=0
 for attempt in $(seq 1 30); do
-  if "$temp/pqdown" tls localhost:18444 --tests A1 --ca-file "$temp/cert.pem" --json > "$temp/result.json" 2> "$temp/error"; then break; fi
+  if python3 -c 'import socket; socket.create_connection(("127.0.0.1", 18444), 1).close()' 2>/dev/null; then ready=1; break; fi
   sleep 1
 done
-python3 - "$temp" <<'PY' > "$temp/summary.tsv"
-import datetime
-import json
-import pathlib
-import re
-import sys
-
-temp = pathlib.Path(sys.argv[1])
-version = re.search(r"OpenSSL (\d+\.\d+\.\d+)", (temp / "version").read_text())[1]
-result = json.loads((temp / "result.json").read_text())
-case = next(item for item in result["results"] if item["id"] == "A1")
-if case["status"] != "pass":
-    raise SystemExit(f"A1 returned {case['status']}: {(temp / 'error').read_text()}")
-print("fixture\tversion\tcase\tstatus\ttested_at\treproduce")
-print(f"OpenSSL\t{version}\tA1\t{case['status']}\t{datetime.datetime.now(datetime.timezone.utc).date()}\tsh farm/live-openssl/refresh.sh")
-PY
+if [ "$ready" != 1 ]; then docker logs pqdown-matrix-openssl >&2; exit 1; fi
+"$temp/pqdown" tls localhost:18444 --tests A1 --ca-file "$temp/cert.pem" --json > "$temp/result.json" || true
+python3 farm/live/result.py openssl "$temp" > "$temp/summary.tsv"
 mkdir -p results/live-openssl
 mv "$temp/summary.tsv" results/live-openssl/summary.tsv

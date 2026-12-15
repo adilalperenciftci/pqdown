@@ -46,5 +46,8 @@ The [live TLS workflow](../.github/workflows/refresh.yml) pulls the current Go
 servers on 127.0.0.1, then commits the measured versions, dates and statuses
 when either row changes. The matrix workflow is dispatched after that commit
 and publishes both TSV rows. Other client and server rows still use saved results.
+If A1 fails, the refresh commits the observed status, publishes the changed
+page, then fails the job to flag the regression. Invalid or missing measurement
+data stops the job before any result is committed.
 Review the expected coverage in
 `tools/test_matrix.py` when adding cases.

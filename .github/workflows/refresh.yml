@@ -7,6 +7,7 @@ on:
       - '.github/workflows/refresh.yml'
       - 'farm/live-go/**'
       - 'farm/live-openssl/**'
+      - 'farm/live/**'
   schedule:
     - cron: '7 5 * * 1'
   workflow_dispatch:
@@ -21,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check live result parser
+        run: python3 -B farm/live/test_result.py
       - name: Measure current Go TLS image
         run: sh farm/live-go/refresh.sh
       - name: Measure current OpenSSL image
@@ -39,3 +42,15 @@ jobs:
           gh workflow run matrix.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Flag A1 regressions
+        run: |
+          python3 - <<'PY'
+          import csv
+          from pathlib import Path
+
+          for path in (Path('results/live-go/summary.tsv'), Path('results/live-openssl/summary.tsv')):
+              with path.open() as source:
+                  row = next(csv.DictReader(source, delimiter='\t'))
+              if row['status'] != 'pass':
+                  raise SystemExit(f"{row['fixture']} A1 returned {row['status']}")
+          PY

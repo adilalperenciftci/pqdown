@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Commit valid failed A1 measurements before failing the weekly job. The matrix must show the current observed status instead of retaining an earlier pass when a tested version regresses.
 - Show the existing Go ML-DSA-87 certificate-chain fixture for CNSA 2.0 TLS findings. A local rerun passed the policy with SecP384r1MLKEM1024; SSH keeps an explicit no-example message until a passing fixture exists.
 - Add an Alpine OpenSSL A1 fixture to the weekly refresh. It records the installed OpenSSL version from a freshly built container and probes a loopback TLS listener with the same A1 test used for Go.
 - Publish `v0` as a branch at the tested v0.3.0 action. Keep release tags immutable and move the branch only after a future action version passes its example workflow.
