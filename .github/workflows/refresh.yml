@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   refresh:
@@ -32,3 +33,6 @@ jobs:
           git add -- results/live-go/summary.tsv
           git commit -m 'Refresh the Go TLS matrix result'
           git push origin HEAD:main
+          gh workflow run matrix.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

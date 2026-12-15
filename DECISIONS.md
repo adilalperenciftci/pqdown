@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Dispatch the matrix workflow after the live job commits a changed row. A push made with `GITHUB_TOKEN` does not start another workflow by itself.
 - Refresh one Go TLS A1 row from the current Go 1.27 container each week. Commit the tested version, UTC date and result; the Pages renderer reads only that committed row. Extend the live set after this job has passed end to end.
 - Match full version tags in release workflows so the moving `v0` action ref does not create a second release or image.
 - Keep the saved audit mode in the root action and add live target and target-file modes. Upload SARIF before returning the original audit status so policy failures remain visible in code scanning.
