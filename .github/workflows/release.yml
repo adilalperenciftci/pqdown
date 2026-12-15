@@ -3,12 +3,19 @@ name: release
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release to check on native arm64 runners
+        required: true
+        default: v0.3.0
 
 permissions:
   contents: write
 
 jobs:
   packages:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,3 +45,47 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
+
+  macos-arm64:
+    needs: packages
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.packages.result == 'success')
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Check release binary on loopback
+        run: |
+          mkdir dist
+          gh release download "$RELEASE_VERSION" --pattern pqdown_darwin_arm64 --dir dist
+          chmod +x dist/pqdown_darwin_arm64
+          go build -o dist/loopback-server ./farm/go-server
+          python3 farm/release/runtime_check.py dist/pqdown_darwin_arm64 "${RELEASE_VERSION#v}" dist/loopback-server
+
+  windows-arm64:
+    needs: packages
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.packages.result == 'success')
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Check release binary on loopback
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          gh release download $env:RELEASE_VERSION --pattern pqdown_windows_arm64.exe --dir dist
+          go build -o dist/loopback-server.exe ./farm/go-server
+          python farm/release/runtime_check.py dist/pqdown_windows_arm64.exe $env:RELEASE_VERSION.Substring(1) dist/loopback-server.exe
