@@ -56,6 +56,23 @@ func TestScanComparisonAndHTML(t *testing.T) {
 	}
 }
 
+func TestScanHTMLShowsTestedCNSAExample(t *testing.T) {
+	policy, err := audit.LoadPolicy("cnsa-2.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := audit.NewPage("0.3.0", "localhost:443", "tls", time.Unix(0, 0), policy,
+		audit.Inventory{AcceptedPQ: []string{"X25519MLKEM768"}}, nil)
+	var html bytes.Buffer
+	if err := scanWrite(&html, "html", scanCompare([]audit.Page{page}, nil)); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(html.String(), "mldsa87-leaf-mldsa87-ca") ||
+		!strings.Contains(html.String(), "SecP384r1MLKEM1024") {
+		t.Fatal("missing CNSA fixture in scan report")
+	}
+}
+
 func TestScanLocalTLS(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	defer server.Close()
