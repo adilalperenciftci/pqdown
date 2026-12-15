@@ -28,11 +28,11 @@ th:last-child{width:8rem}
 .inconclusive,.warn,.observation{color:#855300}
 @media(max-width:540px){table{font-size:.82rem}th:last-child{width:5.9rem}td,th{padding:.3rem}summary span{display:block}}
 </style>
-<header><small>pqdown / 690 recorded cells</small><h1>Compatibility matrix</h1></header>
+<header><small>pqdown / 691 recorded cells</small><h1>Compatibility matrix</h1></header>
 <nav>
 <a href="#tls-clients">TLS clients (21)</a>
 <a href="#ssh-clients">SSH clients (12)</a>
-<a href="#tls-servers">TLS servers (6)</a>
+<a href="#tls-servers">TLS servers (7)</a>
 <a href="#ssh-servers">SSH servers (7)</a>
 <a href="#archived-tls-fixtures">Archived TLS fixtures (16)</a>
 </nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses measured dates. SSH match means the result met the fixture expectation. Select a date to see the source.</p>
@@ -623,6 +623,11 @@ th:last-child{width:8rem}
 <p class="command"><a href="#tls-servers-go-crypto-tls-1-27-5">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-go-crypto-tls-1-27-5 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b><small>sh farm/live-go/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/9ab2f6512b09b290e5bdc2a6eac5c700206229a7/results/live-go/summary.tsv#L2">2026-12-15</a></td></tr>
+</tbody></table></details>
+<details id="tls-servers-openssl-3-5-10"><summary>OpenSSL <span>3.5.10</span> · 1 case</summary>
+<p class="command"><a href="#tls-servers-openssl-3-5-10">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-openssl-3-5-10 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">A1</th><td><b class="pass">pass</b><small>sh farm/live-openssl/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fbb239e4a8af3b8ed98b5c63365213f2af844cf/results/live-openssl/summary.tsv#L2">2026-12-15</a></td></tr>
 </tbody></table></details>
 <details id="tls-servers-bouncycastle-bouncy-castle-jsse-1-86"><summary>bouncycastle <span>Bouncy Castle JSSE 1.86</span> · 11 cases</summary>
 <p class="command"><a href="#tls-servers-bouncycastle-bouncy-castle-jsse-1-86">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-bouncycastle-bouncy-castle-jsse-1-86 &gt; build.html</code></p>
