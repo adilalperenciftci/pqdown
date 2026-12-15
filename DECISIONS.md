@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Add an Alpine OpenSSL A1 fixture to the weekly refresh. It records the installed OpenSSL version from a freshly built container and probes a loopback TLS listener with the same A1 test used for Go.
 - Publish `v0` as a branch at the tested v0.3.0 action. Keep release tags immutable and move the branch only after a future action version passes its example workflow.
 - Rewrite endpoint URIs to source-file locations only in the GitHub action. GitHub rejected `tls://` locations against a file checkout; the SARIF properties retain the endpoint and protocol.
 - Dispatch the matrix workflow after the live job commits a changed row. A push made with `GITHUB_TOKEN` does not start another workflow by itself.

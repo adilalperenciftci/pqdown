@@ -1,0 +1,2 @@
+fixture	version	case	status	tested_at	reproduce
+OpenSSL	3.5.10	A1	pass	2026-12-15	sh farm/live-openssl/refresh.sh

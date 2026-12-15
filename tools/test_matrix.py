@@ -13,10 +13,10 @@ class MatrixTest(unittest.TestCase):
 
     def test_coverage(self):
         counts = Counter(row[0] for row in self.rows)
-        self.assertEqual(counts, {"TLS clients": 315, "SSH clients": 132, "TLS servers": 56, "SSH servers": 21,
+        self.assertEqual(counts, {"TLS clients": 315, "SSH clients": 132, "TLS servers": 57, "SSH servers": 21,
                                   "Archived TLS fixtures": 166})
         builds = {(section, name, version) for section, name, version, *_ in self.rows}
-        self.assertEqual(len(builds), 62)
+        self.assertEqual(len(builds), 63)
 
     def test_sources(self):
         html = matrix.render(self.rows)

@@ -126,6 +126,10 @@ def cells():
     for r, _, line in source(path):
         yield "TLS servers", r["fixture"], r["version"], r["case"], r["status"], r["reproduce"], r["tested_at"], path, line
 
+    path = RESULTS / "live-openssl/summary.tsv"
+    for r, _, line in source(path):
+        yield "TLS servers", r["fixture"], r["version"], r["case"], r["status"], r["reproduce"], r["tested_at"], path, line
+
     for folder in ("server-extra", "dropbear-comparison"):
         path = RESULTS / folder / "summary.tsv"
         for r, date, line in source(path):
