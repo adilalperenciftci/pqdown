@@ -4,5 +4,6 @@ RUN git clone --depth 1 --branch "$RUSTLS_TAG" https://github.com/rustls/rustls.
 WORKDIR /src
 RUN cargo build --release -p rustls-examples --bin tlsclient-mio
 FROM python:3.12-slim
+RUN printf 'precedence ::ffff:0:0/96 100\n' > /etc/gai.conf
 COPY --from=build /src/target/release/tlsclient-mio /usr/local/bin/tlsclient-mio
 COPY --from=build /version /version

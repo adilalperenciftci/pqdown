@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+- Prefer IPv4 for the rustls example container's `localhost` lookup. On hosted runners its example client selected `::1` first and panicked on a refused connection while the responder was bound to `127.0.0.1`; keep certificate validation against `localhost`.
 - Split weekly TLS client builds across five hosted runners after a combined runner hit its 20-minute timeout. Keep a 20-minute limit on each build group and merge their measured artifacts before committing the matrix.
 - Check both arm64 release binaries on GitHub's native macOS and Windows runners. A local classical-only Go TLS listener supplies a verified X25519 handshake; the v0.3.0 dispatch passed on both runners before the v0.3.1 tag.
 - Keep current TLS client rows under `results/live-clients` so saved client fixture rows retain their original dates. The weekly job builds current released rustls and wolfSSL, current BoringSSL source, and current signed Ubuntu packages; each client connects only to the local responder.
