@@ -1,0 +1,8 @@
+FROM rust:latest AS build
+ARG RUSTLS_TAG=v/0.23.49
+RUN git clone --depth 1 --branch "$RUSTLS_TAG" https://github.com/rustls/rustls.git /src && printf '%s\n' "$RUSTLS_TAG" > /version
+WORKDIR /src
+RUN cargo build --release -p rustls-examples --bin tlsclient-mio
+FROM python:3.12-slim
+COPY --from=build /src/target/release/tlsclient-mio /usr/local/bin/tlsclient-mio
+COPY --from=build /version /version

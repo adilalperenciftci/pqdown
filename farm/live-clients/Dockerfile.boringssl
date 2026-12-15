@@ -1,0 +1,10 @@
+FROM ubuntu:26.04 AS build
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build build-essential && rm -rf /var/lib/apt/lists/*
+ARG REFRESH_DATE
+RUN git clone --depth 1 https://boringssl.googlesource.com/boringssl /src && git -C /src rev-parse --short=12 HEAD > /version
+WORKDIR /src
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && ninja -C build -j 4 bssl
+FROM ubuntu:26.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/build/bssl /usr/local/bin/bssl
+COPY --from=build /version /version

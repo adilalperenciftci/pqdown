@@ -1,0 +1,81 @@
+fixture	version	case	status	detail	tested_at	reproduce
+gnutls-current	gnutls-cli 3.8.12	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R1-short	no-pq-share	client did not offer the required hybrid with a first-flight share	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R1-long	no-pq-share	client did not offer the required hybrid with a first-flight share	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R3-zero	no-pq-share	client did not offer the required hybrid with a first-flight share	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R3-low-order	no-pq-share	client did not offer the required hybrid with a first-flight share	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R6-other-length	no-pq-share	client did not offer the required hybrid with a first-flight share	2026-12-15	sh farm/live-clients/refresh.sh
+gnutls-current	gnutls-cli 3.8.12	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R1-short	pass	client closed before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R1-long	pass	client closed before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R3-zero	pass	client closed before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R3-low-order	pass	client closed before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R5-unoffered	pass	client closed before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R6-other-length	pass	client closed before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+rustls-current	v/0.23.49	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+boringssl-current	baf9b7195fd3	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R1-short	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R1-long	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R3-zero	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R3-low-order	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R6-other-length	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+wolfssl-current	v5.9.4-stable	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+nodejs-current	v22.22.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	baseline	inconclusive	client plaintext alert 022e before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+openssl-current	OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R1-short	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R1-long	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R3-zero	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R3-low-order	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R6-other-length	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+go-current	go version go1.27.5 linux/amd64	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R1-short	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R1-long	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R3-zero	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R3-low-order	pass	client plaintext alert 022f before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R5-unoffered	pass	client fatal alert 10 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R6-other-length	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
+java-current	"openjdk version ""25.0.5.1"" 2026-11-17"	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh

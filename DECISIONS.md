@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+- Check both arm64 release binaries on GitHub's native macOS and Windows runners. A local classical-only Go TLS listener supplies a verified X25519 handshake; the v0.3.0 dispatch passed on both runners before the v0.3.1 tag.
+- Keep current TLS client rows under `results/live-clients` so saved client fixture rows retain their original dates. The weekly job builds current released rustls and wolfSSL, current BoringSSL source, and current signed Ubuntu packages; each client connects only to the local responder.
 - Build the latest Dropbear release source for the weekly SSH row because the current Ubuntu package is 2025.89. Record C4 as not-supported when the P-384 hybrid is absent; the job still runs both variants and retains their observed status.
 
 ## 2026-12-14

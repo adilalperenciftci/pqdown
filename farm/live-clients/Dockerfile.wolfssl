@@ -1,0 +1,11 @@
+FROM ubuntu:26.04 AS build
+ARG WOLFSSL_TAG=v5.9.4-stable
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates build-essential autoconf automake libtool && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch "$WOLFSSL_TAG" https://github.com/wolfSSL/wolfssl.git /src && printf '%s\n' "$WOLFSSL_TAG" > /version
+WORKDIR /src
+RUN ./autogen.sh && ./configure --enable-tls13 --enable-mlkem --enable-curve25519 --disable-shared && make -j 4
+FROM ubuntu:26.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/examples/client/client /usr/local/bin/wolfssl-client
+COPY --from=build /src/certs /wolfssl/certs
+COPY --from=build /version /version

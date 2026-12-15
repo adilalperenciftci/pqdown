@@ -13,10 +13,10 @@ class MatrixTest(unittest.TestCase):
 
     def test_coverage(self):
         counts = Counter(row[0] for row in self.rows)
-        self.assertEqual(counts, {"TLS clients": 315, "SSH clients": 132, "TLS servers": 57, "SSH servers": 39,
+        self.assertEqual(counts, {"TLS clients": 395, "SSH clients": 132, "TLS servers": 57, "SSH servers": 39,
                                   "Archived TLS fixtures": 166})
         builds = {(section, name, version) for section, name, version, *_ in self.rows}
-        self.assertEqual(len(builds), 65)
+        self.assertEqual(len(builds), 75)
 
     def test_sources(self):
         html = matrix.render(self.rows)
@@ -31,7 +31,7 @@ class MatrixTest(unittest.TestCase):
         html = matrix.render(self.rows)
         for term in ("match means", "inconclusive means", "no-pq-share means", "stricter-than-required means"):
             self.assertIn(term, html)
-        self.assertIn("TLS clients<small>Source commits: 2026-12-09 UTC", html)
+        self.assertIn("TLS clients<small>Measured and source dates: 2026-12-09 to", html)
         dates = [row[6] for row in self.rows if row[0] == "TLS servers"]
         self.assertIn(f"TLS servers<small>Measured: {min(dates)} to {max(dates)} UTC", html)
         live = {(row[0], row[1], row[2]) for row in self.rows

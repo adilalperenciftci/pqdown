@@ -102,6 +102,10 @@ def cells():
     for r, date, line in source(path):
         yield "TLS clients", r["client"], r["version"], r["case"], r["status"], r["reason"], date, path, line
 
+    path = RESULTS / "live-clients/summary.tsv"
+    for r, _, line in source(path):
+        yield "TLS clients", r["fixture"], r["version"], r["case"], r["status"], r["detail"], r["tested_at"], path, line
+
     path = RESULTS / "client-matrix/summary.tsv"
     for r, date, line in source(path):
         status, detail = ssh_result(r)
@@ -182,7 +186,7 @@ def render(records, selected=None):
         dates = [date for cases in builds.values() for _, _, date, _, _ in cases.values()]
         interval = min(dates) if min(dates) == max(dates) else f"{min(dates)} to {max(dates)}"
         kind = ("Measured" if section == "TLS servers" else
-                "Measured and source dates" if section == "SSH servers" else "Source commits")
+                "Measured and source dates" if section in ("TLS clients", "SSH servers") else "Source commits")
         rows.append(f'<h2 id="{anchor}">{section}<small>{kind}: {interval} UTC</small></h2>')
         if section == "Archived TLS fixtures":
             rows.append("<p>pqdown 0.1.0. A failure can reflect a local policy. Only recorded cases are shown.</p>")

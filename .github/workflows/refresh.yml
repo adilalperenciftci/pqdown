@@ -9,6 +9,7 @@ on:
       - 'farm/live-openssl/**'
       - 'farm/live/**'
       - 'farm/live-ssh/**'
+      - 'farm/live-clients/**'
   schedule:
     - cron: '7 5 * * 1'
   workflow_dispatch:
@@ -21,6 +22,7 @@ jobs:
   refresh:
     if: github.repository == 'adilalperenciftci/pqdown'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Check live result parser
@@ -35,15 +37,19 @@ jobs:
         run: sh farm/live-ssh/refresh.sh
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Measure current TLS clients
+        run: sh farm/live-clients/refresh.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Commit changed result
         run: |
-          if git diff --quiet -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv; then
+          if git diff --quiet -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv results/live-clients/summary.tsv; then
             echo 'Live result unchanged'
             exit 0
           fi
           git config user.name 'Adil Alperen Ciftci'
           git config user.email '134228585+adilalperenciftci@users.noreply.github.com'
-          git add -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv
+          git add -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv results/live-clients/summary.tsv
           git commit -m 'Refresh live matrix results'
           git push origin HEAD:main
           gh workflow run matrix.yml --ref main
