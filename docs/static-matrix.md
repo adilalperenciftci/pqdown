@@ -58,10 +58,11 @@ loopback servers. C4 is recorded as `not-supported` when a server lacks the
 P-384 hybrid needed for that check. Each dated row retains the variant results
 and a command to rerun the fixture.
 
-The same job builds current released rustls and wolfSSL, current BoringSSL,
+Parallel 20-minute jobs build current released rustls and wolfSSL, current BoringSSL,
 and signed Ubuntu packages for GnuTLS, Node.js, Python, curl, OpenSSL and
 OpenJDK. A current Go client is built from the Go container. Each TLS client
 runs eight cases against the local responder. The retained rows show the
 tested build, date and outcome; a client can be inconclusive when the fixture
-certificate fails its current validation rules. These 80 client rows and the
-20 live server rows are the weekly set.
+certificate fails its current validation rules. A final job merges the five
+client artifacts and the three server tables before publishing. These 80 client
+rows and the 20 live server rows are the weekly set.

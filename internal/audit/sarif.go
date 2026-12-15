@@ -30,7 +30,7 @@ func WriteSARIF(w io.Writer, pages []Page) error {
 			results = append(results, result{RuleID: "PQDOWN-AUDIT", Level: level, Message: message{finding.Observation}, Locations: []any{location}, Properties: map[string]string{"policy": page.Policy.Name, "policy_line": finding.PolicyLine, "source_url": finding.SourceURL, "change": finding.Change}})
 		}
 	}
-	version := "0.3.0"
+	version := "0.3.1"
 	if len(pages) != 0 {
 		version = pages[0].ToolVersion
 	}

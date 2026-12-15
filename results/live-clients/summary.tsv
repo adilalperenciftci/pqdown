@@ -39,14 +39,14 @@ nodejs-current	v22.22.1	R3-low-order	pass	client plaintext alert 0250 before Fin
 nodejs-current	v22.22.1	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 nodejs-current	v22.22.1	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 nodejs-current	v22.22.1	R9-tls13-sentinel	pass	TLS 1.3 handshake completed with marker	2026-12-15	sh farm/live-clients/refresh.sh
-python-current	Python 3.14.4	baseline	inconclusive	client plaintext alert 022e before Finished	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	baseline	inconclusive	fixture certificate lacks Authority Key Identifier	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R3-zero	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R3-low-order	pass	client plaintext alert 0250 before Finished	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R5-unoffered	pass	client fatal alert 47 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 python-current	Python 3.14.4	R6-other-length	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
-python-current	Python 3.14.4	R9-tls13-sentinel	stricter-than-required	client rejected marker during TLS 1.3 with a fatal alert	2026-12-15	sh farm/live-clients/refresh.sh
+python-current	Python 3.14.4	R9-tls13-sentinel	inconclusive	fixture certificate lacks Authority Key Identifier	2026-12-15	sh farm/live-clients/refresh.sh
 curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	baseline	pass	client Finished verified	2026-12-15	sh farm/live-clients/refresh.sh
 curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R1-short	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh
 curl-openssl-current	curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.13	R1-long	pass	client fatal alert 80 before encrypted traffic	2026-12-15	sh farm/live-clients/refresh.sh

@@ -19,13 +19,13 @@ permissions:
   actions: write
 
 jobs:
-  refresh:
+  servers:
     if: github.repository == 'adilalperenciftci/pqdown'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Check live result parser
+      - name: Check live server parsers
         run: |
           python3 -B farm/live/test_result.py
           python3 -B farm/live-ssh/test_collect.py
@@ -37,10 +37,57 @@ jobs:
         run: sh farm/live-ssh/refresh.sh
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-servers
+          path: |
+            results/live-go/summary.tsv
+            results/live-openssl/summary.tsv
+            results/live-ssh/summary.tsv
+          if-no-files-found: error
+
+  clients:
+    if: github.repository == 'adilalperenciftci/pqdown'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [gnutls, rustls, boringssl, wolfssl, system]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check TLS client result parser
+        run: python3 -B farm/live-clients/test_collect.py
       - name: Measure current TLS clients
         run: sh farm/live-clients/refresh.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          PQDOWN_LIVE_GROUP: ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-client-${{ matrix.group }}
+          path: results/live-clients/${{ matrix.group }}.tsv
+          if-no-files-found: error
+
+  publish:
+    needs: [servers, clients]
+    if: github.repository == 'adilalperenciftci/pqdown'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: live-servers
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: live-client-*
+          merge-multiple: true
+          path: results/live-clients/fragments
+      - name: Merge current TLS client results
+        run: python3 -B farm/live-clients/merge.py results/live-clients/fragments > results/live-clients/summary.tsv
       - name: Commit changed result
         run: |
           if git diff --quiet -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv results/live-clients/summary.tsv; then

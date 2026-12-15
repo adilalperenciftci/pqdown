@@ -58,9 +58,12 @@ docker run --rm --name pqdown-scan-client --network pqdown-scan-net \
   --timeout 1s --interval 0 --format json > scan.json
 ```
 
-The measured run used the v0.3.0 source with Go 1.27.4 images on a local Docker
-bridge. It took 9.93 seconds wall time. Four `docker stats` samples saw at most
-60.26 MiB in the scanner
-container. The result contained 1,500 pages: 1,000 pass, 500 fail, and no
+The measured run used the main source before the v0.3.1 tag with Go 1.27.4
+images on a local Docker bridge. It took 7.696 seconds wall time. A shell in
+the scanner container sampled the scan process's `/proc/PID/status` `VmHWM`
+every 50 ms; the largest value was 70,728 KiB (69.07 MiB). After the scan
+process exited, the same container reported `memory.peak` of 71,413,760 bytes
+(68.11 MiB). The result contained 1,500 pages: 1,000 pass, 500 fail, and no
 inconclusive pages. Exit status 1 was expected for the CNSA 2.0 policy. The
-measurement excludes image builds. The sampled peak is not an exact process RSS.
+wall time excludes image builds. `VmHWM` is the process RSS high-water mark;
+the cgroup peak includes the shell and container memory accounting.

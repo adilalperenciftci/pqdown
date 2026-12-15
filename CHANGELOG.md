@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- Explain the first TLS result and its grade at the top of the README; label measured and fixed rows with dates on the matrix page.
+- Refresh 100 dated TLS and SSH matrix cells weekly from current containers, including ten TLS clients and OpenSSH and Dropbear server checks.
+- Record an OpenSSL TLS server row and keep failed live measurements visible before the refresh job alerts.
+- Show the farm-tested Go certificate-chain example for CNSA 2.0 TLS findings.
+- Check the macOS arm64 and Windows arm64 release binaries on native runners with a loopback TLS handshake.
+- Report the scanner process peak RSS for the 500-target local run.
+
 ## 0.3.0
 
 - Map GitHub code scanning findings to the input target file while retaining the endpoint in SARIF properties.

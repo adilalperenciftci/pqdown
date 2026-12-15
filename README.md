@@ -1,21 +1,45 @@
 # pqdown
 
-pqdown records which post-quantum key exchanges a TLS or SSH server completes.
-It also reports classical fallback. Test only systems you own or have permission to assess.
+pqdown shows whether your TLS or SSH server completes post-quantum key exchange and which verified path still uses a classical exchange.
 
-Install with Go 1.27 or newer.
+Install with Go 1.27 or newer:
 
 ```sh
-go install github.com/adilalperenciftci/pqdown/cmd/pqdown@v0.3.0
+go install github.com/adilalperenciftci/pqdown/cmd/pqdown@v0.3.1
 ```
 
-Three excerpts from the [captured TLS reports](#captured-reports) and [SSH report](#ssh).
+Run it against a server you own or are permitted to assess:
 
-| Local fixture | Recorded output |
-| --- | --- |
-| TLS on 8450 | `A1  pass           Supported key exchange groups` |
-| TLS on 8461 | `A1: No PQ group completed` |
-| SSH on 2222 | `S3  warn           Classical-only client` |
+```sh
+pqdown tls host:443
+```
+
+`A1` checks whether a post-quantum group completes a verified handshake. `B5`
+checks TLS 1.2 fallback and the downgrade marker. This output came from a
+classical-only loopback fixture with its test root in `SSL_CERT_FILE`:
+
+```text
+$ pqdown tls localhost:8461 --tests A1,B5
+Authorized systems only. Handshake probes can affect server logs.
+Target: localhost:8461
+Time: 2026-12-15T07:58:41Z
+Version: 0.3.1
+A1  warn           Supported key exchange groups
+B5  pass           TLS 1.2 acceptance and downgrade marker
+Grade: mixed
+A1: No PQ group completed
+  Reproduce: pqdown tls localhost:8461 --tests A1
+```
+
+`Grade: mixed` means B5 passed while A1 found no completed post-quantum group.
+It summarizes observed checks; use `--require-pq` or an audit policy to fail a
+classical-only path.
+
+Run the same command from the container image:
+
+```sh
+docker run --rm ghcr.io/adilalperenciftci/pqdown:v0.3.1 tls host:443
+```
 
 `pqdown --version` prints the build version. Audit returns 0 for pass or mixed,
 1 for a policy failure and 2 for invalid input or an inconclusive result.
@@ -25,7 +49,8 @@ Use [pqreport](docs/report.md) to compare saved audit files offline.
 `pqdown scan` reads a target file and writes JSON, SARIF or a standalone HTML report.
 It compares a new scan with `--baseline previous.json`. See [fleet scans](docs/scan.md).
 A scan of 500 local TLS endpoints with 32 workers and 100 target starts per second
-finished in 9.93 seconds. Sampled peak scanner memory was 60.26 MiB. The run wrote
+finished in 7.70 seconds. The scanner process reached 69.07 MiB peak RSS
+(`VmHWM` sampled from `/proc/PID/status` every 50 ms). The run wrote
 1,500 policy records and returned 1 because 500 CNSA 2.0 records failed. See the
 [farm setup and measurement](docs/scan.md#local-500-target-check).
 
