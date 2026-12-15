@@ -20,7 +20,12 @@ esac
 root=$(pwd)
 temp=$(mktemp -d /tmp/pqdown-live-clients.XXXXXXXX)
 cleanup() {
-  case "$temp" in /tmp/pqdown-live-clients.*) rm -rf -- "$temp";; esac
+  case "$temp" in
+    /tmp/pqdown-live-clients.*)
+      docker run --rm -v "$temp:/out" golang:1.27-alpine chown -R "$(id -u):$(id -g)" /out >/dev/null 2>&1 || true
+      rm -rf -- "$temp"
+      ;;
+  esac
 }
 trap cleanup EXIT
 
