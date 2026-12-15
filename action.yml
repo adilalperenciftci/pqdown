@@ -9,6 +9,14 @@ inputs:
     description: Authorized host:port to audit now; takes precedence over audit-file
     default: ''
     required: false
+  targets-file:
+    description: Authorized targets for a live scan when no audit-file exists
+    default: pqdown-targets.txt
+    required: false
+  allow-cidr:
+    description: Additional authorized network range for a live scan
+    default: ''
+    required: false
   policy:
     description: Policy for a live audit
     default: baseline
@@ -30,6 +38,8 @@ runs:
       env:
         AUDIT_FILE: ${{ inputs.audit-file }}
         TARGET: ${{ inputs.target }}
+        TARGETS_FILE: ${{ inputs.targets-file }}
+        ALLOW_CIDR: ${{ inputs.allow-cidr }}
         POLICY: ${{ inputs.policy }}
         CA_FILE: ${{ inputs.ca-file }}
       run: |
@@ -40,9 +50,15 @@ runs:
           args=(audit "$TARGET" --policy "$POLICY" --sarif)
           if [ -n "$CA_FILE" ]; then args+=(--ca-file "$CA_FILE"); fi
           "$dir/pqdown" "${args[@]}" > "$dir/results.sarif" || status=$?
-        else
+        elif [ -f "$AUDIT_FILE" ]; then
           (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqreport" ./cmd/pqreport)
           "$dir/pqreport" --format sarif -- "$AUDIT_FILE" > "$dir/results.sarif" || status=$?
+        else
+          (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqdown" ./cmd/pqdown)
+          args=(scan --targets "$TARGETS_FILE" --format sarif --policies "$POLICY")
+          if [ -n "$CA_FILE" ]; then args+=(--ca-file "$CA_FILE"); fi
+          if [ -n "$ALLOW_CIDR" ]; then args+=(--allow-cidr "$ALLOW_CIDR"); fi
+          "$dir/pqdown" "${args[@]}" > "$dir/results.sarif" || status=$?
         fi
         test -s "$dir/results.sarif"
         echo "sarif=$dir/results.sarif" >> "$GITHUB_OUTPUT"

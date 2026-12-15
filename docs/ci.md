@@ -2,14 +2,17 @@
 
 ## Audit action
 
-The [root action](../action.yml) reads `pqdown.json` from the workspace by
-default. Set `target` to audit one authorized endpoint during the job. The
-`policy` and `ca-file` inputs apply to live TLS audits. The action uploads
-current findings to GitHub code scanning, then returns the audit exit code.
-Review saved audit contents before uploading them.
+The [root action](../action.yml) reads `pqdown.json` from the workspace when
+it exists. Otherwise it scans `pqdown-targets.txt`, one authorized `host:port`
+per line. Set `target` to audit one endpoint directly. The `policy` and
+`ca-file` inputs apply to live TLS audits. `allow-cidr` adds an authorized
+network beyond loopback for a file scan. The action uploads current findings
+to GitHub code scanning, then returns the audit exit code. Review saved audit
+contents before uploading them.
 
 Give the job `contents: read`, `actions: read` and `security-events: write`.
-After checkout and preparation of the JSON file, add this step.
+After checkout and preparation of `pqdown-targets.txt` or `pqdown.json`, add
+this step.
 
 ```yaml
 - uses: adilalperenciftci/pqdown@v0
@@ -18,7 +21,8 @@ After checkout and preparation of the JSON file, add this step.
 Pin a reviewed commit for repeatable runs. A failure or an inconclusive page
 fails the job after upload. Invalid input stops the job before upload.
 The [example workflow](../.github/workflows/report.yml) starts a TLS fixture
-bound to 127.0.0.1 and audits it with a verified local root certificate.
+bound to 127.0.0.1 and scans its target file with a verified local root
+certificate.
 
 ## Repository checks
 

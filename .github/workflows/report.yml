@@ -36,7 +36,8 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Select the local target
+        run: printf 'localhost:8472\n' > pqdown-targets.txt
       - uses: ./
         with:
-          target: localhost:8472
           ca-file: ${{ runner.temp }}/root.pem

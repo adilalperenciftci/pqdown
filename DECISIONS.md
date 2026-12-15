@@ -4,8 +4,8 @@
 
 - Refresh one Go TLS A1 row from the current Go 1.27 container each week. Commit the tested version, UTC date and result; the Pages renderer reads only that committed row. Extend the live set after this job has passed end to end.
 - Match full version tags in release workflows so the moving `v0` action ref does not create a second release or image.
-- Keep the saved audit mode in the root action and add a live single-target mode. Upload SARIF before returning the original audit status so policy failures remain visible in code scanning.
-- Start fleet scans on loopback only unless the operator supplies an allowed CIDR. Resolve each name before probing and dial the checked address to keep DNS changes from expanding the scan scope.
+- Keep the saved audit mode in the root action and add live target and target-file modes. Upload SARIF before returning the original audit status so policy failures remain visible in code scanning.
+- Start fleet scans on loopback only unless the operator supplies an allowed CIDR. Resolve each name before probing and dial only checked addresses to keep DNS changes from expanding the scan scope.
 - Reuse the existing audit probes and evaluate each inventory under the selected policies. The rate flag limits target starts; the per-target interval continues to limit connections within one audit.
 - Publish the existing minimal Dockerfile to GHCR on version tags. Run `--version` from the built image before pushing it.
 - Treat Windows TCP abort and reset errors as a client close in the TLS responder. Go exposes Winsock errors separately from its portable `syscall` constants; the R3 client tests now give the same result on Windows and Linux.
