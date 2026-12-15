@@ -25,7 +25,7 @@ Use [pqreport](docs/report.md) to compare saved audit files offline.
 `pqdown scan` reads a target file and writes JSON, SARIF or a standalone HTML report.
 It compares a new scan with `--baseline previous.json`. See [fleet scans](docs/scan.md).
 A scan of 500 local TLS endpoints with 32 workers and 100 target starts per second
-finished in 9.75 seconds. Sampled peak scanner memory was 58 MiB. The run wrote
+finished in 9.93 seconds. Sampled peak scanner memory was 60.26 MiB. The run wrote
 1,500 policy records and returned 1 because 500 CNSA 2.0 records failed. See the
 [farm setup and measurement](docs/scan.md#local-500-target-check).
 

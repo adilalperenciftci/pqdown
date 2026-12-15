@@ -53,8 +53,9 @@ docker run --rm --name pqdown-scan-client --network pqdown-scan-net \
   --timeout 1s --interval 0 --format json > scan.json
 ```
 
-The measured run used Go 1.27.4 images on a local Docker bridge. It took 9.75
-seconds wall time. Four `docker stats` samples saw at most 58 MiB in the scanner
+The measured run used the v0.3.0 source with Go 1.27.4 images on a local Docker
+bridge. It took 9.93 seconds wall time. Four `docker stats` samples saw at most
+60.26 MiB in the scanner
 container. The result contained 1,500 pages: 1,000 pass, 500 fail, and no
 inconclusive pages. Exit status 1 was expected for the CNSA 2.0 policy. The
 measurement excludes image builds. The sampled peak is not an exact process RSS.
