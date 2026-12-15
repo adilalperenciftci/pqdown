@@ -15,24 +15,31 @@ pqdown tls host:443
 ```
 
 `A1` checks whether a post-quantum group completes a verified handshake. `B5`
-checks TLS 1.2 fallback and the downgrade marker. This output came from a
-classical-only loopback fixture with its test root in `SSL_CERT_FILE`:
+checks TLS 1.2 fallback and the downgrade marker. `B6` lists verified paths
+without fresh post-quantum key exchange. This output came from a classical-only
+Docker network fixture with its test root in `SSL_CERT_FILE`:
 
 ```text
-$ pqdown tls localhost:8461 --tests A1,B5
+$ pqdown tls classic:8443 --server-name localhost --tests A1,B5,B6
 Authorized systems only. Handshake probes can affect server logs.
-Target: localhost:8461
-Time: 2026-12-15T07:58:41Z
+Target: classic:8443
+Time: 2026-12-15T08:52:20Z
 Version: 0.3.1
 A1  warn           Supported key exchange groups
-B5  pass           TLS 1.2 acceptance and downgrade marker
+B5  warn           TLS 1.2 acceptance and downgrade marker
+B6  info           Required PQ policy
 Grade: mixed
 A1: No PQ group completed
-  Reproduce: pqdown tls localhost:8461 --tests A1
+  Reproduce: pqdown tls classic:8443 --tests A1 --server-name localhost
+B5: TLS 1.2 completed; downgrade marker present
+  Reproduce: pqdown tls classic:8443 --tests B5 --server-name localhost
+B6: Verified paths without fresh PQ: TLS 1.3 x25519, TLS 1.2
+  Reproduce: pqdown tls classic:8443 --tests B6 --server-name localhost
 ```
 
-`Grade: mixed` means B5 passed while A1 found no completed post-quantum group.
-It summarizes observed checks; use `--require-pq` or an audit policy to fail a
+`Grade: mixed` means A1 found no completed post-quantum group while the TLS
+1.2 fallback check warned; B6 names the verified classical paths. The grade
+summarizes observed checks; use `--require-pq` or an audit policy to fail a
 classical-only path.
 
 Run the same command from the container image:

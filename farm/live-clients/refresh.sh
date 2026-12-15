@@ -96,6 +96,9 @@ for client in $clients; do
     -e PQDOWN_BINARY=/out/pqdown -e PQDOWN_TLS_RESULTS=/out/traces -e "TLS_CASES=$cases" \
     -e "PQDOWN_CLIENT_CWD=$(if [ "$client" = wolfssl ]; then echo /wolfssl; else echo /src; fi)" \
     "$image" python3 -B /src/farm/tls-clients/smoke.py "$client" "$@"
+  if [ ! -s "$temp/traces/$client/baseline.jsonl" ]; then
+    cat "$temp/traces/$client/baseline-client.log" >&2
+  fi
 done
 mkdir -p results/live-clients
 PQDOWN_LIVE_CLIENTS=$(printf '%s' "$clients" | tr ' ' ',') \
