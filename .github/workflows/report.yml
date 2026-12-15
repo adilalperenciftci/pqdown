@@ -41,7 +41,7 @@ jobs:
           exit 1
       - name: Check SARIF locations
         run: python3 -B tools/test_github_sarif.py
-      - uses: ./
+      - uses: adilalperenciftci/pqdown@v0
         with:
           targets-file: .github/testdata/pqdown-targets.txt
           ca-file: ${{ runner.temp }}/root.pem
