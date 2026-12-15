@@ -8,6 +8,9 @@ type Recipe struct {
 }
 
 func testedRemediation(policy Policy, protocol string, inv Inventory) []Recipe {
+	if policy.Name == "cnsa-2.0" && protocol == "tls" {
+		return []Recipe{{Server: "Go crypto/tls", Version: "1.27.5", Fixture: "mldsa87-leaf-mldsa87-ca", Config: "MinVersion: tls.VersionTLS13\nMaxVersion: tls.VersionTLS13\nCurvePreferences: []tls.CurveID{tls.SecP384r1MLKEM1024}\nLeaf and intermediate keys: ML-DSA-87"}}
+	}
 	if policy.Name == "cnsa-2.0" || (len(inv.AcceptedPQ) != 0 && len(inv.AcceptedClassical) == 0 && inv.TLS12 != "accepted") {
 		return nil
 	}

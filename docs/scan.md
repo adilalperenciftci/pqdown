@@ -20,6 +20,11 @@ text or URL is changed. JSON contains the individual audit pages and policy
 counts. SARIF contains current findings. HTML is a single file with inline CSS;
 it needs no JavaScript or network access. Configuration examples come from the
 checked-in farm recipes. When no example applies, the report says so.
+For CNSA 2.0 TLS findings, the Go certificate-chain fixture is the tested
+example: a TLS 1.3 server with SecP384r1MLKEM1024 and ML-DSA-87 leaf and
+intermediate keys. The [fixture setup](../farm/auditcert/README.md) runs it on
+loopback and verifies a passing audit with a local trust root. No tested CNSA
+2.0 SSH configuration is recorded.
 
 Write a JSON snapshot, then compare another scan with it:
 

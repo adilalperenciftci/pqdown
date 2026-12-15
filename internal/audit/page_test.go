@@ -39,6 +39,9 @@ func TestCNSAProfileRequiresObservedAlgorithms(t *testing.T) {
 	if p.Grade != "fail" || ExitCode(p) != 1 {
 		t.Fatalf("grade=%s exit=%d", p.Grade, ExitCode(p))
 	}
+	if len(p.Remediation) != 1 || p.Remediation[0].Fixture != "mldsa87-leaf-mldsa87-ca" {
+		t.Fatalf("recipes=%+v", p.Remediation)
+	}
 }
 
 func TestMLDSAIsNotGenericDSAInventoryHit(t *testing.T) {
