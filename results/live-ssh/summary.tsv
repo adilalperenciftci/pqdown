@@ -1,0 +1,19 @@
+fixture	version	case	status	detail	tested_at	reproduce
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	S1	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	S2	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	S3	warn		2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	S4	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	S5	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	C1	pass	coefficient-0: pass, coefficient-middle: pass, coefficient-last: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	C2	pass	short: pass, long: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	C3	pass	zero: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+OpenSSH current	10.2p1 Ubuntu-2ubuntu3.8	C4	not-supported	off-curve: not-supported, infinity: not-supported	2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	S1	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	S2	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	S3	warn		2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	S4	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	S5	pass		2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	C1	pass	coefficient-0: pass, coefficient-middle: pass, coefficient-last: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	C2	pass	short: pass, long: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	C3	pass	zero: pass	2026-12-15	sh farm/live-ssh/refresh.sh
+Dropbear current	2026.95	C4	not-supported	off-curve: not-supported, infinity: not-supported	2026-12-15	sh farm/live-ssh/refresh.sh

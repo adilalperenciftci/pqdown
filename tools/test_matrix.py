@@ -13,10 +13,10 @@ class MatrixTest(unittest.TestCase):
 
     def test_coverage(self):
         counts = Counter(row[0] for row in self.rows)
-        self.assertEqual(counts, {"TLS clients": 315, "SSH clients": 132, "TLS servers": 57, "SSH servers": 21,
+        self.assertEqual(counts, {"TLS clients": 315, "SSH clients": 132, "TLS servers": 57, "SSH servers": 39,
                                   "Archived TLS fixtures": 166})
         builds = {(section, name, version) for section, name, version, *_ in self.rows}
-        self.assertEqual(len(builds), 63)
+        self.assertEqual(len(builds), 65)
 
     def test_sources(self):
         html = matrix.render(self.rows)
@@ -26,6 +26,17 @@ class MatrixTest(unittest.TestCase):
             self.assertTrue(version and case and status)
             self.assertTrue(path.is_file() and line > 1)
             datetime.date.fromisoformat(date)
+
+    def test_dates_and_result_terms(self):
+        html = matrix.render(self.rows)
+        for term in ("match means", "inconclusive means", "no-pq-share means", "stricter-than-required means"):
+            self.assertIn(term, html)
+        self.assertIn("TLS clients<small>Source commits: 2026-12-09 UTC", html)
+        dates = [row[6] for row in self.rows if row[0] == "TLS servers"]
+        self.assertIn(f"TLS servers<small>Measured: {min(dates)} to {max(dates)} UTC", html)
+        live = {(row[0], row[1], row[2]) for row in self.rows
+                if row[7].relative_to(matrix.ROOT).as_posix().startswith("results/live-")}
+        self.assertEqual(html.count(" · weekly</summary>"), len(live))
 
     def test_archive(self):
         rows = list(matrix.archived_tls())

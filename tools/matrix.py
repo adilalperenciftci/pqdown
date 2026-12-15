@@ -137,6 +137,11 @@ def cells():
                 status = r[case] if "fixture" in r else r[case + " observed"]
                 yield "SSH servers", r.get("fixture", "Dropbear"), r["version"], case, status, "", date, path, line
 
+    path = RESULTS / "live-ssh/summary.tsv"
+    for r, _, line in source(path):
+        note = f"{r['detail']}; {r['reproduce']}" if r["detail"] else r["reproduce"]
+        yield "SSH servers", r["fixture"], r["version"], r["case"], r["status"], note, r["tested_at"], path, line
+
     yield from archived_tls()
 
 
@@ -165,19 +170,30 @@ def render(records, selected=None):
     for section, builds in groups.items():
         anchor = section.lower().replace(" ", "-")
         rows.append(f'<a href="#{anchor}">{section} ({len(builds)})</a>')
-    rows.append("</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses measured dates. "
-                "SSH match means the result met the fixture expectation. Select a date to see the source.</p>")
+    rows.append("</nav><p>This page shows recorded TLS and SSH checks for each tested build. "
+                "A row gives the case, result and date; match means an SSH client met the fixture expectation, "
+                "while inconclusive means the trace could not decide. no-pq-share means the client did not send "
+                "the required hybrid share; stricter-than-required means it rejected a protocol-permitted case. "
+                "Rows marked weekly are rerun from current containers; other rows are fixed, and dates without "
+                "retained test timestamps are source commit dates.</p>")
     rows.append('<code>python tools/matrix.py &gt; index.html</code>')
     for section, builds in groups.items():
         anchor = section.lower().replace(" ", "-")
-        rows.append(f'<h2 id="{anchor}">{section}</h2>')
+        dates = [date for cases in builds.values() for _, _, date, _, _ in cases.values()]
+        interval = min(dates) if min(dates) == max(dates) else f"{min(dates)} to {max(dates)}"
+        kind = ("Measured" if section == "TLS servers" else
+                "Measured and source dates" if section == "SSH servers" else "Source commits")
+        rows.append(f'<h2 id="{anchor}">{section}<small>{kind}: {interval} UTC</small></h2>')
         if section == "Archived TLS fixtures":
             rows.append("<p>pqdown 0.1.0. A failure can reflect a local policy. Only recorded cases are shown.</p>")
         for (name, version), cases in sorted(builds.items()):
             key = build_id(section, name, version)
             count = "1 case" if len(cases) == 1 else f"{len(cases)} cases"
             opened = " open" if selected else ""
-            rows.append(f'<details id="{key}"{opened}><summary>{escape(name)} <span>{escape(version)}</span> · {count}</summary>')
+            weekly = any(path.relative_to(ROOT).as_posix().startswith("results/live-")
+                         for _, _, _, path, _ in cases.values())
+            refresh = " · weekly" if weekly else ""
+            rows.append(f'<details id="{key}"{opened}><summary>{escape(name)} <span>{escape(version)}</span> · {count}{refresh}</summary>')
             command = shlex.join(["python", "tools/matrix.py", "--build", key])
             rows.append(f'<p class="command"><a href="#{key}">Link</a> · Render saved rows<br><code>{escape(command)} &gt; build.html</code></p>')
             rows.append('<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>')

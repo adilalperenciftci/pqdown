@@ -1,4 +1,4 @@
-name: live TLS matrix
+name: live TLS and SSH matrix
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'farm/live-go/**'
       - 'farm/live-openssl/**'
       - 'farm/live/**'
+      - 'farm/live-ssh/**'
   schedule:
     - cron: '7 5 * * 1'
   workflow_dispatch:
@@ -23,21 +24,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check live result parser
-        run: python3 -B farm/live/test_result.py
+        run: |
+          python3 -B farm/live/test_result.py
+          python3 -B farm/live-ssh/test_collect.py
       - name: Measure current Go TLS image
         run: sh farm/live-go/refresh.sh
       - name: Measure current OpenSSL image
         run: sh farm/live-openssl/refresh.sh
+      - name: Measure current SSH images
+        run: sh farm/live-ssh/refresh.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Commit changed result
         run: |
-          if git diff --quiet -- results/live-go/summary.tsv results/live-openssl/summary.tsv; then
+          if git diff --quiet -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv; then
             echo 'Live result unchanged'
             exit 0
           fi
           git config user.name 'Adil Alperen Ciftci'
           git config user.email '134228585+adilalperenciftci@users.noreply.github.com'
-          git add -- results/live-go/summary.tsv results/live-openssl/summary.tsv
-          git commit -m 'Refresh live TLS matrix results'
+          git add -- results/live-go/summary.tsv results/live-openssl/summary.tsv results/live-ssh/summary.tsv
+          git commit -m 'Refresh live matrix results'
           git push origin HEAD:main
           gh workflow run matrix.yml --ref main
         env:
@@ -53,4 +60,15 @@ jobs:
                   row = next(csv.DictReader(source, delimiter='\t'))
               if row['status'] != 'pass':
                   raise SystemExit(f"{row['fixture']} A1 returned {row['status']}")
+          PY
+      - name: Flag SSH check failures
+        run: |
+          python3 - <<'PY'
+          import csv
+
+          with open('results/live-ssh/summary.tsv') as source:
+              rows = list(csv.DictReader(source, delimiter='\t'))
+          for row in rows:
+              if row['status'] in ('fail', 'inconclusive', 'error'):
+                  raise SystemExit(f"{row['fixture']} {row['case']} returned {row['status']}")
           PY

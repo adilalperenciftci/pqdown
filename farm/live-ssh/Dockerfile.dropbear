@@ -1,0 +1,12 @@
+FROM ubuntu:26.04 AS build
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git build-essential zlib1g-dev ca-certificates && rm -rf /var/lib/apt/lists/*
+ARG DROPBEAR_TAG
+RUN git clone --depth 1 --branch "$DROPBEAR_TAG" https://github.com/mkj/dropbear /src
+WORKDIR /src
+RUN ./configure && make -j4 PROGRAMS='dropbear dropbearkey'
+
+FROM ubuntu:26.04
+COPY --from=build /src/dropbear /usr/local/sbin/dropbear
+COPY --from=build /src/dropbearkey /usr/local/bin/dropbearkey
+RUN mkdir -p /etc/pqdown && dropbearkey -t ed25519 -f /etc/pqdown/host_ed25519 >/dev/null
+CMD ["/usr/local/sbin/dropbear", "-F", "-E", "-s", "-g", "-p", "2222", "-r", "/etc/pqdown/host_ed25519"]

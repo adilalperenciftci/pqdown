@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-12-15
+
+- Build the latest Dropbear release source for the weekly SSH row because the current Ubuntu package is 2025.89. Record C4 as not-supported when the P-384 hybrid is absent; the job still runs both variants and retains their observed status.
+
 ## 2026-12-14
 
 - Commit valid failed A1 measurements before failing the weekly job. The matrix must show the current observed status instead of retaining an earlier pass when a tested version regresses.

@@ -41,13 +41,19 @@ The job checks the served file against the artifact. It allows two minutes
 for an automatic deployment before requesting a Pages build. A persistent
 mismatch fails the job.
 
-The [live TLS workflow](../.github/workflows/refresh.yml) pulls the current Go
+The [live TLS and SSH workflow](../.github/workflows/refresh.yml) pulls the current Go
 1.27 and Alpine OpenSSL containers each Monday. It runs A1 against both TLS
 servers on 127.0.0.1, then commits the measured versions, dates and statuses
 when either row changes. The matrix workflow is dispatched after that commit
-and publishes both TSV rows. Other client and server rows still use saved results.
+and publishes both TSV rows. Rows without a weekly label use saved results.
 If A1 fails, the refresh commits the observed status, publishes the changed
 page, then fails the job to flag the regression. Invalid or missing measurement
 data stops the job before any result is committed.
 Review the expected coverage in
 `tools/test_matrix.py` when adding cases.
+
+The same weekly job builds the current Ubuntu OpenSSH package and the latest
+Dropbear release source in containers. It runs S1-S5 and C1-C4 against their
+loopback servers. C4 is recorded as `not-supported` when a server lacks the
+P-384 hybrid needed for that check. Each dated row retains the variant results
+and a command to rerun the fixture.
