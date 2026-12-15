@@ -60,7 +60,7 @@ func TestScanLocalTLS(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	defer server.Close()
 	address := strings.TrimPrefix(server.URL, "https://")
-	host, _, err := net.SplitHostPort(address)
+	host, port, err := net.SplitHostPort(address)
 	if err != nil || host != "127.0.0.1" {
 		t.Fatalf("unexpected local fixture %q: %v", address, err)
 	}
@@ -68,7 +68,7 @@ func TestScanLocalTLS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pages := scanOne(scanTarget{name: address, address: address, serverName: host}, scanOptions{
+	pages := scanOne(scanTarget{name: address, addresses: []string{net.JoinHostPort("::1", port), address}, serverName: host}, scanOptions{
 		policies: []audit.Policy{policy}, timeout: time.Second, interval: 0, insecure: true,
 	})
 	if len(pages) != 1 || pages[0].Protocol != "tls" || pages[0].Grade == "inconclusive" {

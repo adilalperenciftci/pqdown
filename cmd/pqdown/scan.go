@@ -28,7 +28,8 @@ import (
 var scanHTML string
 
 type scanTarget struct {
-	name, address, serverName string
+	name, serverName string
+	addresses        []string
 }
 
 type scanSummary struct {
@@ -128,7 +129,11 @@ func scanAddresses(path, cidrs, serverName string) ([]scanTarget, error) {
 		if serverName != "" {
 			name = serverName
 		}
-		targets = append(targets, scanTarget{raw, net.JoinHostPort(addresses[0].IP.String(), port), name})
+		candidateAddresses := make([]string, len(addresses))
+		for i, address := range addresses {
+			candidateAddresses[i] = net.JoinHostPort(address.IP.String(), port)
+		}
+		targets = append(targets, scanTarget{name: raw, serverName: name, addresses: candidateAddresses})
 		if len(targets) > 10000 {
 			return nil, errors.New("targets file exceeds 10000 endpoints")
 		}
@@ -143,14 +148,22 @@ func scanAddresses(path, cidrs, serverName string) ([]scanTarget, error) {
 }
 
 func scanOne(target scanTarget, options scanOptions) []audit.Page {
-	kind, err := auditDetect(target.address, options.timeout)
+	var kind, address string
+	var err error
+	for _, candidate := range target.addresses {
+		kind, err = auditDetect(candidate, options.timeout)
+		if err == nil {
+			address = candidate
+			break
+		}
+	}
 	var inv audit.Inventory
 	if err == nil {
 		switch kind {
 		case "ssh":
-			inv, err = audit.ProbeSSH(target.address, options.timeout, options.interval, options.hostKey)
+			inv, err = audit.ProbeSSH(address, options.timeout, options.interval, options.hostKey)
 		case "tls":
-			inv, err = audit.ProbeTLS(target.address, target.serverName, options.roots, options.timeout, options.interval, options.insecure)
+			inv, err = audit.ProbeTLS(address, target.serverName, options.roots, options.timeout, options.interval, options.insecure)
 		}
 	}
 	pages := make([]audit.Page, len(options.policies))
