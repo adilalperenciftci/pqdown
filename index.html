@@ -28,16 +28,16 @@ th:last-child{width:8rem}
 .inconclusive,.warn,.observation{color:#855300}
 @media(max-width:540px){table{font-size:.82rem}th:last-child{width:5.9rem}td,th{padding:.3rem}summary span{display:block}}
 </style>
-<header><small>pqdown / 691 recorded cells</small><h1>Compatibility matrix</h1></header>
+<header><small>pqdown / 709 recorded cells</small><h1>Compatibility matrix</h1></header>
 <nav>
 <a href="#tls-clients">TLS clients (21)</a>
 <a href="#ssh-clients">SSH clients (12)</a>
 <a href="#tls-servers">TLS servers (7)</a>
-<a href="#ssh-servers">SSH servers (7)</a>
+<a href="#ssh-servers">SSH servers (9)</a>
 <a href="#archived-tls-fixtures">Archived TLS fixtures (16)</a>
-</nav><p>Dates show the UTC commit date of each source row. The TLS servers section uses measured dates. SSH match means the result met the fixture expectation. Select a date to see the source.</p>
+</nav><p>This page shows recorded TLS and SSH checks for each tested build. A row gives the case, result and date; match means an SSH client met the fixture expectation, while inconclusive means the trace could not decide. no-pq-share means the client did not send the required hybrid share; stricter-than-required means it rejected a protocol-permitted case. Rows marked weekly are rerun from current containers; other rows are fixed, and dates without retained test timestamps are source commit dates.</p>
 <code>python tools/matrix.py &gt; index.html</code>
-<h2 id="tls-clients">TLS clients</h2>
+<h2 id="tls-clients">TLS clients<small>Source commits: 2026-12-09 UTC</small></h2>
 <details id="tls-clients-aws-lc-aws-lc-5-16-0"><summary>aws-lc <span>AWS-LC 5.16.0</span> · 15 cases</summary>
 <p class="command"><a href="#tls-clients-aws-lc-aws-lc-5-16-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-clients-aws-lc-aws-lc-5-16-0 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
@@ -437,7 +437,7 @@ th:last-child{width:8rem}
 <tr><th scope="row">R9-tls13-sentinel</th><td><b class="pass">pass</b><small>TLS 1.3 handshake completed with marker</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L75">2026-12-09</a></td></tr>
 <tr><th scope="row">R9-tls12-sentinel</th><td><b class="inconclusive">inconclusive</b><small>server did not emit a downgrade sentinel</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/b8c49db2f472ac07576d07ddf8db7a12bde20890/results/tls-client-matrix.tsv#L76">2026-12-09</a></td></tr>
 </tbody></table></details>
-<h2 id="ssh-clients">SSH clients</h2>
+<h2 id="ssh-clients">SSH clients<small>Source commits: 2026-12-09 to 2026-12-10 UTC</small></h2>
 <details id="ssh-clients-asyncssh-2-24-2"><summary>asyncssh <span>2.24.2</span> · 11 cases</summary>
 <p class="command"><a href="#ssh-clients-asyncssh-2-24-2">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-clients-asyncssh-2-24-2 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
@@ -618,13 +618,13 @@ th:last-child{width:8rem}
 <tr><th scope="row">R8-bad-signature</th><td><b class="match">match</b><small>expected 0, observed 0</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/1af78df6dd4421a888c22e969ea9d61c2164e589/results/client-matrix/summary.tsv#L31">2026-12-10</a></td></tr>
 <tr><th scope="row">R8-rekey</th><td><b class="inconclusive">inconclusive</b><small>baseline did not answer after a repeated exchange</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/26d4fb66366fa297116533eef52945c3c962e7fb/results/client-rekey/summary.tsv#L4">2026-12-09</a></td></tr>
 </tbody></table></details>
-<h2 id="tls-servers">TLS servers</h2>
-<details id="tls-servers-go-crypto-tls-1-27-5"><summary>Go crypto/tls <span>1.27.5</span> · 1 case</summary>
+<h2 id="tls-servers">TLS servers<small>Measured: 2026-12-09 to 2026-12-15 UTC</small></h2>
+<details id="tls-servers-go-crypto-tls-1-27-5"><summary>Go crypto/tls <span>1.27.5</span> · 1 case · weekly</summary>
 <p class="command"><a href="#tls-servers-go-crypto-tls-1-27-5">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-go-crypto-tls-1-27-5 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b><small>sh farm/live-go/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/9ab2f6512b09b290e5bdc2a6eac5c700206229a7/results/live-go/summary.tsv#L2">2026-12-15</a></td></tr>
 </tbody></table></details>
-<details id="tls-servers-openssl-3-5-10"><summary>OpenSSL <span>3.5.10</span> · 1 case</summary>
+<details id="tls-servers-openssl-3-5-10"><summary>OpenSSL <span>3.5.10</span> · 1 case · weekly</summary>
 <p class="command"><a href="#tls-servers-openssl-3-5-10">Link</a> · Render saved rows<br><code>python tools/matrix.py --build tls-servers-openssl-3-5-10 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
 <tr><th scope="row">A1</th><td><b class="pass">pass</b><small>sh farm/live-openssl/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fbb239e4a8af3b8ed98b5c63365213f2af844cf/results/live-openssl/summary.tsv#L2">2026-12-15</a></td></tr>
@@ -704,7 +704,7 @@ th:last-child{width:8rem}
 <tr><th scope="row">B5</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 <tr><th scope="row">B6</th><td><b class="info">info</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4fd0f3729ff1a03371f5fce54818c7f4341793cc/results/tls-server-extra/summary.tsv#L2">2026-12-09</a></td></tr>
 </tbody></table></details>
-<h2 id="ssh-servers">SSH servers</h2>
+<h2 id="ssh-servers">SSH servers<small>Measured and source dates: 2026-12-09 to 2026-12-15 UTC</small></h2>
 <details id="ssh-servers-dropbear-2025-89"><summary>Dropbear <span>2025.89</span> · 3 cases</summary>
 <p class="command"><a href="#ssh-servers-dropbear-2025-89">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-dropbear-2025-89 &gt; build.html</code></p>
 <table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
@@ -725,6 +725,32 @@ th:last-child{width:8rem}
 <tr><th scope="row">C1</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/4d916b7c5ca95fe250709a42e1a5ff9fcc8fdfe7/results/dropbear-comparison/summary.tsv#L4">2026-12-09</a></td></tr>
+</tbody></table></details>
+<details id="ssh-servers-dropbear-current-2026-95"><summary>Dropbear current <span>2026.95</span> · 9 cases · weekly</summary>
+<p class="command"><a href="#ssh-servers-dropbear-current-2026-95">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-dropbear-current-2026-95 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">S1</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L11">2026-12-15</a></td></tr>
+<tr><th scope="row">S2</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L12">2026-12-15</a></td></tr>
+<tr><th scope="row">S3</th><td><b class="warn">warn</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L13">2026-12-15</a></td></tr>
+<tr><th scope="row">S4</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L14">2026-12-15</a></td></tr>
+<tr><th scope="row">S5</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L15">2026-12-15</a></td></tr>
+<tr><th scope="row">C1</th><td><b class="pass">pass</b><small>coefficient-0: pass, coefficient-middle: pass, coefficient-last: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L16">2026-12-15</a></td></tr>
+<tr><th scope="row">C2</th><td><b class="pass">pass</b><small>short: pass, long: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L17">2026-12-15</a></td></tr>
+<tr><th scope="row">C3</th><td><b class="pass">pass</b><small>zero: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L18">2026-12-15</a></td></tr>
+<tr><th scope="row">C4</th><td><b class="not-supported">not-supported</b><small>off-curve: not-supported, infinity: not-supported; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L19">2026-12-15</a></td></tr>
+</tbody></table></details>
+<details id="ssh-servers-openssh-current-10-2p1-ubuntu-2ubuntu3-8"><summary>OpenSSH current <span>10.2p1 Ubuntu-2ubuntu3.8</span> · 9 cases · weekly</summary>
+<p class="command"><a href="#ssh-servers-openssh-current-10-2p1-ubuntu-2ubuntu3-8">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-openssh-current-10-2p1-ubuntu-2ubuntu3-8 &gt; build.html</code></p>
+<table><thead><tr><th>Case</th><th>Result</th><th>Recorded</th></tr></thead><tbody>
+<tr><th scope="row">S1</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L2">2026-12-15</a></td></tr>
+<tr><th scope="row">S2</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L3">2026-12-15</a></td></tr>
+<tr><th scope="row">S3</th><td><b class="warn">warn</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L4">2026-12-15</a></td></tr>
+<tr><th scope="row">S4</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L5">2026-12-15</a></td></tr>
+<tr><th scope="row">S5</th><td><b class="pass">pass</b><small>sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L6">2026-12-15</a></td></tr>
+<tr><th scope="row">C1</th><td><b class="pass">pass</b><small>coefficient-0: pass, coefficient-middle: pass, coefficient-last: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L7">2026-12-15</a></td></tr>
+<tr><th scope="row">C2</th><td><b class="pass">pass</b><small>short: pass, long: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L8">2026-12-15</a></td></tr>
+<tr><th scope="row">C3</th><td><b class="pass">pass</b><small>zero: pass; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L9">2026-12-15</a></td></tr>
+<tr><th scope="row">C4</th><td><b class="not-supported">not-supported</b><small>off-curve: not-supported, infinity: not-supported; sh farm/live-ssh/refresh.sh</small></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/d9cd194d12877e499e56a4dde0ddfed6ec4a02eb/results/live-ssh/summary.tsv#L10">2026-12-15</a></td></tr>
 </tbody></table></details>
 <details id="ssh-servers-go-xcrypto-0-59-0"><summary>go-xcrypto <span>0.59.0</span> · 3 cases</summary>
 <p class="command"><a href="#ssh-servers-go-xcrypto-0-59-0">Link</a> · Render saved rows<br><code>python tools/matrix.py --build ssh-servers-go-xcrypto-0-59-0 &gt; build.html</code></p>
@@ -754,7 +780,7 @@ th:last-child{width:8rem}
 <tr><th scope="row">C2</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 <tr><th scope="row">C3</th><td><b class="pass">pass</b></td><td><a href="https://github.com/adilalperenciftci/pqdown/blob/bc5160a0643d23c3ddd9db47da71f8870306e5c0/results/server-extra/summary.tsv#L4">2026-12-09</a></td></tr>
 </tbody></table></details>
-<h2 id="archived-tls-fixtures">Archived TLS fixtures</h2>
+<h2 id="archived-tls-fixtures">Archived TLS fixtures<small>Source commits: 2026-12-04 UTC</small></h2>
 <p>pqdown 0.1.0. A failure can reflect a local policy. Only recorded cases are shown.</p>
 <details id="archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed"><summary>boringssl-classic <span>1008a51a02ec2201d94231580b76781de5dd4eed</span> · 11 cases</summary>
 <p class="command"><a href="#archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed">Link</a> · Render saved rows<br><code>python tools/matrix.py --build archived-tls-fixtures-boringssl-classic-1008a51a02ec2201d94231580b76781de5dd4eed &gt; build.html</code></p>
