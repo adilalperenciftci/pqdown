@@ -9,6 +9,8 @@ per line. Set `target` to audit one endpoint directly. The `policy` and
 network beyond loopback for a file scan. The action uploads current findings
 to GitHub code scanning, then returns the audit exit code. Review saved audit
 contents before uploading them.
+For code scanning, findings point to the target or audit file in the caller's
+workspace. The endpoint and protocol remain in each finding's properties.
 
 Give the job `contents: read`, `actions: read` and `security-events: write`.
 After checkout and preparation of `pqdown-targets.txt` or `pqdown.json`, add

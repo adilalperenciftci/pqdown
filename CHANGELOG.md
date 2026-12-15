@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- Map GitHub code scanning findings to the input target file while retaining the endpoint in SARIF properties.
 - Refresh a Go TLS server A1 row weekly from the current Go 1.27 container and render its tested version and date in the matrix.
 - Audit an authorized live target from the root action and upload its SARIF findings before applying the exit code.
 - Add bounded fleet scans with JSON, SARIF and standalone HTML reports, policy counts and baseline comparisons.

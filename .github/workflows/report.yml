@@ -8,6 +8,9 @@ on:
       - 'cmd/pqdown/**'
       - 'cmd/pqreport/**'
       - 'farm/auditcert/**'
+      - 'tools/github_sarif.py'
+      - 'tools/test_github_sarif.py'
+      - '.github/testdata/pqdown-targets.txt'
       - '.github/workflows/report.yml'
   workflow_dispatch:
 
@@ -36,8 +39,9 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Select the local target
-        run: printf 'localhost:8472\n' > pqdown-targets.txt
+      - name: Check SARIF locations
+        run: python3 -B tools/test_github_sarif.py
       - uses: ./
         with:
+          targets-file: .github/testdata/pqdown-targets.txt
           ca-file: ${{ runner.temp }}/root.pem

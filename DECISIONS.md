@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+- Rewrite endpoint URIs to source-file locations only in the GitHub action. GitHub rejected `tls://` locations against a file checkout; the SARIF properties retain the endpoint and protocol.
 - Dispatch the matrix workflow after the live job commits a changed row. A push made with `GITHUB_TOKEN` does not start another workflow by itself.
 - Refresh one Go TLS A1 row from the current Go 1.27 container each week. Commit the tested version, UTC date and result; the Pages renderer reads only that committed row. Extend the live set after this job has passed end to end.
 - Match full version tags in release workflows so the moving `v0` action ref does not create a second release or image.

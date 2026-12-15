@@ -46,14 +46,18 @@ runs:
         dir=$(mktemp -d "$RUNNER_TEMP/pqreport.XXXXXXXX")
         status=0
         if [ -n "$TARGET" ]; then
+          source="$RUNNER_TEMP/pqdown-target.txt"
+          printf '%s\n' "$TARGET" > "$source"
           (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqdown" ./cmd/pqdown)
           args=(audit "$TARGET" --policy "$POLICY" --sarif)
           if [ -n "$CA_FILE" ]; then args+=(--ca-file "$CA_FILE"); fi
           "$dir/pqdown" "${args[@]}" > "$dir/results.sarif" || status=$?
         elif [ -f "$AUDIT_FILE" ]; then
+          source="$AUDIT_FILE"
           (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqreport" ./cmd/pqreport)
           "$dir/pqreport" --format sarif -- "$AUDIT_FILE" > "$dir/results.sarif" || status=$?
         else
+          source="$TARGETS_FILE"
           (cd "$GITHUB_ACTION_PATH" && go build -o "$dir/pqdown" ./cmd/pqdown)
           args=(scan --targets "$TARGETS_FILE" --format sarif --policies "$POLICY")
           if [ -n "$CA_FILE" ]; then args+=(--ca-file "$CA_FILE"); fi
@@ -61,6 +65,7 @@ runs:
           "$dir/pqdown" "${args[@]}" > "$dir/results.sarif" || status=$?
         fi
         test -s "$dir/results.sarif"
+        python3 "$GITHUB_ACTION_PATH/tools/github_sarif.py" "$dir/results.sarif" "$source"
         echo "sarif=$dir/results.sarif" >> "$GITHUB_OUTPUT"
         echo "status=$status" >> "$GITHUB_OUTPUT"
     - uses: github/codeql-action/upload-sarif@v4
